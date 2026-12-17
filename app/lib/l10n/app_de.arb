@@ -224,7 +224,6 @@
   "zeroOut": "Auf null setzen",
   "editDiveTitle": "Tauchgang bearbeiten",
   "addDiveTitle": "Tauchgang hinzufügen",
-  "importedDiveLockedNotice": "Dieser Tauchgang wurde von deinem Tauchcomputer importiert — nur Land, Tauchplatz und Notizen können bearbeitet werden.",
   "dateLabel": "Datum",
   "timeLabel": "Uhrzeit",
   "maxDepthLabel": "Max. Tiefe",

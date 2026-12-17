@@ -3,11 +3,15 @@ import 'package:flutter/material.dart';
 import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/formatting/date_format.dart';
+import '../../../core/formatting/dive_gas_format.dart';
+import '../../../core/widgets/pick_image.dart';
 import '../view_models/profile_view_model.dart';
 import 'add_edit_dive_log_entry_page.dart';
+import 'buddy_chip.dart';
+import 'dive_photo.dart';
 import 'dive_profile_chart.dart';
 
-/// One dive, top to bottom: where and when, up to six metrics, the chart, notes.
+/// One dive, top to bottom: photo, where and when, up to six metrics, the chart, buddies, notes.
 class DiveLogDetailPage extends StatelessWidget {
   const DiveLogDetailPage({super.key, required this.viewModel, required this.entryId});
 
@@ -24,41 +28,62 @@ class DiveLogDetailPage extends StatelessWidget {
         final index = viewModel.diveLog.indexWhere((e) => e.id == entryId);
         if (index < 0) return const Scaffold(); // deleted from the edit page; _edit closes this one
         final entry = viewModel.diveLog[index];
-        final l10n = AppLocalizations.of(context);
-        final theme = Theme.of(context);
+        final number = viewModel.diveNumberAt(index);
         return Scaffold(
-          appBar: AppBar(
-            elevation: 0,
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.edit_outlined),
-                tooltip: l10n.editDiveTitle,
-                onPressed: () => _edit(context, entry),
+          body: CustomScrollView(
+            slivers: [
+              _DiveAppBar(
+                entry: entry,
+                header: _Header(entry: entry, number: number, onPhoto: entry.hasPhoto),
+                onAddPhoto: () => _addPhoto(context),
+                onEdit: () => _edit(context, entry),
               ),
-              const SizedBox(width: 4),
-            ],
-          ),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-            children: [
-              _Header(entry: entry, number: viewModel.diveNumberAt(index)),
-              const SizedBox(height: 24),
-              _Metrics(entry: entry),
-              if (entry.profileSamples.length >= 2) ...[
-                const SizedBox(height: 24),
-                DiveProfileChart(samples: entry.profileSamples, maxDepthM: entry.maxDepthM),
-              ],
-              if (entry.notes?.trim().isNotEmpty ?? false) ...[
-                const SizedBox(height: 24),
-                Text(l10n.notesLabel, style: theme.textTheme.titleSmall?.copyWith(fontSize: 15)),
-                const SizedBox(height: 6),
-                Text(entry.notes!.trim(), style: theme.textTheme.bodyMedium?.copyWith(fontSize: 15, height: 1.5)),
-              ],
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(16, entry.hasPhoto ? 22 : 0, 16, 32 + MediaQuery.paddingOf(context).bottom),
+                sliver: SliverList.list(children: _content(context, entry, number)),
+              ),
             ],
           ),
         );
       },
     );
+  }
+
+  List<Widget> _content(BuildContext context, DiveLogEntry entry, int number) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final heading = theme.textTheme.titleSmall?.copyWith(fontSize: 15);
+    const gap = SizedBox(height: 24);
+    return [
+      if (!entry.hasPhoto) ...[_Header(entry: entry, number: number, onPhoto: false), gap],
+      if (entry.isPending) ...[_UploadState(error: entry.syncError), gap],
+      _Metrics(entry: entry),
+      if (entry.profileSamples.length >= 2) ...[
+        gap,
+        DiveProfileChart(samples: entry.profileSamples, maxDepthM: entry.maxDepthM),
+      ],
+      if (entry.buddies.isNotEmpty) ...[
+        gap,
+        Text(l10n.buddiesTitle, style: heading),
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, runSpacing: 8, children: [for (final name in entry.buddies) BuddyChip(name: name)]),
+      ],
+      if (entry.notes?.trim().isNotEmpty ?? false) ...[
+        gap,
+        Text(l10n.notesLabel, style: heading),
+        const SizedBox(height: 6),
+        Text(entry.notes!.trim(), style: theme.textTheme.bodyMedium?.copyWith(fontSize: 15, height: 1.5)),
+      ],
+    ];
+  }
+
+  Future<void> _addPhoto(BuildContext context) async {
+    final path = await pickImage(context);
+    if (path == null) return;
+    final error = await viewModel.setDivePhoto(entryId, path);
+    if (error != null && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+    }
   }
 
   Future<void> _edit(BuildContext context, DiveLogEntry entry) async {
@@ -70,17 +95,123 @@ class DiveLogDetailPage extends StatelessWidget {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.entry, required this.number});
+/// With a photo it opens as a 300 pt picture that folds into a plain bar; without one it is just the bar.
+class _DiveAppBar extends StatelessWidget {
+  const _DiveAppBar({required this.entry, required this.header, required this.onAddPhoto, required this.onEdit});
 
   final DiveLogEntry entry;
-  final int number;
+  final Widget header;
+  final VoidCallback onAddPhoto;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final photo = entry.hasPhoto;
+    // White circles keep the icons readable on any picture.
+    Widget onPicture(Widget child) => !photo
+        ? child
+        : Center(
+            child: SizedBox.square(
+              dimension: 44,
+              child: Material(color: Colors.white, shape: const CircleBorder(), clipBehavior: Clip.antiAlias, child: child),
+            ),
+          );
+
+    final ink = photo ? const Color(0xFF0C1F3F) : null;
+    return SliverAppBar(
+      pinned: true,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      backgroundColor: theme.scaffoldBackgroundColor,
+      leadingWidth: photo ? 64 : null,
+      leading: onPicture(BackButton(color: ink)),
+      expandedHeight: photo ? 300 - MediaQuery.paddingOf(context).top : null,
+      flexibleSpace: photo
+          ? FlexibleSpaceBar(
+              collapseMode: CollapseMode.pin,
+              background: GestureDetector(
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DivePhotoPage(entry: entry))),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    DivePhoto(entry: entry),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: [0.3, 1],
+                          colors: [Color(0x00061F4A), Color(0xE0061F4A)],
+                        ),
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 18), child: header),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : null,
+      actions: [
+        if (!photo)
+          IconButton(
+            icon: const Icon(Icons.photo_camera_outlined),
+            tooltip: l10n.addPhotoAction,
+            onPressed: onAddPhoto,
+          ),
+        onPicture(IconButton(icon: Icon(Icons.edit_outlined, color: ink), tooltip: l10n.editDiveTitle, onPressed: onEdit)),
+        SizedBox(width: photo ? 12 : 4),
+      ],
+    );
+  }
+}
+
+class _UploadState extends StatelessWidget {
+  const _UploadState({required this.error});
+
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final secondary = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontSize: 15);
+    final color = error == null ? theme.colorScheme.onSurfaceVariant : theme.colorScheme.error;
+    return Row(
+      spacing: 8,
+      children: [
+        Icon(error == null ? Icons.cloud_upload_outlined : Icons.cloud_off_outlined, size: 18, color: color),
+        Expanded(
+          child: Text(
+            error == null ? l10n.waitingToUpload : l10n.diveNotUploaded(error!),
+            style: theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: color),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.entry, required this.number, required this.onPhoto});
+
+  final DiveLogEntry entry;
+  final int number;
+
+  /// Over the photo's dark fade the text is always white.
+  final bool onPhoto;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final secondary = theme.textTheme.bodyMedium?.copyWith(
+      color: onPhoto ? Colors.white : theme.colorScheme.onSurfaceVariant,
+      fontSize: 15,
+    );
     final numberText = l10n.diveNumberTitle(number);
     // The number is the title only when there is no place to name the dive by.
     final site = entry.siteName?.trim() ?? '';
@@ -93,6 +224,7 @@ class _Header extends StatelessWidget {
         )}';
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (title.isNotEmpty) ...[
@@ -101,7 +233,11 @@ class _Header extends StatelessWidget {
         ],
         Text(
           title.isNotEmpty ? title : numberText,
-          style: theme.textTheme.titleLarge?.copyWith(fontSize: 28, height: 1.2, fontWeight: FontWeight.w700),
+          style: theme.textTheme.titleLarge?.copyWith(fontSize: 28,
+            height: 1.2,
+            fontWeight: FontWeight.w700,
+            color: onPhoto ? Colors.white : null,
+          ),
         ),
         const SizedBox(height: 4),
         Text(site.isNotEmpty && country.isNotEmpty ? '$country · $when' : when, style: secondary),
@@ -144,9 +280,7 @@ class _Metrics extends StatelessWidget {
 
   String _gasText(AppLocalizations l10n) {
     if (entry.gases.isEmpty) return l10n.gasAir;
-    return entry.gases
-        .map((g) => g.isAir ? l10n.gasAir : g.he > 0 ? 'Tx ${g.o2}/${g.he}' : 'EAN${g.o2}')
-        .join(', ');
+    return entry.gases.map((g) => formatGas(g, l10n)).join(', ');
   }
 
   String _decoText(AppLocalizations l10n) {

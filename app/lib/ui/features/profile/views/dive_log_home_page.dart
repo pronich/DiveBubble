@@ -74,6 +74,7 @@ class DiveLogHomePage extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          if (signedIn && viewModel.isOffline) _OfflineNotice(text: l10n.offlineNotice),
           if (total > 0)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -150,6 +151,28 @@ class DiveLogHomePage extends StatelessWidget {
           DiveLogListPage(viewModel: viewModel),
     ),
   );
+}
+
+class _OfflineNotice extends StatelessWidget {
+  const _OfflineNotice({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Row(
+        spacing: 8,
+        children: [
+          Icon(Icons.cloud_off_outlined, size: 18, color: color),
+          Expanded(child: Text(text, style: theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: color))),
+        ],
+      ),
+    );
+  }
 }
 
 class _StatsCard extends StatelessWidget {

@@ -1452,11 +1452,11 @@ abstract class AppLocalizations {
   /// **'Add Dive'**
   String get addDiveTitle;
 
-  /// Notice shown when editing an imported (read-only measurements) dive log entry.
+  /// Note on top of the edit screen of an imported dive.
   ///
   /// In en, this message translates to:
-  /// **'This dive was imported from your dive computer — only the country, dive site, and notes can be edited.'**
-  String get importedDiveLockedNotice;
+  /// **'Depth, time and temperature came from your dive computer and can\'t be changed here.'**
+  String get computerDataLockedNotice;
 
   /// Dive log entry field label.
   ///
@@ -2681,6 +2681,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'deco {depth}'**
   String decoReadout(String depth);
+
+  /// Title of the screen for adding a dive by hand.
+  ///
+  /// In en, this message translates to:
+  /// **'New dive #{number}'**
+  String newDiveTitle(int number);
+
+  /// Field label: the time the dive started.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get startTimeLabel;
+
+  /// Field label: name of the dive site.
+  ///
+  /// In en, this message translates to:
+  /// **'Site'**
+  String get siteLabel;
+
+  /// Heading above site suggestions taken from the diver's own log.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sites'**
+  String get recentSitesLabel;
+
+  /// Field label: maximum depth in metres.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth, m'**
+  String get depthMetersLabel;
+
+  /// Field label: dive duration in minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Time, min'**
+  String get diveTimeMinutesLabel;
+
+  /// Field label: lowest water temperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Min. temp, °C'**
+  String get minTempFieldLabel;
+
+  /// Button that opens a list of other breathing gases.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get gasOther;
+
+  /// Button that adds a photo to a dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get addPhotoAction;
+
+  /// Button that adds a dive buddy by name.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy'**
+  String get addBuddyAction;
+
+  /// Heading above the people who were on the dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies'**
+  String get buddiesTitle;
+
+  /// Text field in the sheet for adding a buddy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy\'s name'**
+  String get buddyNameLabel;
+
+  /// Heading above buddy names from earlier dives.
+  ///
+  /// In en, this message translates to:
+  /// **'Dived with before'**
+  String get recentBuddiesLabel;
+
+  /// Error under a depth, time or temperature field.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this number'**
+  String get checkNumberError;
+
+  /// Shown on a dive that the server does not have yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone, waiting to upload'**
+  String get waitingToUpload;
+
+  /// Shown on a dive the server refused; reason is an error message.
+  ///
+  /// In en, this message translates to:
+  /// **'Not uploaded: {reason}'**
+  String diveNotUploaded(String reason);
+
+  /// Strip on the dive log home without a connection.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. New dives are saved on this phone.'**
+  String get offlineNotice;
+
+  /// Photo source option.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from library'**
+  String get chooseFromLibrary;
+
+  /// Photo source option.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get takeAPhoto;
 }
 
 class _AppLocalizationsDelegate

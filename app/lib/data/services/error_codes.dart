@@ -6,9 +6,13 @@ import 'package:http/http.dart' as http;
 // An unrecognized code (an area not converted to codes yet, or old-style prose) is returned as-is rather than treated as an error, so client and backend never need a synchronized cutover.
 String describeErrorCode(String code) => _messages[code] ?? code;
 
+/// The request never got a reply, so the same one can simply be sent again later.
+bool isConnectionError(Object error) =>
+    error is SocketException || error is http.ClientException || error is TimeoutException;
+
 // A request that never gets an HTTP response (no connection, DNS failure, timeout) throws SocketException/ClientException/TimeoutException with a raw, technical toString(); those collapse to the generic message instead.
 String friendlyError(Object error) {
-  if (error is SocketException || error is http.ClientException || error is TimeoutException) {
+  if (isConnectionError(error)) {
     return describeErrorCode('generic_error');
   }
   return error.toString().replaceFirst('Exception: ', '');
@@ -81,6 +85,8 @@ const _messages = <String, String>{
 
   // DiveCenter (backend/internal/server/routes_divecenter.go) — only the codes app/ can see; the rest are admin/-only and not in scope for translated messages yet.
   'dive_center_not_found': 'This dive center could not be found.',
+
+  'dive_time_taken': 'You already have a dive that starts at this time.',
 
   // Gear (backend/internal/server/routes_gear.go)
   'gear_item_not_found': 'This gear item could not be found.',

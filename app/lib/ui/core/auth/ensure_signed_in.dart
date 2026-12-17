@@ -16,6 +16,9 @@ Future<String?> ensureSignedIn(
   if (existing != null) {
     return authRepository.currentUserId();
   }
+  // Still signed in, only without a connection to renew the session; a truly ended session has no stored user.
+  final storedUserId = await authRepository.currentUserId();
+  if (storedUserId != null) return storedUserId;
 
   if (!context.mounted) return null;
   final signedIn = await LoginSheet.show(

@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../../data/services/error_codes.dart';
@@ -22,7 +25,9 @@ class ProfileViewModel extends ChangeNotifier {
   }) : _repository = repository,
        _specialtyRepository = specialtyRepository,
        _gearRepository = gearRepository,
-       _diveLogRepository = diveLogRepository;
+       _diveLogRepository = diveLogRepository {
+    _diveLogRepository?.addListener(notifyListeners);
+  }
 
   final ProfileRepository _repository;
   final SpecialtyRepository? _specialtyRepository;
@@ -38,14 +43,22 @@ class ProfileViewModel extends ChangeNotifier {
   List<GearOwnership> _gear = [];
   List<GearOwnership> get gear => _gear;
 
-  List<DiveLogEntry> _diveLog = [];
-  List<DiveLogEntry> get diveLog => _diveLog;
+  /// Newest first; includes dives saved on this phone that the server doesn't have yet.
+  List<DiveLogEntry> get diveLog => _diveLogRepository?.entries ?? const [];
+
+  bool _isOffline = false;
+
+  /// The last load found no connection, so what's shown is the copy kept on the phone.
+  bool get isOffline => _isOffline;
 
   /// diveCount alone under-counts once anything's logged (most visibly after zeroing it out via "All my dives are logged").
-  int get totalDiveCount => (_profile?.diveCount ?? 0) + _diveLog.length;
+  int get totalDiveCount => (_profile?.diveCount ?? 0) + diveLog.length;
 
   /// Unlogged dives are assumed to come before the log, so the newest dive's number matches the total shown above the list.
   int diveNumberAt(int index) => totalDiveCount - index;
+
+  /// The number a dive started at [time] would get if it were added now.
+  int numberForNewDive(DateTime time) => totalDiveCount + 1 - diveLog.where((e) => e.divedAt.isAfter(time)).length;
 
   bool _isSubmittingDiveLog = false;
   bool get isSubmittingDiveLog => _isSubmittingDiveLog;
@@ -69,30 +82,51 @@ class ProfileViewModel extends ChangeNotifier {
   bool _needsSignIn = false;
   bool get needsSignIn => _needsSignIn;
 
-  Future<void> load() async {
-    _isLoading = true;
+  Timer? _reconnect;
+
+  /// [quietly] keeps what's on screen instead of showing a spinner.
+  Future<void> load({bool quietly = false}) async {
+    _reconnect?.cancel();
+    _isLoading = !quietly;
     _error = null;
     _needsSignIn = false;
     notifyListeners();
 
-    try {
-      // Fired concurrently, then awaited in order — Future.wait's mixed-type list would need casts back out since specialties/gear are optional.
-      final profileFuture = _repository.getProfile();
-      final specialtiesFuture = _specialtyRepository?.fetchSpecialties() ?? Future.value(const []);
-      final gearFuture = _gearRepository?.fetchGear() ?? Future.value(const []);
-      final diveLogFuture = _diveLogRepository?.getEntries() ?? Future.value(const []);
-      _profile = await profileFuture;
-      _specialties = await specialtiesFuture;
-      _gear = await gearFuture;
-      _diveLog = await diveLogFuture;
-    } on AuthRequiredException {
-      _needsSignIn = true;
-    } catch (e) {
-      _error = friendlyError(e);
-    } finally {
-      _isLoading = false;
-      notifyListeners();
+    final dives = _diveLogRepository;
+    await dives?.open();
+    final userId = dives?.userId;
+    if (dives != null && _profile?.id != userId) _profile = userId == null ? null : await _repository.cachedProfile(userId);
+    // What the phone already has is shown right away, the server's answer replaces it below.
+    notifyListeners();
+
+    final errors = <Object>[];
+    Future<void> part<T>(Future<T>? request, void Function(T) apply) async {
+      if (request == null) return;
+      try {
+        apply(await request);
+      } catch (e) {
+        errors.add(e);
+      }
     }
+
+    await Future.wait([
+      part(_repository.getProfile(), (v) => _profile = v),
+      part(_specialtyRepository?.fetchSpecialties(), (v) => _specialties = v),
+      part(_gearRepository?.fetchGear(), (v) => _gear = v),
+      if (userId != null) part(dives!.refresh(), (_) {}),
+    ]);
+
+    // A signed-in diver whose session can't be renewed right now is offline, not signed out.
+    final stillSignedIn = userId != null && await dives!.isSignedInAs(userId);
+    final noSession = errors.any((e) => e is AuthRequiredException);
+    _needsSignIn = noSession && !stillSignedIn;
+    _isOffline = !_needsSignIn && errors.any((e) => isConnectionError(e) || e is AuthRequiredException);
+    if (!_needsSignIn && errors.isNotEmpty && !(_isOffline && _profile != null)) {
+      _error = friendlyError(errors.firstWhere((e) => e is! AuthRequiredException, orElse: () => const SocketException('')));
+    }
+    if (_isOffline) _reconnect = Timer(const Duration(seconds: 30), () => load(quietly: true));
+    _isLoading = false;
+    notifyListeners();
   }
 
   Future<bool> addSpecialty({
@@ -261,30 +295,24 @@ class ProfileViewModel extends ChangeNotifier {
     return v;
   }
 
-  Future<String?> addManualDiveLogEntry({
-    required DateTime divedAt,
-    double? maxDepthM,
-    int? durationMinutes,
-    double? minTemperatureC,
-    String? country,
-    String? siteName,
-    String? notes,
-  }) async {
+  /// Returns an error to show, or null once the dive is safe on the phone.
+  Future<String?> addDive(DiveDraft draft, {String? photoPath}) => _writeDive(() async {
+    final wasEmpty = diveLog.isEmpty;
+    await _diveLogRepository!.create(draft, photoPath: photoPath);
+    if (wasEmpty) _justLoggedFirstEntry = true;
+  });
+
+  Future<String?> updateDive(String id, DiveDraft draft, {String? photoPath, bool removePhoto = false}) =>
+      _writeDive(() => _diveLogRepository!.update(id, draft, photoPath: photoPath, removePhoto: removePhoto));
+
+  Future<String?> setDivePhoto(String id, String? photoPath) =>
+      _writeDive(() => _diveLogRepository!.setPhoto(id, photoPath));
+
+  Future<String?> _writeDive(Future<void> Function() write) async {
     _isSubmittingDiveLog = true;
     notifyListeners();
     try {
-      final wasEmpty = _diveLog.isEmpty;
-      final entry = await _diveLogRepository!.createEntry(
-        divedAt: divedAt,
-        maxDepthM: maxDepthM,
-        durationMinutes: durationMinutes,
-        minTemperatureC: minTemperatureC,
-        country: country,
-        siteName: siteName,
-        notes: notes,
-      );
-      _diveLog = [entry, ..._diveLog]..sort((a, b) => b.divedAt.compareTo(a.divedAt));
-      if (wasEmpty) _justLoggedFirstEntry = true;
+      await write();
       return null;
     } catch (e) {
       return friendlyError(e);
@@ -294,14 +322,26 @@ class ProfileViewModel extends ChangeNotifier {
     }
   }
 
+  /// After the account is deleted nothing of it should stay on the phone.
+  Future<void> eraseLocalData(String userId) async {
+    await _diveLogRepository?.erase(userId);
+    await _repository.forgetCached(userId);
+  }
+
+  @override
+  void dispose() {
+    _reconnect?.cancel();
+    _diveLogRepository?.removeListener(notifyListeners);
+    super.dispose();
+  }
+
   /// A successful import with zero new dives (all duplicates) still returns null with an ImportResult the caller can inspect for the "N new, M already logged" toast.
   Future<DiveLogImportResult?> importDiveLog(String filePath) async {
     _isSubmittingDiveLog = true;
     notifyListeners();
     try {
-      final wasEmpty = _diveLog.isEmpty;
+      final wasEmpty = diveLog.isEmpty;
       final result = await _diveLogRepository!.importFile(filePath);
-      _diveLog = await _diveLogRepository.getEntries();
       if (wasEmpty && result.imported > 0) _justLoggedFirstEntry = true;
       return result;
     } catch (e) {
@@ -313,68 +353,19 @@ class ProfileViewModel extends ChangeNotifier {
     }
   }
 
-  Future<String?> updateDiveLogEntry(
-    String id, {
-    required DateTime divedAt,
-    double? maxDepthM,
-    int? durationMinutes,
-    double? minTemperatureC,
-    String? country,
-    String? siteName,
-    String? notes,
-  }) async {
-    _isSubmittingDiveLog = true;
-    notifyListeners();
-    try {
-      final updated = await _diveLogRepository!.updateEntry(
-        id,
-        divedAt: divedAt,
-        maxDepthM: maxDepthM,
-        durationMinutes: durationMinutes,
-        minTemperatureC: minTemperatureC,
-        country: country,
-        siteName: siteName,
-        notes: notes,
-      );
-      _diveLog = [
-        for (final e in _diveLog)
-          if (e.id == id) updated else e,
-      ]..sort((a, b) => b.divedAt.compareTo(a.divedAt));
-      return null;
-    } catch (e) {
-      return friendlyError(e);
-    } finally {
-      _isSubmittingDiveLog = false;
-      notifyListeners();
-    }
-  }
+  Future<bool> deleteDiveLogEntry(String id) async => (await deleteDiveLogEntries([id])).isNotEmpty;
 
-  Future<bool> deleteDiveLogEntry(String id) async {
-    try {
-      await _diveLogRepository!.deleteEntry(id);
-      _diveLog = _diveLog.where((e) => e.id != id).toList();
-      notifyListeners();
-      return true;
-    } catch (e) {
-      _error = friendlyError(e);
-      notifyListeners();
-      return false;
-    }
-  }
-
-  /// Best-effort per entry — one failing mid-batch doesn't abandon the rest; returns the ids actually deleted so the caller can report a partial failure.
+  /// Returns the ids actually deleted, so the caller can report a partial failure.
   Future<List<String>> deleteDiveLogEntries(List<String> ids) async {
     final deleted = <String>[];
     for (final id in ids) {
       try {
-        await _diveLogRepository!.deleteEntry(id);
+        await _diveLogRepository!.delete(id);
         deleted.add(id);
       } catch (e) {
         _error = friendlyError(e);
       }
     }
-    _diveLog = _diveLog.where((e) => !deleted.contains(e.id)).toList();
-    notifyListeners();
     return deleted;
   }
 

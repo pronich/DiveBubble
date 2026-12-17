@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -22,6 +23,8 @@ func NewService(repo *Repository) *Service {
 }
 
 type CreateManualInput struct {
+	// ID is chosen by the app for dives saved offline, so sending the same dive twice can't create two; nil lets the server pick.
+	ID              *uuid.UUID
 	DivedAt         time.Time
 	MaxDepthM       *float64
 	DurationMinutes *int
@@ -31,6 +34,31 @@ type CreateManualInput struct {
 	Notes           *string
 	// UTCOffsetMinutes is optional: app versions before it simply don't send one.
 	UTCOffsetMinutes *int
+	Gases            []Gas
+	Buddies          []Buddy
+}
+
+// cleanBuddies drops blank and repeated names.
+func cleanBuddies(in []Buddy) []Buddy {
+	var out []Buddy
+	for _, b := range in {
+		name := strings.TrimSpace(b.Name)
+		same := func(o Buddy) bool { return strings.EqualFold(o.Name, name) }
+		if name == "" || len(name) > 100 || slices.ContainsFunc(out, same) {
+			continue
+		}
+		out = append(out, Buddy{Name: name})
+	}
+	return out
+}
+
+func validGases(gases []Gas) bool {
+	for _, g := range gases {
+		if g.O2 < 1 || g.He < 0 || g.O2+g.He > 100 {
+			return false
+		}
+	}
+	return true
 }
 
 // cleanText trims whitespace and turns an empty result into nil, shared by Country/SiteName across create/update so an all-whitespace input is stored as "not set" rather than an empty string.
@@ -58,8 +86,22 @@ func looksLikeInternalID(s string) bool {
 
 // CreateManual is the "no file, just numbers" add path with no profile_samples ever (gated by Source, see Entry.ProfileSamples), and a colliding re-typed timestamp surfaces as a genuine error (onConflictSkip=false) rather than silently vanishing like an import's dedup.
 func (s *Service) CreateManual(ctx context.Context, userID uuid.UUID, input CreateManualInput) (Entry, error) {
-	if input.DivedAt.IsZero() {
+	if input.DivedAt.IsZero() || !validGases(input.Gases) {
 		return Entry{}, ErrInvalidArgument
+	}
+	if input.ID != nil {
+		_, err := s.Repo.GetByID(ctx, *input.ID)
+		if err == nil {
+			// A resend after a lost reply: the latest values win.
+			return s.Update(ctx, *input.ID, userID, UpdateInput{
+				DivedAt: input.DivedAt, MaxDepthM: input.MaxDepthM, DurationMinutes: input.DurationMinutes,
+				MinTemperatureC: input.MinTemperatureC, Country: input.Country, SiteName: input.SiteName,
+				Notes: input.Notes, Gases: &input.Gases, Buddies: &input.Buddies,
+			})
+		}
+		if !errors.Is(err, ErrNotFound) {
+			return Entry{}, err
+		}
 	}
 	e := Entry{
 		UserID:          userID,
@@ -73,6 +115,11 @@ func (s *Service) CreateManual(ctx context.Context, userID uuid.UUID, input Crea
 		Notes:           input.Notes,
 
 		UTCOffsetMinutes: input.UTCOffsetMinutes,
+		Gases:            input.Gases,
+		Buddies:          cleanBuddies(input.Buddies),
+	}
+	if input.ID != nil {
+		e.ID = *input.ID
 	}
 	created, _, err := s.Repo.Create(ctx, e, false)
 	return created, err
@@ -140,18 +187,18 @@ type UpdateInput struct {
 	Country         *string
 	SiteName        *string
 	Notes           *string
+	// Nil leaves them as they are: app versions before these fields don't send them.
+	Gases   *[]Gas
+	Buddies *[]Buddy
 }
 
 // Update is owner-only like Delete, touching only Repository.Update's fixed column set and never Source or ProfileSamples.
 func (s *Service) Update(ctx context.Context, id, callerUserID uuid.UUID, input UpdateInput) (Entry, error) {
-	existing, err := s.Repo.GetByID(ctx, id)
+	existing, err := s.ownEntry(ctx, id, callerUserID)
 	if err != nil {
 		return Entry{}, err
 	}
-	if existing.UserID != callerUserID {
-		return Entry{}, ErrForbidden
-	}
-	if input.DivedAt.IsZero() {
+	if input.DivedAt.IsZero() || (input.Gases != nil && !validGases(*input.Gases)) {
 		return Entry{}, ErrInvalidArgument
 	}
 	existing.DivedAt = input.DivedAt
@@ -161,17 +208,44 @@ func (s *Service) Update(ctx context.Context, id, callerUserID uuid.UUID, input 
 	existing.Country = cleanText(input.Country)
 	existing.SiteName = cleanText(input.SiteName)
 	existing.Notes = input.Notes
+	if input.Gases != nil {
+		existing.Gases = *input.Gases
+	}
+	if input.Buddies != nil {
+		existing.Buddies = cleanBuddies(*input.Buddies)
+	}
 	return s.Repo.Update(ctx, id, existing)
 }
 
 // Delete is owner-only, since a dive log is personal with no "any participant" concept to extend it to, unlike a trip expense.
 func (s *Service) Delete(ctx context.Context, id, callerUserID uuid.UUID) error {
-	e, err := s.Repo.GetByID(ctx, id)
-	if err != nil {
+	if _, err := s.ownEntry(ctx, id, callerUserID); err != nil {
 		return err
 	}
-	if e.UserID != callerUserID {
-		return ErrForbidden
-	}
 	return s.Repo.Delete(ctx, id)
+}
+
+// CheckOwner lets a handler refuse before it stores an uploaded file.
+func (s *Service) CheckOwner(ctx context.Context, id, callerUserID uuid.UUID) error {
+	_, err := s.ownEntry(ctx, id, callerUserID)
+	return err
+}
+
+// SetPhoto replaces the dive's photo, or removes it when url is nil.
+func (s *Service) SetPhoto(ctx context.Context, id, callerUserID uuid.UUID, url *string) (Entry, error) {
+	if _, err := s.ownEntry(ctx, id, callerUserID); err != nil {
+		return Entry{}, err
+	}
+	return s.Repo.SetPhoto(ctx, id, url)
+}
+
+func (s *Service) ownEntry(ctx context.Context, id, callerUserID uuid.UUID) (Entry, error) {
+	e, err := s.Repo.GetByID(ctx, id)
+	if err != nil {
+		return Entry{}, err
+	}
+	if e.UserID != callerUserID {
+		return Entry{}, ErrForbidden
+	}
+	return e, nil
 }

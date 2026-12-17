@@ -224,7 +224,6 @@
   "zeroOut": "Nulstil",
   "editDiveTitle": "Rediger dyk",
   "addDiveTitle": "Tilføj dyk",
-  "importedDiveLockedNotice": "Dette dyk blev importeret fra din dykkercomputer — kun land, dykkested og noter kan redigeres.",
   "dateLabel": "Dato",
   "timeLabel": "Tid",
   "maxDepthLabel": "Maks. dybde",

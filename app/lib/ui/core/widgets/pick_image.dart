@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../l10n/app_localizations.dart';
+
 /// Returns the local file path to hand to whichever repository upload method, or null if the diver backed out.
 Future<String?> pickImage(BuildContext context) async {
   final source = await showModalBottomSheet<ImageSource>(
@@ -11,12 +13,12 @@ Future<String?> pickImage(BuildContext context) async {
         children: [
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Choose from library'),
+            title: Text(AppLocalizations.of(context).chooseFromLibrary),
             onTap: () => Navigator.of(context).pop(ImageSource.gallery),
           ),
           ListTile(
             leading: const Icon(Icons.camera_alt_outlined),
-            title: const Text('Take a photo'),
+            title: Text(AppLocalizations.of(context).takeAPhoto),
             onTap: () => Navigator.of(context).pop(ImageSource.camera),
           ),
         ],

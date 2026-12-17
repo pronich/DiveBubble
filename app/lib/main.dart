@@ -26,6 +26,7 @@ import 'data/services/dive_center_api_service.dart';
 import 'data/services/dive_log_api_service.dart';
 import 'data/services/expense_api_service.dart';
 import 'data/services/gear_api_service.dart';
+import 'data/services/local_store.dart';
 import 'data/services/locale_controller.dart';
 import 'data/services/profile_api_service.dart';
 import 'data/services/push_api_service.dart';
@@ -93,6 +94,7 @@ class _MyAppState extends State<MyApp> {
     apiService: AuthApiService(baseUrl: _apiBaseUrl),
     tokenStorage: TokenStorageService(),
   );
+  final _localStore = LocalStore();
   late final _tripRepository = TripRepository(
     service: TripApiService(
       baseUrl: _apiBaseUrl,
@@ -128,12 +130,15 @@ class _MyAppState extends State<MyApp> {
       baseUrl: _apiBaseUrl,
       getAccessToken: _authRepository.getValidAccessToken,
     ),
+    store: _localStore,
+    currentUserId: _authRepository.currentUserId,
   );
   late final _realtimeService = RealtimeService(
     wsUrl: _centrifugoWsUrl,
     getToken: _chatRepository.getRealtimeToken,
   );
   late final _profileRepository = ProfileRepository(
+    store: _localStore,
     service: ProfileApiService(
       baseUrl: _apiBaseUrl,
       getAccessToken: _authRepository.getValidAccessToken,
@@ -283,7 +288,16 @@ class _MyAppState extends State<MyApp> {
     );
   }
 
-  void _onAuthChanged() => _syncPushTokenIfAuthorized();
+  void _onAuthChanged() {
+    _syncPushTokenIfAuthorized();
+    _followSignedInDiver();
+  }
+
+  Future<void> _followSignedInDiver() async {
+    final previous = _diveLogRepository.userId;
+    await _diveLogRepository.open();
+    if (previous != null && _diveLogRepository.userId != previous) await _profileRepository.forgetCached(previous);
+  }
 
   Future<void> _setUpPushNotifications() async {
     // iOS shows a system banner for a foreground notification-payload message only if asked, otherwise it's silently swallowed.

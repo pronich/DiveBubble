@@ -762,8 +762,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get addDiveTitle => 'Lägg till dyk';
 
   @override
-  String get importedDiveLockedNotice =>
-      'Det här dyket importerades från din dykdator — endast land, dykplats och anteckningar kan redigeras.';
+  String get computerDataLockedNotice =>
+      'Depth, time and temperature came from your dive computer and can\'t be changed here.';
 
   @override
   String get dateLabel => 'Datum';
@@ -1535,4 +1535,66 @@ class AppLocalizationsSv extends AppLocalizations {
   String decoReadout(String depth) {
     return 'deko $depth';
   }
+
+  @override
+  String newDiveTitle(int number) {
+    return 'New dive #$number';
+  }
+
+  @override
+  String get startTimeLabel => 'Start';
+
+  @override
+  String get siteLabel => 'Site';
+
+  @override
+  String get recentSitesLabel => 'Recent sites';
+
+  @override
+  String get depthMetersLabel => 'Depth, m';
+
+  @override
+  String get diveTimeMinutesLabel => 'Time, min';
+
+  @override
+  String get minTempFieldLabel => 'Min. temp, °C';
+
+  @override
+  String get gasOther => 'Other';
+
+  @override
+  String get addPhotoAction => 'Photo';
+
+  @override
+  String get addBuddyAction => 'Buddy';
+
+  @override
+  String get buddiesTitle => 'Buddies';
+
+  @override
+  String get buddyNameLabel => 'Buddy\'s name';
+
+  @override
+  String get recentBuddiesLabel => 'Dived with before';
+
+  @override
+  String get checkNumberError => 'Check this number';
+
+  @override
+  String get waitingToUpload => 'Saved on this phone, waiting to upload';
+
+  @override
+  String diveNotUploaded(String reason) {
+    return 'Not uploaded: $reason';
+  }
+
+  @override
+  String get offlineNotice =>
+      'You\'re offline. New dives are saved on this phone.';
+
+  @override
+  String get chooseFromLibrary => 'Choose from library';
+
+  @override
+  String get takeAPhoto => 'Take a photo';
 }

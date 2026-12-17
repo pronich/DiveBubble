@@ -1,12 +1,24 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
+import '../../../../domain/dive_suggestions.dart';
 import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/formatting/date_format.dart';
+import '../../../core/formatting/dive_gas_format.dart';
 import '../../../core/widgets/calendar_picker_sheet.dart';
+import '../../../core/widgets/pick_image.dart';
 import '../view_models/profile_view_model.dart';
+import 'add_buddy_sheet.dart';
+import 'buddy_chip.dart';
+import 'dive_photo.dart';
 
-/// For an imported entry, the measured fields came from the diver's dive computer and are read-only — only site name and notes, which a UDDF export might be missing, are editable.
+const _air = DiveGas(o2: 21);
+const _commonGases = [_air, DiveGas(o2: 32), DiveGas(o2: 36)];
+const _otherGases = [DiveGas(o2: 28), DiveGas(o2: 30), DiveGas(o2: 34), DiveGas(o2: 40)];
+
+/// For an imported entry, the measured fields came from the diver's dive computer and are read-only.
 class AddEditDiveLogEntryPage extends StatefulWidget {
   const AddEditDiveLogEntryPage({super.key, required this.viewModel, this.existing});
 
@@ -23,211 +35,432 @@ class AddEditDiveLogEntryPage extends StatefulWidget {
 class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
   late DateTime _date;
   late TimeOfDay _time;
-  late final TextEditingController _depthController;
-  late final TextEditingController _durationController;
-  late final TextEditingController _tempController;
-  late final TextEditingController _countryController;
-  late final TextEditingController _siteController;
-  late final TextEditingController _notesController;
+  final _depth = TextEditingController();
+  final _duration = TextEditingController();
+  final _temperature = TextEditingController();
+  final _country = TextEditingController();
+  final _site = TextEditingController();
+  final _notes = TextEditingController();
+  final _siteFocus = FocusNode();
+  late List<DiveGas> _gases = widget.existing?.gases ?? const [_air];
+  late List<String> _buddies = widget.existing?.buddies ?? const [];
+  String? _newPhotoPath;
+  bool _photoRemoved = false;
+  bool _showErrors = false;
+  bool _filled = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    final time = widget.existing?.localTime ?? DateTime.now();
+    _date = DateTime(time.year, time.month, time.day);
+    _time = TimeOfDay.fromDateTime(time);
+    _site.addListener(() => setState(() {}));
+    _siteFocus.addListener(() => setState(() {}));
+  }
+
+  // Not initState: the numbers are written with the app language's own decimal separator.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     final e = widget.existing;
-    final divedAt = e?.localTime ?? DateTime.now();
-    _date = DateTime(divedAt.year, divedAt.month, divedAt.day);
-    _time = TimeOfDay.fromDateTime(divedAt);
-    _depthController = TextEditingController(text: e?.maxDepthM?.toStringAsFixed(1) ?? '');
-    _durationController = TextEditingController(text: e?.durationMinutes?.toString() ?? '');
-    _tempController = TextEditingController(text: e?.minTemperatureC?.toStringAsFixed(1) ?? '');
-    _countryController = TextEditingController(text: e?.country ?? '');
-    _siteController = TextEditingController(text: e?.siteName ?? '');
-    _notesController = TextEditingController(text: e?.notes ?? '');
+    if (_filled || e == null) return;
+    _filled = true;
+    final locale = AppLocalizations.of(context).localeName;
+    String number(num? v) => v == null ? '' : formatDecimal(v.toDouble(), locale);
+    _depth.text = number(e.maxDepthM);
+    _duration.text = number(e.durationMinutes);
+    _temperature.text = number(e.minTemperatureC);
+    _country.text = e.country ?? '';
+    _site.text = e.siteName ?? '';
+    _notes.text = e.notes ?? '';
   }
 
   @override
   void dispose() {
-    _depthController.dispose();
-    _durationController.dispose();
-    _tempController.dispose();
-    _countryController.dispose();
-    _siteController.dispose();
-    _notesController.dispose();
+    for (final c in [_depth, _duration, _temperature, _country, _site, _notes]) {
+      c.dispose();
+    }
+    _siteFocus.dispose();
     super.dispose();
   }
 
+  DateTime get _wall => DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final locked = widget.measuredFieldsLocked;
+    const gap = SizedBox(height: 18);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.isEdit ? l10n.editDiveTitle : l10n.addDiveTitle),
-        actions: [
-          if (widget.isEdit)
-            IconButton(icon: const Icon(Icons.delete_outline), onPressed: _confirmDelete),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (locked)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                l10n.importedDiveLockedNotice,
+    return Theme(
+      data: _formTheme(theme),
+      child: Scaffold(
+        appBar: AppBar(
+          elevation: 0,
+          centerTitle: false,
+          titleSpacing: 0,
+          title: Text(
+            widget.isEdit ? l10n.editDiveTitle : l10n.newDiveTitle(widget.viewModel.numberForNewDive(_wall)),
+            style: theme.textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
+          ),
+          actions: [
+            if (widget.isEdit)
+              IconButton(icon: const Icon(Icons.delete_outline), tooltip: l10n.delete, onPressed: _confirmDelete),
+          ],
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          children: [
+            if (locked) ...[
+              Text(
+                l10n.computerDataLockedNotice,
                 style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 13,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-            ),
-          Row(
-            children: [
-              Expanded(
-                child: InkWell(
-                  onTap: locked ? null : _pickDate,
-                  child: InputDecorator(
-                    decoration: InputDecoration(labelText: l10n.dateLabel, enabled: !locked),
-                    child: Text(
-                      formatDiveDate(_date, l10n.localeName),
-                      style: locked ? TextStyle(color: theme.disabledColor) : null,
-                    ),
-                  ),
-                ),
+              gap,
+            ] else ...[
+              _Pair(
+                _Field(l10n.dateLabel, _PickerBox(formatDiveDate(_date, l10n.localeName), onTap: _pickDate)),
+                _Field(l10n.startTimeLabel, _PickerBox(_time.format(context), onTap: _pickTime)),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: InkWell(
-                  onTap: locked ? null : _pickTime,
-                  child: InputDecorator(
-                    decoration: InputDecoration(labelText: l10n.timeLabel, enabled: !locked),
-                    child: Text(
-                      _time.format(context),
-                      style: locked ? TextStyle(color: theme.disabledColor) : null,
-                    ),
+              gap,
+            ],
+            _Field(
+              l10n.siteLabel,
+              TextField(controller: _site, focusNode: _siteFocus, textCapitalization: TextCapitalization.words),
+            ),
+            ..._siteSuggestions(l10n, theme),
+            gap,
+            _Field(
+              l10n.countryLabel,
+              TextField(controller: _country, textCapitalization: TextCapitalization.words),
+            ),
+            gap,
+            if (!locked) ...[
+              _Pair(
+                _Field(l10n.depthMetersLabel, _numberField(_depth, decimal: true)),
+                _Field(l10n.diveTimeMinutesLabel, _numberField(_duration)),
+                _Field(l10n.minTempFieldLabel, _numberField(_temperature, decimal: true, signed: true)),
+              ),
+              gap,
+            ],
+            // With several gases the computer knew the order of switching; one button can't edit that.
+            if (_gases.length <= 1) ...[_Field(l10n.gasLabel, _gasButtons(l10n)), gap],
+            _photoAndBuddies(l10n),
+            gap,
+            _Field(
+              l10n.notesLabel,
+              TextField(
+                controller: _notes,
+                textCapitalization: TextCapitalization.sentences,
+                minLines: 3,
+                maxLines: 8,
+              ),
+            ),
+          ],
+        ),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+                ),
+              ListenableBuilder(
+                listenable: widget.viewModel,
+                builder: (context, _) => SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: ElevatedButton(
+                    onPressed: widget.viewModel.isSubmittingDiveLog ? null : _save,
+                    child: Text(l10n.save),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _depthController,
-            enabled: !locked,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: l10n.maxDepthLabel, suffixText: 'm'),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _durationController,
-            enabled: !locked,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: l10n.durationLabel, suffixText: 'min'),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _tempController,
-            enabled: !locked,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-            decoration: InputDecoration(labelText: l10n.minTemperatureLabel, suffixText: '°C'),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _countryController,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(labelText: l10n.countryLabel),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _siteController,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(labelText: l10n.diveSiteLabel),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _notesController,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: l10n.notesLabel),
-            maxLines: 3,
-          ),
-          const SizedBox(height: 24),
-          if (_error != null) ...[
-            Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-            const SizedBox(height: 12),
-          ],
-          ElevatedButton(
-            onPressed: widget.viewModel.isSubmittingDiveLog ? null : _save,
-            child: widget.viewModel.isSubmittingDiveLog
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(widget.isEdit ? l10n.saveChanges : l10n.addDiveTitle),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Future<void> _pickDate() async {
-    final picked = await showCalendarPicker(
-      context,
-      initialDate: _date,
-      minimumDate: DateTime(_date.year - 20),
+  /// White boxes with a thin border, so fields stand out on the page without the grey fill used elsewhere.
+  ThemeData _formTheme(ThemeData theme) {
+    OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: color, width: width),
     );
-    if (picked != null) setState(() => _date = picked);
+    final scheme = theme.colorScheme;
+    return theme.copyWith(
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surface,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        isDense: true,
+        border: border(scheme.outline),
+        enabledBorder: border(scheme.outline),
+        focusedBorder: border(scheme.primary, 1.5),
+        errorBorder: border(scheme.error, 1.5),
+        focusedErrorBorder: border(scheme.error, 1.5),
+        errorMaxLines: 2,
+      ),
+    );
+  }
+
+  Widget _numberField(TextEditingController controller, {bool decimal = false, bool signed = false}) =>
+      ValueListenableBuilder(
+        valueListenable: controller,
+        builder: (context, _, _) => TextField(
+          controller: controller,
+          keyboardType: TextInputType.numberWithOptions(decimal: decimal, signed: signed),
+          decoration: InputDecoration(
+            errorText: _showErrors && !_isValid(controller) ? AppLocalizations.of(context).checkNumberError : null,
+          ),
+        ),
+      );
+
+  bool _isValid(TextEditingController c) {
+    if (c.text.trim().isEmpty) return true;
+    final value = _number(c);
+    if (value == null) return false;
+    return c == _temperature ? value > -5 && value < 50 : value > 0 && value < (c == _depth ? 350 : 1500);
+  }
+
+  List<Widget> _siteSuggestions(AppLocalizations l10n, ThemeData theme) {
+    // Offered for an empty site and while typing one; a finished form shouldn't push its own fields down.
+    if (!_siteFocus.hasFocus && (_site.text.isNotEmpty || widget.isEdit)) return const [];
+    final sites = suggestSites(widget.viewModel.diveLog, _site.text);
+    final typed = _site.text.trim().toLowerCase();
+    if (sites.isEmpty || (sites.length == 1 && sites.first.name.toLowerCase() == typed)) return const [];
+    final scheme = theme.colorScheme;
+    final secondary = theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: scheme.onSurfaceVariant);
+    return [
+      const SizedBox(height: 12),
+      Text(l10n.recentSitesLabel, style: secondary),
+      const SizedBox(height: 6),
+      Material(
+        color: scheme.surface,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: scheme.outline),
+        ),
+        child: Column(
+          children: [
+            for (final (i, site) in sites.indexed) ...[
+              if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
+              InkWell(
+                onTap: () {
+                  _site.text = site.name;
+                  if (site.country != null) _country.text = site.country!;
+                  _siteFocus.unfocus();
+                },
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 50),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Row(
+                      children: [
+                        Icon(Icons.place_outlined, size: 20, color: scheme.primary),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(site.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
+                        ),
+                        if (site.country != null) ...[const SizedBox(width: 10), Text(site.country!, style: secondary)],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ];
+  }
+
+  Widget _gasButtons(AppLocalizations l10n) {
+    // No gas on an imported dive reads as air everywhere, so it shows as air here too.
+    final current = _gases.isEmpty || _gases.first.isAir ? _air : _gases.first;
+    final isOther = !_commonGases.contains(current);
+    return Row(
+      spacing: 8,
+      children: [
+        for (final gas in _commonGases)
+          Expanded(
+            child: _ChoiceButton(
+              label: formatGas(gas, l10n),
+              selected: gas == current,
+              onTap: () => setState(() => _gases = [gas]),
+            ),
+          ),
+        Expanded(
+          child: PopupMenuButton<DiveGas>(
+            tooltip: l10n.gasOther,
+            onSelected: (gas) => setState(() => _gases = [gas]),
+            itemBuilder: (_) => [
+              for (final gas in _otherGases) PopupMenuItem(value: gas, child: Text(formatGas(gas, l10n))),
+            ],
+            child: _ChoiceButton(
+              label: isOther ? formatGas(current, l10n) : l10n.gasOther,
+              selected: isOther,
+              hasMenu: true,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _photoAndBuddies(AppLocalizations l10n) {
+    final hasPhoto = _newPhotoPath != null || (!_photoRemoved && (widget.existing?.hasPhoto ?? false));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (hasPhoto) ...[_photoPreview(l10n), const SizedBox(height: 12)],
+        if (_buddies.isNotEmpty) ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final name in _buddies)
+                BuddyChip(
+                  name: name,
+                  onRemove: () => setState(() => _buddies = [..._buddies]..remove(name)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
+        Row(
+          spacing: 12,
+          children: [
+            if (!hasPhoto)
+              Expanded(child: _AddButton(icon: Icons.photo_camera_outlined, label: l10n.addPhotoAction, onTap: _pickPhoto)),
+            Expanded(child: _AddButton(icon: Icons.person_outline, label: l10n.addBuddyAction, onTap: _addBuddy)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _photoPreview(AppLocalizations l10n) => SizedBox(
+    height: 180,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (_newPhotoPath != null)
+            Image.file(File(_newPhotoPath!), fit: BoxFit.cover, cacheWidth: 1200)
+          else
+            DivePhoto(entry: widget.existing!),
+          Positioned(
+            top: 8,
+            right: 8,
+            child: Row(
+              spacing: 8,
+              children: [
+                IconButton.filled(icon: const Icon(Icons.photo_camera_outlined), tooltip: l10n.changePhoto, onPressed: _pickPhoto),
+                IconButton.filled(
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: l10n.removePhoto,
+                  onPressed: () => setState(() {
+                    _newPhotoPath = null;
+                    _photoRemoved = true;
+                  }),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Future<void> _pickPhoto() async {
+    final path = await pickImage(context);
+    if (path != null && mounted) {
+      setState(() {
+        _newPhotoPath = path;
+        _photoRemoved = false;
+      });
+    }
+  }
+
+  Future<void> _addBuddy() async {
+    FocusScope.of(context).unfocus();
+    final name = await showAddBuddySheet(
+      context,
+      suggestions: suggestBuddies(widget.viewModel.diveLog, _buddies),
+    );
+    if (name == null || !mounted) return;
+    if (_buddies.any((b) => b.toLowerCase() == name.toLowerCase())) return;
+    setState(() => _buddies = [..._buddies, name]);
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showCalendarPicker(context, initialDate: _date, minimumDate: DateTime(_date.year - 20));
+    if (picked != null && mounted) setState(() => _date = picked);
   }
 
   Future<void> _pickTime() async {
     final picked = await showTimePicker(context: context, initialTime: _time);
-    if (picked != null) setState(() => _time = picked);
+    if (picked != null && mounted) setState(() => _time = picked);
   }
 
-  double? _parseDouble(String text) => text.trim().isEmpty ? null : double.tryParse(text.trim());
-  int? _parseInt(String text) => text.trim().isEmpty ? null : int.tryParse(text.trim());
+  // Accepts both separators: many phone keyboards only offer a comma.
+  double? _number(TextEditingController c) => double.tryParse(c.text.trim().replaceAll(',', '.').replaceAll('−', '-'));
+
+  String? _text(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
 
   Future<void> _save() async {
-    final wall = DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
     final existing = widget.existing;
-    final divedAt = existing == null
-        ? wall
-        : widget.measuredFieldsLocked
-        ? existing.divedAt
-        : existing.instantFor(wall);
-    final country = _countryController.text.trim();
-    final siteName = _siteController.text.trim();
-    final notes = _notesController.text.trim();
-
-    setState(() => _error = null);
-    final errorMsg = widget.isEdit
-        ? await widget.viewModel.updateDiveLogEntry(
-            widget.existing!.id,
-            divedAt: divedAt,
-            maxDepthM: _parseDouble(_depthController.text),
-            durationMinutes: _parseInt(_durationController.text),
-            minTemperatureC: _parseDouble(_tempController.text),
-            country: country,
-            siteName: siteName,
-            notes: notes,
-          )
-        : await widget.viewModel.addManualDiveLogEntry(
-            divedAt: divedAt,
-            maxDepthM: _parseDouble(_depthController.text),
-            durationMinutes: _parseInt(_durationController.text),
-            minTemperatureC: _parseDouble(_tempController.text),
-            country: country,
-            siteName: siteName,
-            notes: notes,
-          );
-    if (errorMsg != null) {
-      setState(() => _error = errorMsg);
+    final locked = widget.measuredFieldsLocked;
+    if (!locked && ![_depth, _duration, _temperature].every(_isValid)) {
+      setState(() => _showErrors = true);
       return;
     }
-    if (mounted) Navigator.of(context).pop();
+    final draft = DiveDraft(
+      divedAt: existing == null
+          ? _wall
+          : locked
+          ? existing.divedAt
+          : existing.instantFor(_wall),
+      maxDepthM: locked ? existing!.maxDepthM : _number(_depth),
+      durationMinutes: locked ? existing!.durationMinutes : _number(_duration)?.round(),
+      minTemperatureC: locked ? existing!.minTemperatureC : _number(_temperature),
+      country: _text(_country),
+      siteName: _text(_site),
+      notes: _text(_notes),
+      gases: _gases,
+      buddies: _buddies,
+    );
+
+    setState(() => _error = null);
+    final error = existing == null
+        ? await widget.viewModel.addDive(draft, photoPath: _newPhotoPath)
+        : await widget.viewModel.updateDive(
+            existing.id,
+            draft,
+            photoPath: _newPhotoPath,
+            removePhoto: _photoRemoved && existing.hasPhoto,
+          );
+    if (!mounted) return;
+    if (error != null) {
+      setState(() => _error = error);
+      return;
+    }
+    Navigator.of(context).pop();
   }
 
   Future<void> _confirmDelete() async {
@@ -238,10 +471,7 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
         title: Text(l10n.deleteThisDiveTitle),
         content: Text(l10n.cantBeUndone),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(l10n.delete, style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -259,4 +489,129 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
     }
     Navigator.of(context).pop();
   }
+}
+
+/// A small caption above the box, as in the mockup, instead of Material's floating label.
+class _Field extends StatelessWidget {
+  const _Field(this.label, this.child);
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.labelLarge?.copyWith(fontSize: 13, color: theme.colorScheme.onSurfaceVariant),
+        ),
+        const SizedBox(height: 6),
+        Semantics(label: label, child: child),
+      ],
+    );
+  }
+}
+
+class _Pair extends StatelessWidget {
+  const _Pair(this.first, this.second, [this.third]);
+
+  final Widget first;
+  final Widget second;
+  final Widget? third;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 12,
+    children: [for (final child in [first, second, ?third]) Expanded(child: child)],
+  );
+}
+
+class _PickerBox extends StatelessWidget {
+  const _PickerBox(this.text, {required this.onTap});
+
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    borderRadius: BorderRadius.circular(12),
+    onTap: onTap,
+    child: InputDecorator(
+      decoration: const InputDecoration(),
+      child: Text(text, maxLines: 1, style: Theme.of(context).textTheme.bodyLarge),
+    ),
+  );
+}
+
+class _ChoiceButton extends StatelessWidget {
+  const _ChoiceButton({required this.label, required this.selected, this.onTap, this.hasMenu = false});
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+  final bool hasMenu;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final fab = theme.floatingActionButtonTheme;
+    final ink = selected ? fab.foregroundColor! : theme.colorScheme.onSurface;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+      side: selected ? BorderSide.none : BorderSide(color: theme.colorScheme.outline),
+    );
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? fab.backgroundColor : theme.colorScheme.surface,
+        shape: shape,
+        child: InkWell(
+          customBorder: shape,
+          onTap: onTap,
+          child: Container(
+            height: 46,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                children: [
+                  Text(label, style: theme.textTheme.labelLarge?.copyWith(color: ink)),
+                  if (hasMenu) Icon(Icons.expand_more, size: 18, color: ink),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    style: OutlinedButton.styleFrom(
+      minimumSize: const Size.fromHeight(64),
+      foregroundColor: Theme.of(context).colorScheme.primary,
+      side: BorderSide(color: Theme.of(context).colorScheme.outline),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    icon: Icon(icon),
+    label: Text(label),
+    onPressed: onTap,
+  );
 }

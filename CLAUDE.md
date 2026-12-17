@@ -149,6 +149,10 @@ phone's setting; dark tokens (`AppColorsDark`) come from the dive log mockups. U
   reconciled) — manual entries or import from UDDF, CSV (DiveBubble's own template), or a
   Diving Log 6 SQLite export; interactive depth/temperature charts with drag-to-inspect;
   country + site fields; multi-select (long-press/tap-icon) with swipe or bulk delete.
+  One photo, gas and buddy names per dive. Offline-first: `DiveLogRepository` saves to the
+  phone (`LocalStore`) and syncs later; the app picks the dive id, so resending is safe.
+- **Strings during the dive log work**: add new ones to `app_en.arb` only; the other six
+  languages are translated together before release.
 
 ## Deferred
 

@@ -224,7 +224,6 @@
   "zeroOut": "Remettre à zéro",
   "editDiveTitle": "Modifier la plongée",
   "addDiveTitle": "Ajouter une plongée",
-  "importedDiveLockedNotice": "Cette plongée a été importée depuis ton ordinateur de plongée — seuls le pays, le site et les notes peuvent être modifiés.",
   "dateLabel": "Date",
   "timeLabel": "Heure",
   "maxDepthLabel": "Profondeur max.",

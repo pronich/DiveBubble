@@ -224,7 +224,6 @@
   "zeroOut": "Nollställ",
   "editDiveTitle": "Redigera dyk",
   "addDiveTitle": "Lägg till dyk",
-  "importedDiveLockedNotice": "Det här dyket importerades från din dykdator — endast land, dykplats och anteckningar kan redigeras.",
   "dateLabel": "Datum",
   "timeLabel": "Tid",
   "maxDepthLabel": "Maxdjup",

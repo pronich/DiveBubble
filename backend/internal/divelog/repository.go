@@ -8,9 +8,16 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 var ErrNotFound = errors.New("dive log entry not found")
+var ErrTimeTaken = errors.New("another dive already starts at this time")
+
+func uniqueViolation(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == "23505"
+}
 
 type Repository struct {
 	DB *sql.DB
@@ -21,14 +28,14 @@ func NewRepository(db *sql.DB) *Repository {
 }
 
 const entryColumns = `id, user_id, trip_id, source, dived_at, max_depth_m, avg_depth_m, duration_minutes,
-	min_temperature_c, country, site_name, latitude, longitude, notes, profile_samples, created_at, gases, utc_offset_minutes`
+	min_temperature_c, country, site_name, latitude, longitude, notes, profile_samples, created_at, gases, utc_offset_minutes, photo_url, buddies`
 
 func scanEntry(row interface{ Scan(...any) error }, e *Entry) error {
-	var samplesJSON, gasesJSON []byte
+	var samplesJSON, gasesJSON, buddiesJSON []byte
 	if err := row.Scan(
 		&e.ID, &e.UserID, &e.TripID, &e.Source, &e.DivedAt, &e.MaxDepthM, &e.AvgDepthM, &e.DurationMinutes,
 		&e.MinTemperatureC, &e.Country, &e.SiteName, &e.Latitude, &e.Longitude, &e.Notes, &samplesJSON, &e.CreatedAt,
-		&gasesJSON, &e.UTCOffsetMinutes,
+		&gasesJSON, &e.UTCOffsetMinutes, &e.PhotoURL, &buddiesJSON,
 	); err != nil {
 		return err
 	}
@@ -38,7 +45,12 @@ func scanEntry(row interface{ Scan(...any) error }, e *Entry) error {
 		}
 	}
 	if len(gasesJSON) > 0 {
-		return json.Unmarshal(gasesJSON, &e.Gases)
+		if err := json.Unmarshal(gasesJSON, &e.Gases); err != nil {
+			return err
+		}
+	}
+	if len(buddiesJSON) > 0 {
+		return json.Unmarshal(buddiesJSON, &e.Buddies)
 	}
 	return nil
 }
@@ -61,6 +73,13 @@ func (r *Repository) Create(ctx context.Context, e Entry, onConflictSkip bool) (
 	if err != nil {
 		return Entry{}, false, err
 	}
+	buddiesJSON, err := nullableJSON(e.Buddies)
+	if err != nil {
+		return Entry{}, false, err
+	}
+	if e.ID == uuid.Nil {
+		e.ID = uuid.New()
+	}
 
 	conflictClause := ""
 	if onConflictSkip {
@@ -69,20 +88,23 @@ func (r *Repository) Create(ctx context.Context, e Entry, onConflictSkip bool) (
 
 	var out Entry
 	row := r.DB.QueryRowContext(ctx, `
-		INSERT INTO dive_log_entries (user_id, trip_id, source, dived_at, max_depth_m, avg_depth_m, duration_minutes,
+		INSERT INTO dive_log_entries (id, user_id, trip_id, source, dived_at, max_depth_m, avg_depth_m, duration_minutes,
 			min_temperature_c, country, site_name, latitude, longitude, notes, profile_samples,
-			gases, utc_offset_minutes)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+			gases, utc_offset_minutes, buddies)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
 		`+conflictClause+`
 		RETURNING `+entryColumns+`
-	`, e.UserID, e.TripID, e.Source, e.DivedAt, e.MaxDepthM, e.AvgDepthM, e.DurationMinutes,
+	`, e.ID, e.UserID, e.TripID, e.Source, e.DivedAt, e.MaxDepthM, e.AvgDepthM, e.DurationMinutes,
 		e.MinTemperatureC, e.Country, e.SiteName, e.Latitude, e.Longitude, e.Notes, samplesJSON,
-		gasesJSON, e.UTCOffsetMinutes)
+		gasesJSON, e.UTCOffsetMinutes, buddiesJSON)
 
 	if err := scanEntry(row, &out); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			// Only reachable when onConflictSkip suppressed the insert; a real duplicate on a non-deduped manual add instead surfaces as a unique-constraint error.
 			return Entry{}, false, nil
+		}
+		if uniqueViolation(err) {
+			return Entry{}, false, ErrTimeTaken
 		}
 		return Entry{}, false, err
 	}
@@ -103,20 +125,43 @@ func (r *Repository) ExistsNear(ctx context.Context, userID uuid.UUID, divedAt t
 
 // Update replaces every editable field but never source, avg_depth_m, or profile_samples, which are fixed at creation since avg_depth_m is only ever known by an importer with no manual-entry UI for it.
 func (r *Repository) Update(ctx context.Context, id uuid.UUID, e Entry) (Entry, error) {
+	gasesJSON, err := nullableJSON(e.Gases)
+	if err != nil {
+		return Entry{}, err
+	}
+	buddiesJSON, err := nullableJSON(e.Buddies)
+	if err != nil {
+		return Entry{}, err
+	}
 	var out Entry
 	if err := scanEntry(r.DB.QueryRowContext(ctx, `
 		UPDATE dive_log_entries
 		SET dived_at = $2, max_depth_m = $3, duration_minutes = $4, min_temperature_c = $5,
-			country = $6, site_name = $7, notes = $8
+			country = $6, site_name = $7, notes = $8, gases = $9, buddies = $10
 		WHERE id = $1
 		RETURNING `+entryColumns+`
-	`, id, e.DivedAt, e.MaxDepthM, e.DurationMinutes, e.MinTemperatureC, e.Country, e.SiteName, e.Notes), &out); err != nil {
+	`, id, e.DivedAt, e.MaxDepthM, e.DurationMinutes, e.MinTemperatureC, e.Country, e.SiteName, e.Notes, gasesJSON, buddiesJSON), &out); err != nil {
+		if uniqueViolation(err) {
+			return Entry{}, ErrTimeTaken
+		}
 		if errors.Is(err, sql.ErrNoRows) {
 			return Entry{}, ErrNotFound
 		}
 		return Entry{}, err
 	}
 	return out, nil
+}
+
+// SetPhoto stores the dive's single photo; nil removes it.
+func (r *Repository) SetPhoto(ctx context.Context, id uuid.UUID, url *string) (Entry, error) {
+	var out Entry
+	err := scanEntry(r.DB.QueryRowContext(ctx, `
+		UPDATE dive_log_entries SET photo_url = $2 WHERE id = $1 RETURNING `+entryColumns,
+		id, url), &out)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Entry{}, ErrNotFound
+	}
+	return out, err
 }
 
 func (r *Repository) ListByUser(ctx context.Context, userID uuid.UUID) ([]Entry, error) {

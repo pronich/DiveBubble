@@ -224,7 +224,6 @@
   "zeroOut": "Обнулить",
   "editDiveTitle": "Изменить дайв",
   "addDiveTitle": "Добавить дайв",
-  "importedDiveLockedNotice": "Этот дайв импортирован с компьютера для дайвинга — редактировать можно только страну, место и заметки.",
   "dateLabel": "Дата",
   "timeLabel": "Время",
   "maxDepthLabel": "Макс. глубина",

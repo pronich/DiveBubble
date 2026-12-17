@@ -89,6 +89,12 @@ class _ProfileViewState extends State<ProfileView> {
     super.dispose();
   }
 
+  Future<void> _deleteAccount() async {
+    final userId = await widget.authRepository.currentUserId();
+    await widget.authRepository.deleteAccount();
+    if (userId != null) await widget.viewModel.eraseLocalData(userId);
+  }
+
   Future<void> _refresh() async {
     final userId = await widget.authRepository.currentUserId();
     if (!mounted) return;
@@ -160,7 +166,7 @@ class _ProfileViewState extends State<ProfileView> {
                   onEdit: () => _openEditProfile(context, profile),
                   onLevelStatTap: _scrollToCertifications,
                   onDiveOut: widget.authRepository.signOut,
-                  onDeleteAccount: widget.authRepository.deleteAccount,
+                  onDeleteAccount: _deleteAccount,
                   specialtiesExpanded: _specialtiesExpanded,
                   onToggleSpecialtiesExpanded: (v) => setState(() => _specialtiesExpanded = v),
                   pushRepository: widget.pushRepository,

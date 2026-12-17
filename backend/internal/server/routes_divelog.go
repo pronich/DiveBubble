@@ -9,6 +9,7 @@ import (
 
 	"divebubble_be/internal/auth"
 	"divebubble_be/internal/divelog"
+	"divebubble_be/internal/upload"
 
 	"github.com/google/uuid"
 )
@@ -16,12 +17,29 @@ import (
 // maxImportFileSize just guards against an absurd or malformed upload; a real dive log export is a few MB at most.
 const maxImportFileSize = 10 << 20
 
-func registerDiveLogRoutes(mux *http.ServeMux, svc *divelog.Service, authIssuer *auth.TokenIssuer) {
+func registerDiveLogRoutes(mux *http.ServeMux, svc *divelog.Service, uploadSvc *upload.Service, authIssuer *auth.TokenIssuer) {
 	mux.HandleFunc("GET /divelog", withAuth(authIssuer, handleListDiveLog(svc)))
 	mux.HandleFunc("POST /divelog", withAuth(authIssuer, handleCreateDiveLogEntry(svc)))
 	mux.HandleFunc("POST /divelog/import", withAuth(authIssuer, handleImportDiveLog(svc)))
 	mux.HandleFunc("PUT /divelog/{id}", withAuth(authIssuer, handleUpdateDiveLogEntry(svc)))
 	mux.HandleFunc("DELETE /divelog/{id}", withAuth(authIssuer, handleDeleteDiveLogEntry(svc)))
+	mux.HandleFunc("POST /divelog/{id}/photo", withAuth(authIssuer, handleUploadDiveLogPhoto(svc, uploadSvc)))
+	mux.HandleFunc("DELETE /divelog/{id}/photo", withAuth(authIssuer, handleDeleteDiveLogPhoto(svc)))
+}
+
+func writeDiveLogError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, divelog.ErrNotFound):
+		writeError(w, http.StatusNotFound, ErrCodeDiveLogEntryNotFound)
+	case errors.Is(err, divelog.ErrForbidden):
+		writeError(w, http.StatusForbidden, ErrCodeNotYourDiveLogEntry)
+	case errors.Is(err, divelog.ErrInvalidArgument):
+		writeError(w, http.StatusBadRequest, ErrCodeDiveDateTimeRequired)
+	case errors.Is(err, divelog.ErrTimeTaken):
+		writeError(w, http.StatusConflict, ErrCodeDiveTimeTaken)
+	default:
+		writeError(w, http.StatusInternalServerError, ErrCodeGeneric)
+	}
 }
 
 type profileSampleResponse struct {
@@ -50,7 +68,9 @@ type diveLogEntryResponse struct {
 	CreatedAt       time.Time               `json:"createdAt"`
 	Gases           []divelog.Gas           `json:"gases,omitempty"`
 
-	UTCOffsetMinutes *int `json:"utcOffsetMinutes,omitempty"`
+	UTCOffsetMinutes *int            `json:"utcOffsetMinutes,omitempty"`
+	PhotoURL         *string         `json:"photoUrl,omitempty"`
+	Buddies          []divelog.Buddy `json:"buddies,omitempty"`
 }
 
 func toDiveLogEntryResponse(e divelog.Entry) diveLogEntryResponse {
@@ -67,6 +87,7 @@ func toDiveLogEntryResponse(e divelog.Entry) diveLogEntryResponse {
 		MaxDepthM: e.MaxDepthM, AvgDepthM: e.AvgDepthM, DurationMinutes: e.DurationMinutes, MinTemperatureC: e.MinTemperatureC,
 		Country: e.Country, SiteName: e.SiteName, Latitude: e.Latitude, Longitude: e.Longitude, Notes: e.Notes,
 		ProfileSamples: samples, CreatedAt: e.CreatedAt, Gases: e.Gases, UTCOffsetMinutes: e.UTCOffsetMinutes,
+		PhotoURL: e.PhotoURL, Buddies: e.Buddies,
 	}
 }
 
@@ -95,6 +116,17 @@ type createDiveLogEntryRequest struct {
 	Notes           *string   `json:"notes"`
 	// Only read on create: a dive keeps the offset it was logged with.
 	UTCOffsetMinutes *int `json:"utcOffsetMinutes"`
+	// Also create-only, see divelog.CreateManualInput.
+	ID      *uuid.UUID       `json:"id"`
+	Gases   *[]divelog.Gas   `json:"gases"`
+	Buddies *[]divelog.Buddy `json:"buddies"`
+}
+
+func orEmpty[T any](items *[]T) []T {
+	if items == nil {
+		return nil
+	}
+	return *items
 }
 
 func handleCreateDiveLogEntry(svc *divelog.Service) func(http.ResponseWriter, *http.Request, uuid.UUID) {
@@ -109,14 +141,11 @@ func handleCreateDiveLogEntry(svc *divelog.Service) func(http.ResponseWriter, *h
 		e, err := svc.CreateManual(r.Context(), userID, divelog.CreateManualInput{
 			DivedAt: req.DivedAt, MaxDepthM: req.MaxDepthM, DurationMinutes: req.DurationMinutes,
 			MinTemperatureC: req.MinTemperatureC, Country: req.Country, SiteName: req.SiteName, Notes: req.Notes,
-			UTCOffsetMinutes: req.UTCOffsetMinutes,
+			UTCOffsetMinutes: req.UTCOffsetMinutes, ID: req.ID,
+			Gases: orEmpty(req.Gases), Buddies: orEmpty(req.Buddies),
 		})
 		if err != nil {
-			if errors.Is(err, divelog.ErrInvalidArgument) {
-				writeError(w, http.StatusBadRequest, ErrCodeDiveDateTimeRequired)
-				return
-			}
-			writeError(w, http.StatusInternalServerError, ErrCodeGeneric)
+			writeDiveLogError(w, err)
 			return
 		}
 		writeJSON(w, http.StatusCreated, toDiveLogEntryResponse(e))
@@ -141,21 +170,10 @@ func handleUpdateDiveLogEntry(svc *divelog.Service) func(http.ResponseWriter, *h
 		e, err := svc.Update(r.Context(), id, userID, divelog.UpdateInput{
 			DivedAt: req.DivedAt, MaxDepthM: req.MaxDepthM, DurationMinutes: req.DurationMinutes,
 			MinTemperatureC: req.MinTemperatureC, Country: req.Country, SiteName: req.SiteName, Notes: req.Notes,
+			Gases: req.Gases, Buddies: req.Buddies,
 		})
 		if err != nil {
-			if errors.Is(err, divelog.ErrNotFound) {
-				writeError(w, http.StatusNotFound, ErrCodeDiveLogEntryNotFound)
-				return
-			}
-			if errors.Is(err, divelog.ErrForbidden) {
-				writeError(w, http.StatusForbidden, ErrCodeNotYourDiveLogEntry)
-				return
-			}
-			if errors.Is(err, divelog.ErrInvalidArgument) {
-				writeError(w, http.StatusBadRequest, ErrCodeDiveDateTimeRequired)
-				return
-			}
-			writeError(w, http.StatusInternalServerError, ErrCodeGeneric)
+			writeDiveLogError(w, err)
 			return
 		}
 		writeJSON(w, http.StatusOK, toDiveLogEntryResponse(e))
@@ -214,17 +232,57 @@ func handleDeleteDiveLogEntry(svc *divelog.Service) func(http.ResponseWriter, *h
 			return
 		}
 		if err := svc.Delete(r.Context(), id, userID); err != nil {
-			if errors.Is(err, divelog.ErrNotFound) {
-				writeError(w, http.StatusNotFound, ErrCodeDiveLogEntryNotFound)
-				return
-			}
-			if errors.Is(err, divelog.ErrForbidden) {
-				writeError(w, http.StatusForbidden, ErrCodeNotYourDiveLogEntry)
-				return
-			}
-			writeError(w, http.StatusInternalServerError, ErrCodeGeneric)
+			writeDiveLogError(w, err)
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
+func handleUploadDiveLogPhoto(svc *divelog.Service, uploadSvc *upload.Service) func(http.ResponseWriter, *http.Request, uuid.UUID) {
+	return func(w http.ResponseWriter, r *http.Request, userID uuid.UUID) {
+		id, err := uuid.Parse(r.PathValue("id"))
+		if err != nil {
+			writeError(w, http.StatusBadRequest, ErrCodeGeneric)
+			return
+		}
+		if err := svc.CheckOwner(r.Context(), id, userID); err != nil {
+			writeDiveLogError(w, err)
+			return
+		}
+		file, header, err := parseUploadFile(r)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, ErrCodeGeneric)
+			return
+		}
+		defer file.Close()
+
+		url, err := uploadSvc.Save("dives", file, header)
+		if err != nil {
+			writeUploadError(w, err)
+			return
+		}
+		e, err := svc.SetPhoto(r.Context(), id, userID, &url)
+		if err != nil {
+			writeDiveLogError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, toDiveLogEntryResponse(e))
+	}
+}
+
+func handleDeleteDiveLogPhoto(svc *divelog.Service) func(http.ResponseWriter, *http.Request, uuid.UUID) {
+	return func(w http.ResponseWriter, r *http.Request, userID uuid.UUID) {
+		id, err := uuid.Parse(r.PathValue("id"))
+		if err != nil {
+			writeError(w, http.StatusBadRequest, ErrCodeGeneric)
+			return
+		}
+		e, err := svc.SetPhoto(r.Context(), id, userID, nil)
+		if err != nil {
+			writeDiveLogError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, toDiveLogEntryResponse(e))
 	}
 }

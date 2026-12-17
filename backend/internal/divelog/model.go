@@ -24,6 +24,11 @@ type ProfileSample struct {
 	StopDepthM *float64 `json:"stopDepthM,omitempty"`
 }
 
+// Buddy is a name the diver typed in; it is not linked to an account.
+type Buddy struct {
+	Name string `json:"name"`
+}
+
 // Gas is a breathing mix in whole percent.
 type Gas struct {
 	O2 int `json:"o2"`
@@ -47,6 +52,8 @@ type Entry struct {
 	Notes           *string
 	ProfileSamples  []ProfileSample
 	Gases           []Gas
+	Buddies         []Buddy
+	PhotoURL        *string
 	// UTCOffsetMinutes is the dive site's clock offset; nil when unknown (older rows).
 	UTCOffsetMinutes *int
 	CreatedAt        time.Time

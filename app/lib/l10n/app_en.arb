@@ -1032,9 +1032,9 @@
   "@addDiveTitle": {
     "description": "Page title and submit button when adding a new dive log entry."
   },
-  "importedDiveLockedNotice": "This dive was imported from your dive computer — only the country, dive site, and notes can be edited.",
-  "@importedDiveLockedNotice": {
-    "description": "Notice shown when editing an imported (read-only measurements) dive log entry."
+  "computerDataLockedNotice": "Depth, time and temperature came from your dive computer and can't be changed here.",
+  "@computerDataLockedNotice": {
+    "description": "Note on top of the edit screen of an imported dive."
   },
   "dateLabel": "Date",
   "@dateLabel": {
@@ -2085,5 +2085,91 @@
         "type": "String"
       }
     }
+  },
+  "newDiveTitle": "New dive #{number}",
+  "@newDiveTitle": {
+    "description": "Title of the screen for adding a dive by hand.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "startTimeLabel": "Start",
+  "@startTimeLabel": {
+    "description": "Field label: the time the dive started."
+  },
+  "siteLabel": "Site",
+  "@siteLabel": {
+    "description": "Field label: name of the dive site."
+  },
+  "recentSitesLabel": "Recent sites",
+  "@recentSitesLabel": {
+    "description": "Heading above site suggestions taken from the diver's own log."
+  },
+  "depthMetersLabel": "Depth, m",
+  "@depthMetersLabel": {
+    "description": "Field label: maximum depth in metres."
+  },
+  "diveTimeMinutesLabel": "Time, min",
+  "@diveTimeMinutesLabel": {
+    "description": "Field label: dive duration in minutes."
+  },
+  "minTempFieldLabel": "Min. temp, °C",
+  "@minTempFieldLabel": {
+    "description": "Field label: lowest water temperature."
+  },
+  "gasOther": "Other",
+  "@gasOther": {
+    "description": "Button that opens a list of other breathing gases."
+  },
+  "addPhotoAction": "Photo",
+  "@addPhotoAction": {
+    "description": "Button that adds a photo to a dive."
+  },
+  "addBuddyAction": "Buddy",
+  "@addBuddyAction": {
+    "description": "Button that adds a dive buddy by name."
+  },
+  "buddiesTitle": "Buddies",
+  "@buddiesTitle": {
+    "description": "Heading above the people who were on the dive."
+  },
+  "buddyNameLabel": "Buddy's name",
+  "@buddyNameLabel": {
+    "description": "Text field in the sheet for adding a buddy."
+  },
+  "recentBuddiesLabel": "Dived with before",
+  "@recentBuddiesLabel": {
+    "description": "Heading above buddy names from earlier dives."
+  },
+  "checkNumberError": "Check this number",
+  "@checkNumberError": {
+    "description": "Error under a depth, time or temperature field."
+  },
+  "waitingToUpload": "Saved on this phone, waiting to upload",
+  "@waitingToUpload": {
+    "description": "Shown on a dive that the server does not have yet."
+  },
+  "diveNotUploaded": "Not uploaded: {reason}",
+  "@diveNotUploaded": {
+    "description": "Shown on a dive the server refused; reason is an error message.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineNotice": "You're offline. New dives are saved on this phone.",
+  "@offlineNotice": {
+    "description": "Strip on the dive log home without a connection."
+  },
+  "chooseFromLibrary": "Choose from library",
+  "@chooseFromLibrary": {
+    "description": "Photo source option."
+  },
+  "takeAPhoto": "Take a photo",
+  "@takeAPhoto": {
+    "description": "Photo source option."
   }
 }

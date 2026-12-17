@@ -224,7 +224,6 @@
   "zeroOut": "Poner a cero",
   "editDiveTitle": "Editar inmersión",
   "addDiveTitle": "Añadir inmersión",
-  "importedDiveLockedNotice": "Esta inmersión se importó desde tu ordenador de buceo — solo se pueden editar el país, el punto de inmersión y las notas.",
   "dateLabel": "Fecha",
   "timeLabel": "Hora",
   "maxDepthLabel": "Profundidad máx.",
