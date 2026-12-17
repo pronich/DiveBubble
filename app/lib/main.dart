@@ -11,6 +11,7 @@ import 'data/repositories/auth_repository.dart';
 import 'data/repositories/buddy_repository.dart';
 import 'data/repositories/chat_repository.dart';
 import 'data/repositories/dive_center_repository.dart';
+import 'data/repositories/dive_computer_repository.dart';
 import 'data/repositories/dive_log_repository.dart';
 import 'data/repositories/expense_repository.dart';
 import 'data/repositories/gear_repository.dart';
@@ -133,6 +134,7 @@ class _MyAppState extends State<MyApp> {
     store: _localStore,
     currentUserId: _authRepository.currentUserId,
   );
+  late final _diveComputerRepository = DiveComputerRepository(store: _localStore, diveLog: _diveLogRepository);
   late final _realtimeService = RealtimeService(
     wsUrl: _centrifugoWsUrl,
     getToken: _chatRepository.getRealtimeToken,
@@ -436,6 +438,7 @@ class _MyAppState extends State<MyApp> {
             specialtyRepository: _specialtyRepository,
             gearRepository: _gearRepository,
             diveLogRepository: _diveLogRepository,
+            diveComputerRepository: _diveComputerRepository,
             pushRepository: _pushRepository,
             localeController: _localeController,
             currentUserId: currentUserId,

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../domain/computer_dives.dart';
 import '../../domain/entities/dive_log_entry.dart';
 import '../services/attachment_cache_service.dart';
 import '../services/auth_required_exception.dart';
@@ -15,12 +16,15 @@ enum _Photo { unchanged, set, removed }
 
 /// What the server doesn't know yet about one dive.
 class _Pending {
-  _Pending({this.isNew = false, this.fields = false, this.deleted = false, this.photo = _Photo.unchanged, this.photoFile, this.error});
+  _Pending({this.isNew = false, this.fields = false, this.profile = false, this.deleted = false, this.photo = _Photo.unchanged, this.photoFile, this.error});
 
   /// Grows with every edit, so a reply to an older version can't mark a newer one as sent.
   int revision = 0;
   bool isNew;
   bool fields;
+
+  /// The chart from a dive computer goes along with the fields.
+  bool profile;
   bool deleted;
   _Photo photo;
   String? photoFile;
@@ -31,6 +35,7 @@ class _Pending {
   factory _Pending.fromJson(Map<String, dynamic> json) => _Pending(
     isNew: json['isNew'] == true,
     fields: json['fields'] == true,
+    profile: json['profile'] == true,
     deleted: json['deleted'] == true,
     photo: _Photo.values.asNameMap()[json['photo']] ?? _Photo.unchanged,
     photoFile: json['photoFile'] as String?,
@@ -40,6 +45,7 @@ class _Pending {
   Map<String, dynamic> toJson() => {
     'isNew': isNew,
     'fields': fields,
+    if (profile) 'profile': true,
     'deleted': deleted,
     'photo': photo.name,
     if (photoFile != null) 'photoFile': photoFile,
@@ -140,6 +146,31 @@ class DiveLogRepository extends ChangeNotifier {
     if (photoPath != null) await _attachPhoto(id, pending, photoPath);
     _records.add(_Record(DiveLogEntry.manual(id: id, draft: draft), pending));
     await _changed();
+  }
+
+  /// Adds dives read from a computer, or completes the entries they belong to. Returns the ids of the added ones.
+  Future<List<String>> addComputerDives(List<NewComputerDive> dives) async {
+    final added = <String>[];
+    for (final d in dives) {
+      final existing = _records.where((r) => r.entry.id == d.existingId && r.pending?.deleted != true).firstOrNull;
+      if (existing != null) {
+        existing.entry = existing.entry.withComputerDive(d.dive, d.computerDiveId);
+        _touch(existing)
+          ..fields = true
+          ..profile = true;
+      } else {
+        final id = const Uuid().v4();
+        _records.add(
+          _Record(
+            DiveLogEntry.fromComputer(d.dive, id: id, computerDiveId: d.computerDiveId),
+            _Pending(isNew: true, fields: true, profile: true),
+          ),
+        );
+        added.add(id);
+      }
+    }
+    await _changed();
+    return added;
   }
 
   /// [photoPath] replaces the photo and [removePhoto] clears it; with neither the photo stays.
@@ -329,12 +360,14 @@ class DiveLogRepository extends ChangeNotifier {
 
     if (pending.fields) {
       final saved = pending.isNew
-          ? await _service.createEntry(record.entry)
-          : await _service.updateEntry(record.entry);
+          ? await _service.createEntry(record.entry, withProfile: pending.profile)
+          : await _service.updateEntry(record.entry, withProfile: pending.profile);
       pending.isNew = false;
       if (!unchanged()) return;
       record.entry = saved;
-      pending.fields = false;
+      pending
+        ..fields = false
+        ..profile = false;
       return;
     }
 

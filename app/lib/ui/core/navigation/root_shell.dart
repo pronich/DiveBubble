@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/repositories/auth_repository.dart';
+import '../../../data/repositories/dive_computer_repository.dart';
 import '../../../data/repositories/dive_log_repository.dart';
 import '../../../data/repositories/gear_repository.dart';
 import '../../../data/repositories/profile_repository.dart';
@@ -21,6 +22,7 @@ class RootShell extends StatefulWidget {
     required this.specialtyRepository,
     required this.gearRepository,
     required this.diveLogRepository,
+    required this.diveComputerRepository,
     required this.pushRepository,
     required this.localeController,
     required this.currentUserId,
@@ -31,6 +33,7 @@ class RootShell extends StatefulWidget {
   final SpecialtyRepository specialtyRepository;
   final GearRepository gearRepository;
   final DiveLogRepository diveLogRepository;
+  final DiveComputerRepository diveComputerRepository;
   final PushRepository pushRepository;
   final LocaleController localeController;
   final String currentUserId;
@@ -48,6 +51,7 @@ class _RootShellState extends State<RootShell> {
     specialtyRepository: widget.specialtyRepository,
     gearRepository: widget.gearRepository,
     diveLogRepository: widget.diveLogRepository,
+    diveComputers: widget.diveComputerRepository,
   );
 
   @override

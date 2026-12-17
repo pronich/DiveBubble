@@ -36,6 +36,22 @@ type CreateManualInput struct {
 	UTCOffsetMinutes *int
 	Gases            []Gas
 	Buddies          []Buddy
+	// Computer is nil for a dive typed in by hand.
+	Computer *ComputerData
+}
+
+// ComputerData is what the app read from a dive computer, beyond the fields a diver can edit.
+type ComputerData struct {
+	DiveID         string
+	AvgDepthM      *float64
+	ProfileSamples []ProfileSample
+}
+
+// maxSamples is far above a real dive: ten hours at one point every two seconds.
+const maxSamples = 18000
+
+func (c *ComputerData) valid() bool {
+	return c == nil || (c.DiveID != "" && len(c.DiveID) <= 100 && len(c.ProfileSamples) <= maxSamples)
 }
 
 // cleanBuddies drops blank and repeated names.
@@ -84,9 +100,9 @@ func looksLikeInternalID(s string) bool {
 	return internalIDPattern.MatchString(s) || uuidPattern.MatchString(s)
 }
 
-// CreateManual is the "no file, just numbers" add path with no profile_samples ever (gated by Source, see Entry.ProfileSamples), and a colliding re-typed timestamp surfaces as a genuine error (onConflictSkip=false) rather than silently vanishing like an import's dedup.
+// CreateManual adds one dive, typed in or read from a computer by the app; a colliding re-typed timestamp surfaces as a genuine error (onConflictSkip=false) rather than silently vanishing like an import's dedup.
 func (s *Service) CreateManual(ctx context.Context, userID uuid.UUID, input CreateManualInput) (Entry, error) {
-	if input.DivedAt.IsZero() || !validGases(input.Gases) {
+	if input.DivedAt.IsZero() || !validGases(input.Gases) || !input.Computer.valid() {
 		return Entry{}, ErrInvalidArgument
 	}
 	if input.ID != nil {
@@ -96,7 +112,7 @@ func (s *Service) CreateManual(ctx context.Context, userID uuid.UUID, input Crea
 			return s.Update(ctx, *input.ID, userID, UpdateInput{
 				DivedAt: input.DivedAt, MaxDepthM: input.MaxDepthM, DurationMinutes: input.DurationMinutes,
 				MinTemperatureC: input.MinTemperatureC, Country: input.Country, SiteName: input.SiteName,
-				Notes: input.Notes, Gases: &input.Gases, Buddies: &input.Buddies,
+				Notes: input.Notes, Gases: &input.Gases, Buddies: &input.Buddies, Computer: input.Computer,
 			})
 		}
 		if !errors.Is(err, ErrNotFound) {
@@ -120,6 +136,9 @@ func (s *Service) CreateManual(ctx context.Context, userID uuid.UUID, input Crea
 	}
 	if input.ID != nil {
 		e.ID = *input.ID
+	}
+	if c := input.Computer; c != nil {
+		e.Source, e.ComputerDiveID, e.AvgDepthM, e.ProfileSamples = SourceImported, &c.DiveID, c.AvgDepthM, c.ProfileSamples
 	}
 	created, _, err := s.Repo.Create(ctx, e, false)
 	return created, err
@@ -190,15 +209,17 @@ type UpdateInput struct {
 	// Nil leaves them as they are: app versions before these fields don't send them.
 	Gases   *[]Gas
 	Buddies *[]Buddy
+	// Nil leaves the computer's data as it is.
+	Computer *ComputerData
 }
 
-// Update is owner-only like Delete, touching only Repository.Update's fixed column set and never Source or ProfileSamples.
+// Update is owner-only like Delete, touching Source and ProfileSamples only when the app brings data from a dive computer.
 func (s *Service) Update(ctx context.Context, id, callerUserID uuid.UUID, input UpdateInput) (Entry, error) {
 	existing, err := s.ownEntry(ctx, id, callerUserID)
 	if err != nil {
 		return Entry{}, err
 	}
-	if input.DivedAt.IsZero() || (input.Gases != nil && !validGases(*input.Gases)) {
+	if input.DivedAt.IsZero() || (input.Gases != nil && !validGases(*input.Gases)) || !input.Computer.valid() {
 		return Entry{}, ErrInvalidArgument
 	}
 	existing.DivedAt = input.DivedAt
@@ -214,7 +235,11 @@ func (s *Service) Update(ctx context.Context, id, callerUserID uuid.UUID, input 
 	if input.Buddies != nil {
 		existing.Buddies = cleanBuddies(*input.Buddies)
 	}
-	return s.Repo.Update(ctx, id, existing)
+	updated, err := s.Repo.Update(ctx, id, existing)
+	if err != nil || input.Computer == nil {
+		return updated, err
+	}
+	return s.Repo.SetComputerData(ctx, id, *input.Computer)
 }
 
 // Delete is owner-only, since a dive log is personal with no "any participant" concept to extend it to, unlike a trip expense.

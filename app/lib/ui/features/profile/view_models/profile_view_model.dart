@@ -5,11 +5,13 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../data/services/error_codes.dart';
 
+import '../../../../data/repositories/dive_computer_repository.dart';
 import '../../../../data/repositories/dive_log_repository.dart';
 import '../../../../data/repositories/gear_repository.dart';
 import '../../../../data/repositories/profile_repository.dart';
 import '../../../../data/repositories/specialty_repository.dart';
 import '../../../../data/services/auth_required_exception.dart';
+import '../../../../domain/computer_dives.dart';
 import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../domain/entities/gear_ownership.dart';
 import '../../../../domain/entities/profile.dart';
@@ -22,6 +24,7 @@ class ProfileViewModel extends ChangeNotifier {
     SpecialtyRepository? specialtyRepository,
     GearRepository? gearRepository,
     DiveLogRepository? diveLogRepository,
+    this.diveComputers,
   }) : _repository = repository,
        _specialtyRepository = specialtyRepository,
        _gearRepository = gearRepository,
@@ -33,6 +36,7 @@ class ProfileViewModel extends ChangeNotifier {
   final SpecialtyRepository? _specialtyRepository;
   final GearRepository? _gearRepository;
   final DiveLogRepository? _diveLogRepository;
+  final DiveComputerRepository? diveComputers;
 
   Profile? _profile;
   Profile? get profile => _profile;
@@ -301,6 +305,14 @@ class ProfileViewModel extends ChangeNotifier {
     await _diveLogRepository!.create(draft, photoPath: photoPath);
     if (wasEmpty) _justLoggedFirstEntry = true;
   });
+
+  /// Returns the ids of the added dives; the rest completed entries that were already there.
+  Future<List<String>> addComputerDives(List<NewComputerDive> dives) async {
+    final wasEmpty = diveLog.isEmpty;
+    final added = await _diveLogRepository!.addComputerDives(dives);
+    if (wasEmpty && added.isNotEmpty) _justLoggedFirstEntry = true;
+    return added;
+  }
 
   Future<String?> updateDive(String id, DiveDraft draft, {String? photoPath, bool removePhoto = false}) =>
       _writeDive(() => _diveLogRepository!.update(id, draft, photoPath: photoPath, removePhoto: removePhoto));

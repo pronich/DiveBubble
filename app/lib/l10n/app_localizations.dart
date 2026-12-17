@@ -2748,18 +2748,6 @@ abstract class AppLocalizations {
   /// **'Buddies'**
   String get buddiesTitle;
 
-  /// Text field in the sheet for adding a buddy.
-  ///
-  /// In en, this message translates to:
-  /// **'Buddy\'s name'**
-  String get buddyNameLabel;
-
-  /// Heading above buddy names from earlier dives.
-  ///
-  /// In en, this message translates to:
-  /// **'Dived with before'**
-  String get recentBuddiesLabel;
-
   /// Error under a depth, time or temperature field.
   ///
   /// In en, this message translates to:
@@ -2795,6 +2783,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take a photo'**
   String get takeAPhoto;
+
+  /// Heading above buddies from dives around the same date.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent dives'**
+  String get recentBuddiesLabel;
+
+  /// Heading above the buddies who appear in the log most.
+  ///
+  /// In en, this message translates to:
+  /// **'Most often'**
+  String get frequentBuddiesLabel;
+
+  /// Heading above the remaining buddies, sorted by name.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone else'**
+  String get otherBuddiesLabel;
+
+  /// Placeholder of the search field in the buddy picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or add a name'**
+  String get searchOrAddBuddyHint;
+
+  /// Row that adds a typed name that is not in the list yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add \"{name}\"'**
+  String addBuddyNamed(String name);
+
+  /// How many logged dives were made with this buddy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive} other{{count} dives}}'**
+  String diveCountShort(int count);
+
+  /// No description provided for @loadDivesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Load dives'**
+  String get loadDivesTitle;
+
+  /// No description provided for @searchingComputerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for your computer'**
+  String get searchingComputerTitle;
+
+  /// No description provided for @searchingComputerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Bluetooth on your Shearwater and keep it next to the phone'**
+  String get searchingComputerBody;
+
+  /// No description provided for @foundNearbyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Found nearby'**
+  String get foundNearbyLabel;
+
+  /// No description provided for @tapToLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to load dives'**
+  String get tapToLoad;
+
+  /// No description provided for @lastLoadedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last loaded {date}'**
+  String lastLoadedOn(String date);
+
+  /// No description provided for @anotherComputerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Another computer'**
+  String get anotherComputerTitle;
+
+  /// No description provided for @importFileAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a file'**
+  String get importFileAction;
+
+  /// No description provided for @computerNotFoundAction.
+  ///
+  /// In en, this message translates to:
+  /// **'It doesn\'t find my Shearwater'**
+  String get computerNotFoundAction;
+
+  /// No description provided for @whatToCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'What to check'**
+  String get whatToCheck;
+
+  /// No description provided for @cantSeeComputerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t see your Shearwater'**
+  String get cantSeeComputerTitle;
+
+  /// No description provided for @couldNotConnectComputerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect'**
+  String get couldNotConnectComputerTitle;
+
+  /// No description provided for @computerConnectionLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost'**
+  String get computerConnectionLostTitle;
+
+  /// No description provided for @bluetoothOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is off on this phone'**
+  String get bluetoothOffTitle;
+
+  /// No description provided for @bluetoothNotAllowedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is not allowed'**
+  String get bluetoothNotAllowedTitle;
+
+  /// No description provided for @bluetoothNotSupportedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no Bluetooth for dive computers'**
+  String get bluetoothNotSupportedTitle;
+
+  /// No description provided for @oneOfThreeHelps.
+  ///
+  /// In en, this message translates to:
+  /// **'One of these three usually helps'**
+  String get oneOfThreeHelps;
+
+  /// No description provided for @tipTurnOnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Bluetooth in the computer\'s menu'**
+  String get tipTurnOnTitle;
+
+  /// No description provided for @tipTurnOnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It switches off by itself after a while'**
+  String get tipTurnOnBody;
+
+  /// No description provided for @tipCloseAppsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close other dive apps'**
+  String get tipCloseAppsTitle;
+
+  /// No description provided for @tipCloseAppsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer talks to one app at a time'**
+  String get tipCloseAppsBody;
+
+  /// No description provided for @tipAllowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Bluetooth on the phone'**
+  String get tipAllowTitle;
+
+  /// No description provided for @tipAllowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It should be on and allowed for DiveBubble in the phone settings'**
+  String get tipAllowBody;
+
+  /// No description provided for @openSettingsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettingsAction;
+
+  /// No description provided for @stillStuckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t work?'**
+  String get stillStuckTitle;
+
+  /// No description provided for @fromComputersAppBody.
+  ///
+  /// In en, this message translates to:
+  /// **'From your computer\'s own app'**
+  String get fromComputersAppBody;
+
+  /// No description provided for @recordByHandAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Record by hand'**
+  String get recordByHandAction;
+
+  /// No description provided for @computerDataLaterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer\'s data can be added later'**
+  String get computerDataLaterBody;
+
+  /// No description provided for @searchAgainAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Search again'**
+  String get searchAgainAction;
+
+  /// No description provided for @connectingTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to {name}'**
+  String connectingTo(String name);
+
+  /// No description provided for @readingDivesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading dives'**
+  String get readingDivesTitle;
+
+  /// No description provided for @divesReadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive read} other{{count} dives read}}'**
+  String divesReadCount(int count);
+
+  /// No description provided for @keepComputerNear.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the computer next to the phone. It takes about 10 seconds a dive.'**
+  String get keepComputerNear;
+
+  /// No description provided for @firstLoadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest dives come first, so you can stop at any time.'**
+  String get firstLoadHint;
+
+  /// No description provided for @stopReadingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopReadingAction;
+
+  /// No description provided for @newDivesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No new dives} one{{count} new dive} other{{count} new dives}}'**
+  String newDivesCount(int count);
+
+  /// No description provided for @divesToCompleteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive to complete} other{{count} dives to complete}}'**
+  String divesToCompleteCount(int count);
+
+  /// No description provided for @restAlreadyInLog.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest are already in your log, so we skip them'**
+  String get restAlreadyInLog;
+
+  /// No description provided for @allDivesInLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything on this computer is already in your log'**
+  String get allDivesInLog;
+
+  /// No description provided for @readingStoppedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You stopped before the end. This is what was read.'**
+  String get readingStoppedNotice;
+
+  /// No description provided for @connectionLostNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost. This is what was read, load again to get the rest.'**
+  String get connectionLostNotice;
+
+  /// No description provided for @inLogWithoutChart.
+  ///
+  /// In en, this message translates to:
+  /// **'In your log, but without a chart'**
+  String get inLogWithoutChart;
+
+  /// No description provided for @completesYourDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds to your dive No. {number}'**
+  String completesYourDive(int number);
+
+  /// No description provided for @completeDiveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll add the chart and the computer\'s data. Place, photo, buddies and notes stay yours.'**
+  String get completeDiveNote;
+
+  /// No description provided for @saveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save: {count}'**
+  String saveCount(int count);
+
+  /// No description provided for @checkAllDivesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check all dives on the computer'**
+  String get checkAllDivesAction;
+
+  /// No description provided for @divesSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives saved'**
+  String get divesSavedTitle;
+
+  /// No description provided for @whereDidYouDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Where did you dive? You can also fill this in later.'**
+  String get whereDidYouDive;
+
+  /// No description provided for @siteNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get siteNameHint;
 }
 
 class _AppLocalizationsDelegate

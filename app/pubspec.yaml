@@ -66,6 +66,12 @@ dependencies:
     sdk: flutter
   intl: ^0.20.2
   path_provider: ^2.1.6
+  dive_computer:
+    path: packages/dive_computer
+
+# universal_ble and geolocator disagree on this one, but only their Linux parts use it and we don't build for Linux.
+dependency_overrides:
+  dbus: ^0.8.0
 
 dev_dependencies:
   flutter_test:

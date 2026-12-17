@@ -28,14 +28,14 @@ func NewRepository(db *sql.DB) *Repository {
 }
 
 const entryColumns = `id, user_id, trip_id, source, dived_at, max_depth_m, avg_depth_m, duration_minutes,
-	min_temperature_c, country, site_name, latitude, longitude, notes, profile_samples, created_at, gases, utc_offset_minutes, photo_url, buddies`
+	min_temperature_c, country, site_name, latitude, longitude, notes, profile_samples, created_at, gases, utc_offset_minutes, photo_url, buddies, computer_dive_id`
 
 func scanEntry(row interface{ Scan(...any) error }, e *Entry) error {
 	var samplesJSON, gasesJSON, buddiesJSON []byte
 	if err := row.Scan(
 		&e.ID, &e.UserID, &e.TripID, &e.Source, &e.DivedAt, &e.MaxDepthM, &e.AvgDepthM, &e.DurationMinutes,
 		&e.MinTemperatureC, &e.Country, &e.SiteName, &e.Latitude, &e.Longitude, &e.Notes, &samplesJSON, &e.CreatedAt,
-		&gasesJSON, &e.UTCOffsetMinutes, &e.PhotoURL, &buddiesJSON,
+		&gasesJSON, &e.UTCOffsetMinutes, &e.PhotoURL, &buddiesJSON, &e.ComputerDiveID,
 	); err != nil {
 		return err
 	}
@@ -90,13 +90,13 @@ func (r *Repository) Create(ctx context.Context, e Entry, onConflictSkip bool) (
 	row := r.DB.QueryRowContext(ctx, `
 		INSERT INTO dive_log_entries (id, user_id, trip_id, source, dived_at, max_depth_m, avg_depth_m, duration_minutes,
 			min_temperature_c, country, site_name, latitude, longitude, notes, profile_samples,
-			gases, utc_offset_minutes, buddies)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+			gases, utc_offset_minutes, buddies, computer_dive_id)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
 		`+conflictClause+`
 		RETURNING `+entryColumns+`
 	`, e.ID, e.UserID, e.TripID, e.Source, e.DivedAt, e.MaxDepthM, e.AvgDepthM, e.DurationMinutes,
 		e.MinTemperatureC, e.Country, e.SiteName, e.Latitude, e.Longitude, e.Notes, samplesJSON,
-		gasesJSON, e.UTCOffsetMinutes, buddiesJSON)
+		gasesJSON, e.UTCOffsetMinutes, buddiesJSON, e.ComputerDiveID)
 
 	if err := scanEntry(row, &out); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -123,7 +123,7 @@ func (r *Repository) ExistsNear(ctx context.Context, userID uuid.UUID, divedAt t
 	return exists, err
 }
 
-// Update replaces every editable field but never source, avg_depth_m, or profile_samples, which are fixed at creation since avg_depth_m is only ever known by an importer with no manual-entry UI for it.
+// Update replaces every editable field but never source, avg_depth_m, or profile_samples: those only come from an importer or SetComputerData.
 func (r *Repository) Update(ctx context.Context, id uuid.UUID, e Entry) (Entry, error) {
 	gasesJSON, err := nullableJSON(e.Gases)
 	if err != nil {
@@ -150,6 +150,23 @@ func (r *Repository) Update(ctx context.Context, id uuid.UUID, e Entry) (Entry, 
 		return Entry{}, err
 	}
 	return out, nil
+}
+
+// SetComputerData adds what a dive computer recorded to a dive that is already in the log.
+func (r *Repository) SetComputerData(ctx context.Context, id uuid.UUID, data ComputerData) (Entry, error) {
+	samplesJSON, err := nullableJSON(data.ProfileSamples)
+	if err != nil {
+		return Entry{}, err
+	}
+	var out Entry
+	err = scanEntry(r.DB.QueryRowContext(ctx, `
+		UPDATE dive_log_entries SET source = $2, computer_dive_id = $3, avg_depth_m = $4, profile_samples = $5
+		WHERE id = $1 RETURNING `+entryColumns,
+		id, SourceImported, data.DiveID, data.AvgDepthM, samplesJSON), &out)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Entry{}, ErrNotFound
+	}
+	return out, err
 }
 
 // SetPhoto stores the dive's single photo; nil removes it.

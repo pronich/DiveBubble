@@ -54,6 +54,8 @@ type Entry struct {
 	Gases           []Gas
 	Buddies         []Buddy
 	PhotoURL        *string
+	// ComputerDiveID names the dive on the diver's computer; nil unless the app read it from one.
+	ComputerDiveID *string
 	// UTCOffsetMinutes is the dive site's clock offset; nil when unknown (older rows).
 	UTCOffsetMinutes *int
 	CreatedAt        time.Time

@@ -74,16 +74,16 @@ class DiveLogApiService {
   }
 
   /// Safe to repeat: the entry brings its own id, and a second send updates the first.
-  Future<DiveLogEntry> createEntry(DiveLogEntry entry) async {
+  Future<DiveLogEntry> createEntry(DiveLogEntry entry, {bool withProfile = false}) async {
     final res = await _client
-        .post(Uri.parse('$baseUrl/divelog'), headers: await _jsonHeaders(), body: _body(entry))
+        .post(Uri.parse('$baseUrl/divelog'), headers: await _jsonHeaders(), body: _body(entry, withProfile))
         .timeout(_timeout);
     return _entry('createEntry', res, 201);
   }
 
-  Future<DiveLogEntry> updateEntry(DiveLogEntry entry) async {
+  Future<DiveLogEntry> updateEntry(DiveLogEntry entry, {bool withProfile = false}) async {
     final res = await _client
-        .put(Uri.parse('$baseUrl/divelog/${entry.id}'), headers: await _jsonHeaders(), body: _body(entry))
+        .put(Uri.parse('$baseUrl/divelog/${entry.id}'), headers: await _jsonHeaders(), body: _body(entry, withProfile))
         .timeout(_timeout);
     return _entry('updateEntry', res, 200);
   }
@@ -93,8 +93,12 @@ class DiveLogApiService {
     'Content-Type': 'application/json',
   };
 
-  // The computer's own data never changes on the phone, so it isn't sent back.
-  String _body(DiveLogEntry entry) => jsonEncode(entry.toJson()..remove('profileSamples'));
+  // The computer's own data never changes on the phone, so it is sent only once, right after reading it.
+  String _body(DiveLogEntry entry, bool withProfile) {
+    final json = entry.toJson();
+    if (!withProfile) json.remove('profileSamples');
+    return jsonEncode(json);
+  }
 
   Future<DiveLogEntry> uploadPhoto(String id, String filePath) async {
     final request = http.MultipartRequest('POST', Uri.parse('$baseUrl/divelog/$id/photo'))

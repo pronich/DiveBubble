@@ -10,7 +10,7 @@ import '../../../core/formatting/dive_gas_format.dart';
 import '../../../core/widgets/calendar_picker_sheet.dart';
 import '../../../core/widgets/pick_image.dart';
 import '../view_models/profile_view_model.dart';
-import 'add_buddy_sheet.dart';
+import 'buddy_picker_sheet.dart';
 import 'buddy_chip.dart';
 import 'dive_photo.dart';
 
@@ -399,13 +399,16 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
 
   Future<void> _addBuddy() async {
     FocusScope.of(context).unfocus();
-    final name = await showAddBuddySheet(
+    final existing = widget.existing;
+    final picked = await showBuddyPicker(
       context,
-      suggestions: suggestBuddies(widget.viewModel.diveLog, _buddies),
+      groups: groupBuddies(
+        widget.viewModel.diveLog.where((e) => e.id != existing?.id).toList(),
+        existing?.divedAt ?? _wall,
+      ),
+      selected: _buddies,
     );
-    if (name == null || !mounted) return;
-    if (_buddies.any((b) => b.toLowerCase() == name.toLowerCase())) return;
-    setState(() => _buddies = [..._buddies, name]);
+    if (picked != null && mounted) setState(() => _buddies = picked);
   }
 
   Future<void> _pickDate() async {

@@ -17,6 +17,9 @@ import (
 // maxImportFileSize just guards against an absurd or malformed upload; a real dive log export is a few MB at most.
 const maxImportFileSize = 10 << 20
 
+// maxDiveBodySize fits a very long dive with a point every two seconds.
+const maxDiveBodySize = 4 << 20
+
 func registerDiveLogRoutes(mux *http.ServeMux, svc *divelog.Service, uploadSvc *upload.Service, authIssuer *auth.TokenIssuer) {
 	mux.HandleFunc("GET /divelog", withAuth(authIssuer, handleListDiveLog(svc)))
 	mux.HandleFunc("POST /divelog", withAuth(authIssuer, handleCreateDiveLogEntry(svc)))
@@ -71,6 +74,7 @@ type diveLogEntryResponse struct {
 	UTCOffsetMinutes *int            `json:"utcOffsetMinutes,omitempty"`
 	PhotoURL         *string         `json:"photoUrl,omitempty"`
 	Buddies          []divelog.Buddy `json:"buddies,omitempty"`
+	ComputerDiveID   *string         `json:"computerDiveId,omitempty"`
 }
 
 func toDiveLogEntryResponse(e divelog.Entry) diveLogEntryResponse {
@@ -87,7 +91,7 @@ func toDiveLogEntryResponse(e divelog.Entry) diveLogEntryResponse {
 		MaxDepthM: e.MaxDepthM, AvgDepthM: e.AvgDepthM, DurationMinutes: e.DurationMinutes, MinTemperatureC: e.MinTemperatureC,
 		Country: e.Country, SiteName: e.SiteName, Latitude: e.Latitude, Longitude: e.Longitude, Notes: e.Notes,
 		ProfileSamples: samples, CreatedAt: e.CreatedAt, Gases: e.Gases, UTCOffsetMinutes: e.UTCOffsetMinutes,
-		PhotoURL: e.PhotoURL, Buddies: e.Buddies,
+		PhotoURL: e.PhotoURL, Buddies: e.Buddies, ComputerDiveID: e.ComputerDiveID,
 	}
 }
 
@@ -120,6 +124,17 @@ type createDiveLogEntryRequest struct {
 	ID      *uuid.UUID       `json:"id"`
 	Gases   *[]divelog.Gas   `json:"gases"`
 	Buddies *[]divelog.Buddy `json:"buddies"`
+	// Sent together, and only when the app has read the dive from a computer.
+	ComputerDiveID *string                 `json:"computerDiveId"`
+	AvgDepthM      *float64                `json:"avgDepthM"`
+	ProfileSamples []divelog.ProfileSample `json:"profileSamples"`
+}
+
+func (r createDiveLogEntryRequest) computerData() *divelog.ComputerData {
+	if r.ComputerDiveID == nil || len(r.ProfileSamples) == 0 {
+		return nil
+	}
+	return &divelog.ComputerData{DiveID: *r.ComputerDiveID, AvgDepthM: r.AvgDepthM, ProfileSamples: r.ProfileSamples}
 }
 
 func orEmpty[T any](items *[]T) []T {
@@ -132,7 +147,7 @@ func orEmpty[T any](items *[]T) []T {
 func handleCreateDiveLogEntry(svc *divelog.Service) func(http.ResponseWriter, *http.Request, uuid.UUID) {
 	return func(w http.ResponseWriter, r *http.Request, userID uuid.UUID) {
 		var req createDiveLogEntryRequest
-		dec := json.NewDecoder(io.LimitReader(r.Body, 1<<20))
+		dec := json.NewDecoder(io.LimitReader(r.Body, maxDiveBodySize))
 		if err := dec.Decode(&req); err != nil {
 			writeError(w, http.StatusBadRequest, ErrCodeGeneric)
 			return
@@ -142,7 +157,7 @@ func handleCreateDiveLogEntry(svc *divelog.Service) func(http.ResponseWriter, *h
 			DivedAt: req.DivedAt, MaxDepthM: req.MaxDepthM, DurationMinutes: req.DurationMinutes,
 			MinTemperatureC: req.MinTemperatureC, Country: req.Country, SiteName: req.SiteName, Notes: req.Notes,
 			UTCOffsetMinutes: req.UTCOffsetMinutes, ID: req.ID,
-			Gases: orEmpty(req.Gases), Buddies: orEmpty(req.Buddies),
+			Gases: orEmpty(req.Gases), Buddies: orEmpty(req.Buddies), Computer: req.computerData(),
 		})
 		if err != nil {
 			writeDiveLogError(w, err)
@@ -161,7 +176,7 @@ func handleUpdateDiveLogEntry(svc *divelog.Service) func(http.ResponseWriter, *h
 		}
 
 		var req createDiveLogEntryRequest
-		dec := json.NewDecoder(io.LimitReader(r.Body, 1<<20))
+		dec := json.NewDecoder(io.LimitReader(r.Body, maxDiveBodySize))
 		if err := dec.Decode(&req); err != nil {
 			writeError(w, http.StatusBadRequest, ErrCodeGeneric)
 			return
@@ -170,7 +185,7 @@ func handleUpdateDiveLogEntry(svc *divelog.Service) func(http.ResponseWriter, *h
 		e, err := svc.Update(r.Context(), id, userID, divelog.UpdateInput{
 			DivedAt: req.DivedAt, MaxDepthM: req.MaxDepthM, DurationMinutes: req.DurationMinutes,
 			MinTemperatureC: req.MinTemperatureC, Country: req.Country, SiteName: req.SiteName, Notes: req.Notes,
-			Gases: req.Gases, Buddies: req.Buddies,
+			Gases: req.Gases, Buddies: req.Buddies, Computer: req.computerData(),
 		})
 		if err != nil {
 			writeDiveLogError(w, err)

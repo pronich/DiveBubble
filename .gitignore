@@ -37,3 +37,9 @@ ROADMAP.md
 .vscode/
 .idea/
 *.iml
+
+# Local packages
+app/packages/*/.dart_tool/
+app/packages/*/build/
+app/packages/*/pubspec.lock
+app/packages/*/.flutter-plugins-dependencies

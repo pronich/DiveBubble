@@ -22,8 +22,20 @@ void main() {
     expect(suggestSites(log, 'jack').map((s) => s.name), ['Jackson Reef']);
   });
 
-  test('buddies: most frequent first, without those already added', () {
-    expect(suggestBuddies(log, const []), ['Anna', 'Mark', 'Lena']);
-    expect(suggestBuddies(log, const ['ANNA']), ['Mark', 'Lena']);
+  test('buddies: recent trip first, then frequent, then the rest by name', () {
+    DiveLogEntry on(int daysAgo, List<String> buddies) => DiveLogEntry.manual(
+      id: 'x',
+      draft: DiveDraft(divedAt: DateTime.utc(2026, 12, 17).subtract(Duration(days: daysAgo)), buddies: buddies),
+    );
+    final groups = groupBuddies([
+      on(1, ['Lena']),
+      on(100, ['Mark', 'lena']),
+      on(101, ['mark', 'Zoe', 'Anna Petersen']),
+    ], DateTime.utc(2026, 12, 17));
+    expect(groups.recent, [(name: 'Lena', dives: 2)]);
+    expect(groups.frequent, [(name: 'Mark', dives: 2)]);
+    expect(groups.others.map((b) => b.name), ['Anna Petersen', 'Zoe']);
+    expect(searchBuddies(groups, 'pe').map((b) => b.name), ['Anna Petersen']);
+    expect(searchBuddies(groups, 'na'), isEmpty);
   });
 }

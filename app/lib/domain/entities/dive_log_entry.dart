@@ -1,3 +1,5 @@
+import 'package:dive_computer/dive_computer.dart';
+
 /// Entirely separate from Profile.diveCount (the self-reported "unlogged dives" number); the two are simply summed in the UI, never reconciled.
 class DiveLogEntry {
   const DiveLogEntry({
@@ -19,6 +21,7 @@ class DiveLogEntry {
     this.buddies = const [],
     this.utcOffsetMinutes,
     this.photoUrl,
+    this.computerDiveId,
     required this.createdAt,
     this.localPhotoPath,
     this.isPending = false,
@@ -33,6 +36,16 @@ class DiveLogEntry {
     utcOffsetMinutes: draft.divedAt.toLocal().timeZoneOffset.inMinutes,
     createdAt: DateTime.now(),
   ).withDraft(draft);
+
+  /// A dive read from a computer, whose clock has no time zone: the phone's own is assumed.
+  factory DiveLogEntry.fromComputer(ComputerDive dive, {required String id, required String computerDiveId}) =>
+      DiveLogEntry(
+        id: id,
+        source: 'imported',
+        divedAt: dive.start,
+        utcOffsetMinutes: dive.start.timeZoneOffset.inMinutes,
+        createdAt: DateTime.now(),
+      ).withComputerDive(dive, computerDiveId);
 
   final String id;
   final String? tripId;
@@ -59,6 +72,9 @@ class DiveLogEntry {
   /// The dive site's clock offset; null on dives logged before it was stored.
   final int? utcOffsetMinutes;
   final String? photoUrl;
+
+  /// Which dive on which computer this is, so it is never loaded twice; null unless read over Bluetooth.
+  final String? computerDiveId;
   final DateTime createdAt;
 
   // Known only to this phone, never sent or stored with the dive itself.
@@ -111,6 +127,41 @@ class DiveLogEntry {
     return temps.isEmpty ? null : temps.reduce((a, b) => a > b ? a : b);
   }
 
+  /// Takes everything the computer measured. Place, photo, buddies, notes and a gas the diver chose stay theirs.
+  DiveLogEntry withComputerDive(ComputerDive dive, String computerDiveId) => DiveLogEntry(
+    id: id,
+    tripId: tripId,
+    source: 'imported',
+    divedAt: instantFor(dive.start).add(Duration(seconds: dive.start.second)),
+    maxDepthM: _tenths(dive.maxDepth),
+    avgDepthM: dive.averageDepth == null ? null : _tenths(dive.averageDepth!),
+    durationMinutes: dive.seconds ~/ 60,
+    minTemperatureC: dive.minTemperature ?? minTemperatureC,
+    country: country,
+    siteName: siteName,
+    latitude: latitude,
+    longitude: longitude,
+    notes: notes,
+    profileSamples: [
+      for (final s in dive.samples)
+        DiveProfileSample(
+          offsetSeconds: s.seconds,
+          depthM: _tenths(s.depth),
+          temperatureC: s.temperature,
+          ndlSeconds: s.ndl,
+          stopDepthM: s.stop,
+        ),
+    ],
+    gases: gases.isNotEmpty ? gases : [for (final g in dive.gases) DiveGas(o2: g.o2, he: g.he)],
+    buddies: buddies,
+    utcOffsetMinutes: utcOffsetMinutes,
+    photoUrl: photoUrl,
+    computerDiveId: computerDiveId,
+    createdAt: createdAt,
+  );
+
+  static double _tenths(double value) => (value * 10).round() / 10;
+
   DiveLogEntry withDraft(DiveDraft d) => DiveLogEntry(
     id: id,
     tripId: tripId,
@@ -130,6 +181,7 @@ class DiveLogEntry {
     buddies: d.buddies,
     utcOffsetMinutes: utcOffsetMinutes,
     photoUrl: photoUrl,
+    computerDiveId: computerDiveId,
     createdAt: createdAt,
   );
 
@@ -158,6 +210,7 @@ class DiveLogEntry {
     buddies: buddies,
     utcOffsetMinutes: utcOffsetMinutes,
     photoUrl: photoUrl,
+    computerDiveId: computerDiveId,
     createdAt: createdAt,
     localPhotoPath: localPhotoPath,
     isPending: isPending,
@@ -189,6 +242,7 @@ class DiveLogEntry {
         .toList(),
     utcOffsetMinutes: json['utcOffsetMinutes'] as int?,
     photoUrl: json['photoUrl'] as String?,
+    computerDiveId: json['computerDiveId'] as String?,
     createdAt: DateTime.parse(json['createdAt'] as String),
   );
 
@@ -214,6 +268,7 @@ class DiveLogEntry {
     ],
     if (utcOffsetMinutes != null) 'utcOffsetMinutes': utcOffsetMinutes,
     if (photoUrl != null) 'photoUrl': photoUrl,
+    if (computerDiveId != null) 'computerDiveId': computerDiveId,
     'createdAt': createdAt.toUtc().toIso8601String(),
   };
 }
@@ -231,6 +286,19 @@ class DiveDraft {
     this.gases = const [],
     this.buddies = const [],
   });
+
+  /// The dive as it is, with another place.
+  factory DiveDraft.at(DiveLogEntry e, {required String? siteName, required String? country}) => DiveDraft(
+    divedAt: e.divedAt,
+    maxDepthM: e.maxDepthM,
+    durationMinutes: e.durationMinutes,
+    minTemperatureC: e.minTemperatureC,
+    country: country,
+    siteName: siteName,
+    notes: e.notes,
+    gases: e.gases,
+    buddies: e.buddies,
+  );
 
   final DateTime divedAt;
   final double? maxDepthM;

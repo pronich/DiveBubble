@@ -1566,12 +1566,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buddiesTitle => 'Buddies';
 
   @override
-  String get buddyNameLabel => 'Buddy\'s name';
-
-  @override
-  String get recentBuddiesLabel => 'Dived with before';
-
-  @override
   String get checkNumberError => 'Check this number';
 
   @override
@@ -1591,4 +1585,223 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get takeAPhoto => 'Take a photo';
+
+  @override
+  String get recentBuddiesLabel => 'Recent dives';
+
+  @override
+  String get frequentBuddiesLabel => 'Most often';
+
+  @override
+  String get otherBuddiesLabel => 'Everyone else';
+
+  @override
+  String get searchOrAddBuddyHint => 'Search or add a name';
+
+  @override
+  String addBuddyNamed(String name) {
+    return 'Add \"$name\"';
+  }
+
+  @override
+  String diveCountShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '$count dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loadDivesTitle => 'Load dives';
+
+  @override
+  String get searchingComputerTitle => 'Looking for your computer';
+
+  @override
+  String get searchingComputerBody =>
+      'Turn on Bluetooth on your Shearwater and keep it next to the phone';
+
+  @override
+  String get foundNearbyLabel => 'Found nearby';
+
+  @override
+  String get tapToLoad => 'Tap to load dives';
+
+  @override
+  String lastLoadedOn(String date) {
+    return 'Last loaded $date';
+  }
+
+  @override
+  String get anotherComputerTitle => 'Another computer';
+
+  @override
+  String get importFileAction => 'Import a file';
+
+  @override
+  String get computerNotFoundAction => 'It doesn\'t find my Shearwater';
+
+  @override
+  String get whatToCheck => 'What to check';
+
+  @override
+  String get cantSeeComputerTitle => 'Can\'t see your Shearwater';
+
+  @override
+  String get couldNotConnectComputerTitle => 'Couldn\'t connect';
+
+  @override
+  String get computerConnectionLostTitle => 'The connection was lost';
+
+  @override
+  String get bluetoothOffTitle => 'Bluetooth is off on this phone';
+
+  @override
+  String get bluetoothNotAllowedTitle => 'Bluetooth is not allowed';
+
+  @override
+  String get bluetoothNotSupportedTitle =>
+      'This phone has no Bluetooth for dive computers';
+
+  @override
+  String get oneOfThreeHelps => 'One of these three usually helps';
+
+  @override
+  String get tipTurnOnTitle => 'Turn on Bluetooth in the computer\'s menu';
+
+  @override
+  String get tipTurnOnBody => 'It switches off by itself after a while';
+
+  @override
+  String get tipCloseAppsTitle => 'Close other dive apps';
+
+  @override
+  String get tipCloseAppsBody => 'The computer talks to one app at a time';
+
+  @override
+  String get tipAllowTitle => 'Check Bluetooth on the phone';
+
+  @override
+  String get tipAllowBody =>
+      'It should be on and allowed for DiveBubble in the phone settings';
+
+  @override
+  String get openSettingsAction => 'Open settings';
+
+  @override
+  String get stillStuckTitle => 'Didn\'t work?';
+
+  @override
+  String get fromComputersAppBody => 'From your computer\'s own app';
+
+  @override
+  String get recordByHandAction => 'Record by hand';
+
+  @override
+  String get computerDataLaterBody => 'The computer\'s data can be added later';
+
+  @override
+  String get searchAgainAction => 'Search again';
+
+  @override
+  String connectingTo(String name) {
+    return 'Connecting to $name';
+  }
+
+  @override
+  String get readingDivesTitle => 'Reading dives';
+
+  @override
+  String divesReadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives read',
+      one: '$count dive read',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keepComputerNear =>
+      'Keep the computer next to the phone. It takes about 10 seconds a dive.';
+
+  @override
+  String get firstLoadHint =>
+      'Newest dives come first, so you can stop at any time.';
+
+  @override
+  String get stopReadingAction => 'Stop';
+
+  @override
+  String newDivesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new dives',
+      one: '$count new dive',
+      zero: 'No new dives',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String divesToCompleteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives to complete',
+      one: '$count dive to complete',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restAlreadyInLog =>
+      'The rest are already in your log, so we skip them';
+
+  @override
+  String get allDivesInLog =>
+      'Everything on this computer is already in your log';
+
+  @override
+  String get readingStoppedNotice =>
+      'You stopped before the end. This is what was read.';
+
+  @override
+  String get connectionLostNotice =>
+      'The connection was lost. This is what was read, load again to get the rest.';
+
+  @override
+  String get inLogWithoutChart => 'In your log, but without a chart';
+
+  @override
+  String completesYourDive(int number) {
+    return 'Adds to your dive No. $number';
+  }
+
+  @override
+  String get completeDiveNote =>
+      'We\'ll add the chart and the computer\'s data. Place, photo, buddies and notes stay yours.';
+
+  @override
+  String saveCount(int count) {
+    return 'Save: $count';
+  }
+
+  @override
+  String get checkAllDivesAction => 'Check all dives on the computer';
+
+  @override
+  String get divesSavedTitle => 'Dives saved';
+
+  @override
+  String get whereDidYouDive =>
+      'Where did you dive? You can also fill this in later.';
+
+  @override
+  String get siteNameHint => 'Name';
 }

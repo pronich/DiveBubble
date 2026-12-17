@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../domain/entities/dive_log_entry.dart';
@@ -7,8 +8,27 @@ import '../view_models/profile_view_model.dart';
 import 'add_edit_dive_log_entry_page.dart';
 import 'dive_log_detail_page.dart';
 import 'edit_profile_page.dart';
+import 'load_dives_page.dart';
 
 // Shared by the Dive Log home and the full list, so both add, import and open dives the same way.
+
+/// Loading starts with a computer over Bluetooth; a file is the way for everything else.
+Future<void> openLoadDives(BuildContext context, ProfileViewModel viewModel) async {
+  final computers = viewModel.diveComputers;
+  if (kIsWeb || computers == null) return openImport(context, viewModel);
+  final instead = await Navigator.of(context).push<LoadInstead>(
+    MaterialPageRoute(builder: (_) => LoadDivesPage(viewModel: viewModel, computers: computers)),
+  );
+  if (!context.mounted) return;
+  switch (instead) {
+    case LoadInstead.file:
+      await openImport(context, viewModel);
+    case LoadInstead.manual:
+      await openAddDive(context, viewModel);
+    case null:
+      if (viewModel.consumeJustLoggedFirstEntry()) _showUpdateUnloggedCountPrompt(context, viewModel);
+  }
+}
 
 Future<void> openImport(BuildContext context, ProfileViewModel viewModel) async {
   final l10n = AppLocalizations.of(context);

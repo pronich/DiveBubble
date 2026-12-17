@@ -2135,14 +2135,6 @@
   "@buddiesTitle": {
     "description": "Heading above the people who were on the dive."
   },
-  "buddyNameLabel": "Buddy's name",
-  "@buddyNameLabel": {
-    "description": "Text field in the sheet for adding a buddy."
-  },
-  "recentBuddiesLabel": "Dived with before",
-  "@recentBuddiesLabel": {
-    "description": "Heading above buddy names from earlier dives."
-  },
   "checkNumberError": "Check this number",
   "@checkNumberError": {
     "description": "Error under a depth, time or temperature field."
@@ -2171,5 +2163,137 @@
   "takeAPhoto": "Take a photo",
   "@takeAPhoto": {
     "description": "Photo source option."
-  }
+  },
+  "recentBuddiesLabel": "Recent dives",
+  "@recentBuddiesLabel": {
+    "description": "Heading above buddies from dives around the same date."
+  },
+  "frequentBuddiesLabel": "Most often",
+  "@frequentBuddiesLabel": {
+    "description": "Heading above the buddies who appear in the log most."
+  },
+  "otherBuddiesLabel": "Everyone else",
+  "@otherBuddiesLabel": {
+    "description": "Heading above the remaining buddies, sorted by name."
+  },
+  "searchOrAddBuddyHint": "Search or add a name",
+  "@searchOrAddBuddyHint": {
+    "description": "Placeholder of the search field in the buddy picker."
+  },
+  "addBuddyNamed": "Add \"{name}\"",
+  "@addBuddyNamed": {
+    "description": "Row that adds a typed name that is not in the list yet.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "diveCountShort": "{count, plural, one{{count} dive} other{{count} dives}}",
+  "@diveCountShort": {
+    "description": "How many logged dives were made with this buddy.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loadDivesTitle": "Load dives",
+  "searchingComputerTitle": "Looking for your computer",
+  "searchingComputerBody": "Turn on Bluetooth on your Shearwater and keep it next to the phone",
+  "foundNearbyLabel": "Found nearby",
+  "tapToLoad": "Tap to load dives",
+  "lastLoadedOn": "Last loaded {date}",
+  "@lastLoadedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "anotherComputerTitle": "Another computer",
+  "importFileAction": "Import a file",
+  "computerNotFoundAction": "It doesn't find my Shearwater",
+  "whatToCheck": "What to check",
+  "cantSeeComputerTitle": "Can't see your Shearwater",
+  "couldNotConnectComputerTitle": "Couldn't connect",
+  "computerConnectionLostTitle": "The connection was lost",
+  "bluetoothOffTitle": "Bluetooth is off on this phone",
+  "bluetoothNotAllowedTitle": "Bluetooth is not allowed",
+  "bluetoothNotSupportedTitle": "This phone has no Bluetooth for dive computers",
+  "oneOfThreeHelps": "One of these three usually helps",
+  "tipTurnOnTitle": "Turn on Bluetooth in the computer's menu",
+  "tipTurnOnBody": "It switches off by itself after a while",
+  "tipCloseAppsTitle": "Close other dive apps",
+  "tipCloseAppsBody": "The computer talks to one app at a time",
+  "tipAllowTitle": "Check Bluetooth on the phone",
+  "tipAllowBody": "It should be on and allowed for DiveBubble in the phone settings",
+  "openSettingsAction": "Open settings",
+  "stillStuckTitle": "Didn't work?",
+  "fromComputersAppBody": "From your computer's own app",
+  "recordByHandAction": "Record by hand",
+  "computerDataLaterBody": "The computer's data can be added later",
+  "searchAgainAction": "Search again",
+  "connectingTo": "Connecting to {name}",
+  "@connectingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "readingDivesTitle": "Reading dives",
+  "divesReadCount": "{count, plural, one{{count} dive read} other{{count} dives read}}",
+  "@divesReadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keepComputerNear": "Keep the computer next to the phone. It takes about 10 seconds a dive.",
+  "firstLoadHint": "Newest dives come first, so you can stop at any time.",
+  "stopReadingAction": "Stop",
+  "newDivesCount": "{count, plural, =0{No new dives} one{{count} new dive} other{{count} new dives}}",
+  "@newDivesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "divesToCompleteCount": "{count, plural, one{{count} dive to complete} other{{count} dives to complete}}",
+  "@divesToCompleteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restAlreadyInLog": "The rest are already in your log, so we skip them",
+  "allDivesInLog": "Everything on this computer is already in your log",
+  "readingStoppedNotice": "You stopped before the end. This is what was read.",
+  "connectionLostNotice": "The connection was lost. This is what was read, load again to get the rest.",
+  "inLogWithoutChart": "In your log, but without a chart",
+  "completesYourDive": "Adds to your dive No. {number}",
+  "@completesYourDive": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "completeDiveNote": "We'll add the chart and the computer's data. Place, photo, buddies and notes stay yours.",
+  "saveCount": "Save: {count}",
+  "@saveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkAllDivesAction": "Check all dives on the computer",
+  "divesSavedTitle": "Dives saved",
+  "whereDidYouDive": "Where did you dive? You can also fill this in later.",
+  "siteNameHint": "Name"
 }

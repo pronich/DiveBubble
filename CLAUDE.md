@@ -151,6 +151,10 @@ phone's setting; dark tokens (`AppColorsDark`) come from the dive log mockups. U
   country + site fields; multi-select (long-press/tap-icon) with swipe or bulk delete.
   One photo, gas and buddy names per dive. Offline-first: `DiveLogRepository` saves to the
   phone (`LocalStore`) and syncs later; the app picks the dive id, so resending is safe.
+- **Shearwater over Bluetooth**: `app/packages/dive_computer` (unmodified libdivecomputer, LGPL 2.1,
+  a C bridge and `universal_ble`). Reads only dives newer than the last load, completes entries typed
+  in by hand, and never stores the same dive twice (`computer_dive_id`). `lib/testing.dart` there has
+  a fake Peregrine with generated dives; never commit anyone's real dive data, this repo is public.
 - **Strings during the dive log work**: add new ones to `app_en.arb` only; the other six
   languages are translated together before release.
 

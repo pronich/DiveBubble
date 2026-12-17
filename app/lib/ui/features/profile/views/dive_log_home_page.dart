@@ -89,7 +89,7 @@ class DiveLogHomePage extends StatelessWidget {
                     icon: Icons.watch_outlined,
                     label: l10n.loadDivesAction,
                     primary: true,
-                    onTap: () => _run(context, (c) => openImport(c, viewModel)),
+                    onTap: () => _run(context, (c) => openLoadDives(c, viewModel)),
                   ),
                 ),
                 const SizedBox(width: 10),
