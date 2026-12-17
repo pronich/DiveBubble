@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _months = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -48,3 +50,15 @@ String formatDateRange(DateTime start, DateTime? end) {
   }
   return '${formatShortDate(start)} – ${formatShortDate(end)}';
 }
+
+/// e.g. "14 нояб. 2026" or "Nov 14, 2026" in the app's language; Russian's trailing "г." is dropped as noise in a list.
+String formatDiveDate(DateTime dateTime, String locale) =>
+    _withoutYearMark(DateFormat.yMMMd(locale).format(dateTime.toLocal()));
+
+/// e.g. "Ноябрь 2026", capitalised because it stands alone as a section heading.
+String formatDiveMonth(DateTime dateTime, String locale) {
+  final text = _withoutYearMark(DateFormat.yMMMM(locale).format(dateTime.toLocal()));
+  return text[0].toUpperCase() + text.substring(1);
+}
+
+String _withoutYearMark(String text) => text.replaceFirst(RegExp(r'\sг\.$'), '');

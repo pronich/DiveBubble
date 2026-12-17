@@ -404,5 +404,17 @@
   "emailLabel": "E-post",
   "systemDefaultWithLanguage": "{name} (systemstandard)",
   "chooseYourLanguageTitle": "Välj ditt språk",
-  "chooseYourLanguageBody": "Du kan alltid ändra detta senare i profilinställningarna."
+  "chooseYourLanguageBody": "Du kan alltid ändra detta senare i profilinställningarna.",
+  "loadDivesAction": "Hämta",
+  "recordDiveAction": "Anteckna",
+  "recentDivesTitle": "Senaste dyken",
+  "seeAllAction": "Alla",
+  "allDivesTitle": "Alla dyk",
+  "diveWordPlural": "{count, plural, one{dyk} other{dyk}}",
+  "countryWordPlural": "{count, plural, one{land} other{länder}}",
+  "underWaterLabel": "under vatten",
+  "deepestLabel": "maxdjup",
+  "hoursShort": "{count} h",
+  "minutesShort": "{count} min",
+  "retry": "Försök igen"
 }

@@ -1,0 +1,269 @@
+import 'package:flutter/material.dart';
+
+import '../../../../data/repositories/auth_repository.dart';
+import '../../../../data/repositories/chat_repository.dart';
+import '../../../../data/repositories/profile_repository.dart';
+import '../../../../data/repositories/push_repository.dart';
+import '../../../../data/repositories/trip_repository.dart';
+import '../../../../domain/dive_log_stats.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../core/auth/ensure_signed_in.dart';
+import '../../../core/widgets/empty_state_view.dart';
+import '../view_models/profile_view_model.dart';
+import 'dive_log_actions.dart';
+import 'dive_log_list_page.dart';
+import 'dive_log_row.dart';
+
+/// The app's first tab: totals, quick actions and the latest dives.
+class DiveLogHomePage extends StatelessWidget {
+  const DiveLogHomePage({
+    super.key,
+    required this.viewModel,
+    required this.isSignedIn,
+    required this.authRepository,
+    required this.profileRepository,
+    required this.pushRepository,
+    required this.tripRepository,
+    required this.chatRepository,
+  });
+
+  static const _recentCount = 5;
+
+  final ProfileViewModel viewModel;
+  final bool isSignedIn;
+  final AuthRepository authRepository;
+  final ProfileRepository profileRepository;
+  final PushRepository pushRepository;
+  final TripRepository tripRepository;
+  final ChatRepository chatRepository;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        elevation: 0,
+        centerTitle: false,
+        toolbarHeight: 64,
+        title: Text(
+          l10n.diveLogTabTitle,
+          style: theme.textTheme.titleLarge?.copyWith(fontSize: 28, fontWeight: FontWeight.w700),
+        ),
+      ),
+      body: ListenableBuilder(listenable: viewModel, builder: (context, _) => _body(context, l10n, theme)),
+    );
+  }
+
+  Widget _body(BuildContext context, AppLocalizations l10n, ThemeData theme) {
+    // The shared view model keeps the previous diver's data after sign-out, so signed-out state is checked first.
+    final signedIn = isSignedIn && !viewModel.needsSignIn;
+    final loaded = viewModel.profile != null;
+    if (signedIn && !loaded) {
+      final error = viewModel.error;
+      if (error == null) return const Center(child: CircularProgressIndicator());
+      return EmptyStateView(
+        icon: Icons.cloud_off_outlined,
+        title: l10n.errorWithMessage(error),
+        subtitle: '',
+        ctaLabel: l10n.retry,
+        onCtaPressed: viewModel.load,
+      );
+    }
+
+    final dives = signedIn ? viewModel.diveLog : const [];
+    final total = signedIn ? viewModel.totalDiveCount : 0;
+    return RefreshIndicator(
+      onRefresh: () async {
+        if (signedIn) await viewModel.load();
+      },
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          if (total > 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: _StatsCard(total: total, stats: DiveLogStats.from(viewModel.diveLog)),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _QuickAction(
+                    icon: Icons.watch_outlined,
+                    label: l10n.loadDivesAction,
+                    primary: true,
+                    onTap: () => _run(context, (c) => openImport(c, viewModel)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _QuickAction(
+                    icon: Icons.edit_outlined,
+                    label: l10n.recordDiveAction,
+                    onTap: () => _run(context, (c) => openAddDive(c, viewModel)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (dives.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 32),
+              child: EmptyStateView(
+                icon: Icons.scuba_diving_outlined,
+                title: l10n.noDivesLoggedYet,
+                subtitle: l10n.addDiveOrImportBody,
+              ),
+            )
+          else ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 8, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.recentDivesTitle, style: theme.textTheme.titleMedium?.copyWith(fontSize: 17)),
+                  ),
+                  TextButton(onPressed: () => _openAll(context), child: Text(l10n.seeAllAction)),
+                ],
+              ),
+            ),
+            for (var i = 0; i < dives.length && i < _recentCount; i++)
+              DiveLogRow(
+                key: ValueKey(dives[i].id),
+                entry: dives[i],
+                diveNumber: viewModel.diveNumberAt(i),
+                onTap: () => openDive(context, viewModel, dives[i], tripRepository, chatRepository),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Saving a dive needs an account, so a guest signs in first and then lands straight in the action they tapped.
+  Future<void> _run(BuildContext context, Future<void> Function(BuildContext) action) async {
+    final userId = await ensureSignedIn(context, authRepository, profileRepository, pushRepository);
+    if (userId == null || !context.mounted) return;
+    if (!isSignedIn || viewModel.needsSignIn) await viewModel.load();
+    if (context.mounted) await action(context);
+  }
+
+  void _openAll(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) =>
+          DiveLogListPage(viewModel: viewModel, tripRepository: tripRepository, chatRepository: chatRepository),
+    ),
+  );
+}
+
+class _StatsCard extends StatelessWidget {
+  const _StatsCard({required this.total, required this.stats});
+
+  final int total;
+  final DiveLogStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final ink = theme.colorScheme.onInverseSurface;
+    final hours = (stats.totalMinutes / 60).round();
+    final items = [
+      if (stats.totalMinutes > 0)
+        (hours > 0 ? l10n.hoursShort(hours) : l10n.minutesShort(stats.totalMinutes), l10n.underWaterLabel),
+      if (stats.maxDepthM != null) (l10n.depthExactMeters(stats.maxDepthM!.round()), l10n.deepestLabel),
+      if (stats.countryCount > 0) ('${stats.countryCount}', l10n.countryWordPlural(stats.countryCount)),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(color: theme.colorScheme.inverseSurface, borderRadius: BorderRadius.circular(18)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text('$total', style: theme.textTheme.displayLarge?.copyWith(fontSize: 58, height: 1, color: ink)),
+              const SizedBox(width: 10),
+              Text(l10n.diveWordPlural(total), style: theme.textTheme.bodyLarge?.copyWith(fontSize: 17, color: ink)),
+            ],
+          ),
+          if (items.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Row(
+              spacing: 12,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (value, label) in items)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Fraunces has no Cyrillic, so "ч" and "м" fall back to a taller font; the strut keeps the labels on one line.
+                        Text(
+                          value,
+                          strutStyle: const StrutStyle(fontSize: 24, height: 1.15, forceStrutHeight: true),
+                          style: theme.textTheme.headlineSmall?.copyWith(color: ink),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          label,
+                          style: theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: ink.withValues(alpha: 0.85)),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({required this.icon, required this.label, required this.onTap, this.primary = false});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final fab = theme.floatingActionButtonTheme;
+    final ink = primary ? fab.foregroundColor! : theme.colorScheme.primary;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(14),
+      side: primary ? BorderSide.none : BorderSide(color: theme.colorScheme.outline),
+    );
+    return Material(
+      color: primary ? fab.backgroundColor : theme.colorScheme.surface,
+      shape: shape,
+      child: InkWell(
+        customBorder: shape,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 76),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: ink),
+                const SizedBox(height: 7),
+                Text(label, style: theme.textTheme.labelLarge?.copyWith(color: ink, fontSize: 13)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

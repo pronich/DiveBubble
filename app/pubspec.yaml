@@ -64,6 +64,7 @@ dependencies:
   receive_sharing_intent: ^1.9.0
   flutter_localizations:
     sdk: flutter
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:

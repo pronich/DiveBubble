@@ -1,41 +1,29 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/repositories/auth_repository.dart';
-import '../../../data/repositories/buddy_repository.dart';
 import '../../../data/repositories/chat_repository.dart';
-import '../../../data/repositories/dive_center_repository.dart';
 import '../../../data/repositories/dive_log_repository.dart';
-import '../../../data/repositories/expense_repository.dart';
 import '../../../data/repositories/gear_repository.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../../../data/repositories/push_repository.dart';
 import '../../../data/repositories/specialty_repository.dart';
-import '../../../data/repositories/transport_repository.dart';
 import '../../../data/repositories/trip_repository.dart';
 import '../../../data/services/locale_controller.dart';
-import '../../../data/services/realtime_service.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../features/chats/view_models/my_trips_view_model.dart';
-import '../../features/chats/views/my_trips_view.dart';
 import '../../features/profile/view_models/profile_view_model.dart';
-import '../../features/profile/views/dive_log_list_page.dart';
+import '../../features/profile/views/dive_log_home_page.dart';
 import '../../features/profile/views/profile_view.dart';
 
-// Explore is deliberately not wired in here for the B2C pivot; TripsListView/TripsListViewModel are kept in the codebase, just unreachable, in case Explore comes back.
+// Explore and Bubbles are deliberately not wired in here since the dive log pivot; their code stays, and invite links, pushes and shares still open a trip directly.
 class RootShell extends StatefulWidget {
   const RootShell({
     super.key,
     required this.tripRepository,
     required this.chatRepository,
-    required this.transportRepository,
-    required this.buddyRepository,
-    required this.realtimeService,
     required this.authRepository,
     required this.profileRepository,
     required this.specialtyRepository,
     required this.gearRepository,
-    required this.diveCenterRepository,
-    required this.expenseRepository,
     required this.diveLogRepository,
     required this.pushRepository,
     required this.localeController,
@@ -44,15 +32,10 @@ class RootShell extends StatefulWidget {
 
   final TripRepository tripRepository;
   final ChatRepository chatRepository;
-  final TransportRepository transportRepository;
-  final BuddyRepository buddyRepository;
-  final RealtimeService realtimeService;
   final AuthRepository authRepository;
   final ProfileRepository profileRepository;
   final SpecialtyRepository specialtyRepository;
   final GearRepository gearRepository;
-  final DiveCenterRepository diveCenterRepository;
-  final ExpenseRepository expenseRepository;
   final DiveLogRepository diveLogRepository;
   final PushRepository pushRepository;
   final LocaleController localeController;
@@ -65,13 +48,6 @@ class RootShell extends StatefulWidget {
 class _RootShellState extends State<RootShell> {
   int _index = 0;
 
-  // Created once — building this inline in build() would hand the tab a fresh, unloaded ViewModel on every rebuild.
-  late final _myTripsViewModel = MyTripsViewModel(
-    repository: widget.tripRepository,
-    realtimeService: widget.realtimeService,
-    currentUserId: widget.currentUserId,
-  );
-
   // Shared between the Profile tab and the DiveLog tab, so a dive logged from one shows up in the other's deck teaser without a second fetch or stale state.
   late final _profileViewModel = ProfileViewModel(
     repository: widget.profileRepository,
@@ -81,51 +57,18 @@ class _RootShellState extends State<RootShell> {
   );
 
   @override
-  void initState() {
-    super.initState();
-    // Proactive — the Bubbles bottom-nav dot needs trips loaded from a cold start, not just after the diver's first tap into the tab.
-    _myTripsViewModel.load();
-  }
-
-  void _onDestinationSelected(int i) {
-    setState(() => _index = i);
-    // MyTripsViewModel only loads once via IndexedStack's initState, so a trip joined/created elsewhere wouldn't show up here otherwise until app resume.
-    if (i == 0) _myTripsViewModel.load();
-  }
-
-  @override
-  void didUpdateWidget(RootShell oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // _myTripsViewModel is built once, so a fresher currentUserId from AppEntryGate's auth-change listener needs to be pushed into it by hand.
-    if (oldWidget.currentUserId != widget.currentUserId) {
-      _myTripsViewModel.currentUserId = widget.currentUserId;
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: IndexedStack(
         index: _index,
         children: [
-          MyTripsView(
-            viewModel: _myTripsViewModel,
-            chatRepository: widget.chatRepository,
-            tripRepository: widget.tripRepository,
-            transportRepository: widget.transportRepository,
-            buddyRepository: widget.buddyRepository,
-            realtimeService: widget.realtimeService,
+          DiveLogHomePage(
+            viewModel: _profileViewModel,
+            isSignedIn: widget.currentUserId.isNotEmpty,
             authRepository: widget.authRepository,
             profileRepository: widget.profileRepository,
             pushRepository: widget.pushRepository,
-            diveCenterRepository: widget.diveCenterRepository,
-            expenseRepository: widget.expenseRepository,
-            currentUserId: widget.currentUserId,
-            isActive: _index == 0,
-          ),
-          DiveLogListPage(
-            viewModel: _profileViewModel,
             tripRepository: widget.tripRepository,
             chatRepository: widget.chatRepository,
           ),
@@ -137,39 +80,29 @@ class _RootShellState extends State<RootShell> {
             chatRepository: widget.chatRepository,
             pushRepository: widget.pushRepository,
             localeController: widget.localeController,
-            isActive: _index == 2,
+            isActive: _index == 1,
           ),
         ],
       ),
-      bottomNavigationBar: ListenableBuilder(
-        listenable: _myTripsViewModel,
-        builder: (context, _) {
-          final showDot = _index != 0 && _myTripsViewModel.hasAnyAttention;
-          return NavigationBar(
-            selectedIndex: _index,
-            onDestinationSelected: _onDestinationSelected,
-            destinations: [
-              NavigationDestination(
-                icon: Badge(
-                  isLabelVisible: showDot,
-                  child: const Icon(Icons.bubble_chart_outlined),
-                ),
-                selectedIcon: Badge(isLabelVisible: showDot, child: const Icon(Icons.bubble_chart)),
-                label: l10n.bubblesTabTitle,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.scuba_diving_outlined),
-                selectedIcon: const Icon(Icons.scuba_diving),
-                label: l10n.diveLogTabTitle,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.person_outline),
-                selectedIcon: const Icon(Icons.person),
-                label: l10n.profileTabTitle,
-              ),
-            ],
-          );
-        },
+      bottomNavigationBar: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant))),
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.menu_book_outlined),
+              selectedIcon: const Icon(Icons.menu_book),
+              label: l10n.diveLogTabTitle,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.person_outline),
+              selectedIcon: const Icon(Icons.person),
+              label: l10n.profileTabTitle,
+            ),
+          ],
+        ),
       ),
     );
   }

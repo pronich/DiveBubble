@@ -404,5 +404,17 @@
   "emailLabel": "E-mail",
   "systemDefaultWithLanguage": "{name} (systemstandard)",
   "chooseYourLanguageTitle": "Vælg dit sprog",
-  "chooseYourLanguageBody": "Du kan altid ændre dette senere i profilindstillingerne."
+  "chooseYourLanguageBody": "Du kan altid ændre dette senere i profilindstillingerne.",
+  "loadDivesAction": "Hent",
+  "recordDiveAction": "Notér",
+  "recentDivesTitle": "Seneste dyk",
+  "seeAllAction": "Alle",
+  "allDivesTitle": "Alle dyk",
+  "diveWordPlural": "{count, plural, one{dyk} other{dyk}}",
+  "countryWordPlural": "{count, plural, one{land} other{lande}}",
+  "underWaterLabel": "under vand",
+  "deepestLabel": "maks. dybde",
+  "hoursShort": "{count} t",
+  "minutesShort": "{count} min",
+  "retry": "Prøv igen"
 }

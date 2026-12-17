@@ -1431,4 +1431,60 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get chooseYourLanguageBody =>
       'Du kan altid ændre dette senere i profilindstillingerne.';
+
+  @override
+  String get loadDivesAction => 'Hent';
+
+  @override
+  String get recordDiveAction => 'Notér';
+
+  @override
+  String get recentDivesTitle => 'Seneste dyk';
+
+  @override
+  String get seeAllAction => 'Alle';
+
+  @override
+  String get allDivesTitle => 'Alle dyk';
+
+  @override
+  String diveWordPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'dyk',
+      one: 'dyk',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countryWordPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'lande',
+      one: 'land',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get underWaterLabel => 'under vand';
+
+  @override
+  String get deepestLabel => 'maks. dybde';
+
+  @override
+  String hoursShort(int count) {
+    return '$count t';
+  }
+
+  @override
+  String minutesShort(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get retry => 'Prøv igen';
 }

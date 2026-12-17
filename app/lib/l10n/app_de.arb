@@ -404,5 +404,17 @@
   "emailLabel": "E-Mail",
   "systemDefaultWithLanguage": "{name} (Systemstandard)",
   "chooseYourLanguageTitle": "Wähle deine Sprache",
-  "chooseYourLanguageBody": "Das kannst du später jederzeit in den Profileinstellungen ändern."
+  "chooseYourLanguageBody": "Das kannst du später jederzeit in den Profileinstellungen ändern.",
+  "loadDivesAction": "Laden",
+  "recordDiveAction": "Eintragen",
+  "recentDivesTitle": "Letzte Tauchgänge",
+  "seeAllAction": "Alle",
+  "allDivesTitle": "Alle Tauchgänge",
+  "diveWordPlural": "{count, plural, one{Tauchgang} other{Tauchgänge}}",
+  "countryWordPlural": "{count, plural, one{Land} other{Länder}}",
+  "underWaterLabel": "unter Wasser",
+  "deepestLabel": "max. Tiefe",
+  "hoursShort": "{count} Std.",
+  "minutesShort": "{count} Min.",
+  "retry": "Erneut versuchen"
 }

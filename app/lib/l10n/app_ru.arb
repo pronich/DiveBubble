@@ -99,7 +99,7 @@
   "noBubblesYet": "Пока нет Bubbles",
   "joinATripToShareInto": "Присоединитесь к трипу, чтобы получить Bubble, в который можно поделиться.",
   "bubblesTabTitle": "Bubbles",
-  "diveLogTabTitle": "Дайвлог",
+  "diveLogTabTitle": "Логбук",
   "profileTabTitle": "Профиль",
   "signInToSeeYourTrips": "Войдите, чтобы увидеть свои трипы",
   "logInToViewTripsBody": "Войдите, чтобы увидеть трипы, к которым вы присоединились, и их групповые чаты.",
@@ -404,5 +404,17 @@
   "emailLabel": "Почта",
   "systemDefaultWithLanguage": "{name} (как в системе)",
   "chooseYourLanguageTitle": "Выберите язык",
-  "chooseYourLanguageBody": "Это всегда можно изменить позже в настройках профиля."
+  "chooseYourLanguageBody": "Это всегда можно изменить позже в настройках профиля.",
+  "loadDivesAction": "Загрузить",
+  "recordDiveAction": "Записать",
+  "recentDivesTitle": "Последние дайвы",
+  "seeAllAction": "Все",
+  "allDivesTitle": "Все дайвы",
+  "diveWordPlural": "{count, plural, one{дайв} few{дайва} many{дайвов} other{дайва}}",
+  "countryWordPlural": "{count, plural, one{страна} few{страны} many{стран} other{страны}}",
+  "underWaterLabel": "под водой",
+  "deepestLabel": "макс. глубина",
+  "hoursShort": "{count} ч",
+  "minutesShort": "{count} мин",
+  "retry": "Повторить"
 }

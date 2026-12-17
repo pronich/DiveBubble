@@ -1944,5 +1944,73 @@
   "chooseYourLanguageBody": "You can always change this later in Profile settings.",
   "@chooseYourLanguageBody": {
     "description": "Onboarding language-selection step body copy."
+  },
+  "loadDivesAction": "Load",
+  "@loadDivesAction": {
+    "description": "Quick action on the Dive Log home: bring dives in from a file or dive computer."
+  },
+  "recordDiveAction": "Record",
+  "@recordDiveAction": {
+    "description": "Quick action on the Dive Log home: add a dive by hand."
+  },
+  "recentDivesTitle": "Recent dives",
+  "@recentDivesTitle": {
+    "description": "Heading above the latest dives on the Dive Log home."
+  },
+  "seeAllAction": "All",
+  "@seeAllAction": {
+    "description": "Opens the full dive list from the Dive Log home."
+  },
+  "allDivesTitle": "All dives",
+  "@allDivesTitle": {
+    "description": "Title of the full dive list."
+  },
+  "diveWordPlural": "{count, plural, one{dive} other{dives}}",
+  "@diveWordPlural": {
+    "description": "Word shown next to the big dive count; the number itself is drawn separately.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countryWordPlural": "{count, plural, one{country} other{countries}}",
+  "@countryWordPlural": {
+    "description": "Label under the number of countries on the Dive Log home.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "underWaterLabel": "under water",
+  "@underWaterLabel": {
+    "description": "Label under the total dive time on the Dive Log home."
+  },
+  "deepestLabel": "max depth",
+  "@deepestLabel": {
+    "description": "Label under the deepest dive on the Dive Log home."
+  },
+  "hoursShort": "{count} h",
+  "@hoursShort": {
+    "description": "Total dive time in hours.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesShort": "{count} min",
+  "@minutesShort": {
+    "description": "Dive time in minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "retry": "Try again",
+  "@retry": {
+    "description": "Button that reloads after an error."
   }
 }

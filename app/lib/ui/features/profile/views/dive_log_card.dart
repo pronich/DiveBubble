@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../domain/entities/dive_log_entry.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../core/formatting/date_format.dart';
-import '../../../core/theme/app_colors.dart';
 
 const double kDiveLogCardWidth = 220;
 
@@ -26,7 +26,7 @@ class DiveLogCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.borderDefault),
+          border: Border.all(color: theme.colorScheme.outline),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,7 +37,7 @@ class DiveLogCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    formatShortDateWithYear(entry.divedAt),
+                    formatDiveDate(entry.divedAt, AppLocalizations.of(context).localeName),
                     style: theme.textTheme.titleSmall,
                     overflow: TextOverflow.ellipsis,
                   ),

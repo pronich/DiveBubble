@@ -44,6 +44,9 @@ class ProfileViewModel extends ChangeNotifier {
   /// diveCount alone under-counts once anything's logged (most visibly after zeroing it out via "All my dives are logged").
   int get totalDiveCount => (_profile?.diveCount ?? 0) + _diveLog.length;
 
+  /// Unlogged dives are assumed to come before the log, so the newest dive's number matches the total shown above the list.
+  int diveNumberAt(int index) => totalDiveCount - index;
+
   bool _isSubmittingDiveLog = false;
   bool get isSubmittingDiveLog => _isSubmittingDiveLog;
 

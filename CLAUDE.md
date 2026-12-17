@@ -29,7 +29,7 @@ Monetization: free at launch, no pricing UI yet (see Deferred).
 ## Repo structure
 
 ```
-app/        # Flutter app — Explore/Bubbles/Profile bottom nav
+app/        # Flutter app — Dive Log/Profile bottom nav (Bubbles and Explore hidden, code kept)
 admin/      # Flutter web admin panel for dive centers
 backend/    # Go API — trips, chat, transport, auth, push (Postgres-backed)
 public/     # Next.js marketing site
@@ -105,8 +105,9 @@ DI is manual, wired in `main.dart`. Follows the `flutter-mvvm-architecture` skil
 
 Material 3, tokens transcribed from Figma (`app_colors.dart`, `app_gradients.dart`,
 `semantic_colors.dart`, `app_text_theme.dart` → assembled in `app_theme.dart`). Fraunces
-(serif, display/headline) + Inter (grotesk, body/label). Light theme only — no dark variant
-until Figma defines one.
+(serif, display/headline) + Inter (grotesk, body/label). Light and dark themes follow the
+phone's setting; dark tokens (`AppColorsDark`) come from the dive log mockups. Use
+`Theme.of(context).colorScheme` in widgets, not `AppColors` directly.
 
 ## Implemented
 
@@ -160,5 +161,4 @@ until Figma defines one.
 - Commission/markup on top of `price_minor`
 - Dive-center ownership transfer / archive
 - Last-message preview in Bubbles inbox
-- Dark theme
 - Android emulator base URL (`10.0.2.2`) — untested, not yet needed

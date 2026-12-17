@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/theme/app_colors.dart';
 import 'dive_log_card.dart';
 
 /// Purely a static teaser, unlike SpecialtiesSection's in-place expand — tapping always pushes DiveLogListPage's list, since an import can add dozens of entries at once.
@@ -106,7 +105,7 @@ class _AddDiveLogCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 20),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.borderDefault),
+          border: Border.all(color: theme.colorScheme.outline),
         ),
         child: Column(
           children: [

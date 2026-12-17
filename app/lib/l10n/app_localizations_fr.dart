@@ -1442,4 +1442,60 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get chooseYourLanguageBody =>
       'Tu pourras toujours changer ça plus tard dans les réglages du profil.';
+
+  @override
+  String get loadDivesAction => 'Charger';
+
+  @override
+  String get recordDiveAction => 'Noter';
+
+  @override
+  String get recentDivesTitle => 'Dernières plongées';
+
+  @override
+  String get seeAllAction => 'Toutes';
+
+  @override
+  String get allDivesTitle => 'Toutes les plongées';
+
+  @override
+  String diveWordPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'plongées',
+      one: 'plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countryWordPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'pays',
+      one: 'pays',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get underWaterLabel => 'sous l’eau';
+
+  @override
+  String get deepestLabel => 'prof. max.';
+
+  @override
+  String hoursShort(int count) {
+    return '$count h';
+  }
+
+  @override
+  String minutesShort(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get retry => 'Réessayer';
 }

@@ -346,7 +346,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bubblesTabTitle => 'Bubbles';
 
   @override
-  String get diveLogTabTitle => 'Дайвлог';
+  String get diveLogTabTitle => 'Логбук';
 
   @override
   String get profileTabTitle => 'Профиль';
@@ -1453,4 +1453,64 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get chooseYourLanguageBody =>
       'Это всегда можно изменить позже в настройках профиля.';
+
+  @override
+  String get loadDivesAction => 'Загрузить';
+
+  @override
+  String get recordDiveAction => 'Записать';
+
+  @override
+  String get recentDivesTitle => 'Последние дайвы';
+
+  @override
+  String get seeAllAction => 'Все';
+
+  @override
+  String get allDivesTitle => 'Все дайвы';
+
+  @override
+  String diveWordPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'дайва',
+      many: 'дайвов',
+      few: 'дайва',
+      one: 'дайв',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countryWordPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'страны',
+      many: 'стран',
+      few: 'страны',
+      one: 'страна',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get underWaterLabel => 'под водой';
+
+  @override
+  String get deepestLabel => 'макс. глубина';
+
+  @override
+  String hoursShort(int count) {
+    return '$count ч';
+  }
+
+  @override
+  String minutesShort(int count) {
+    return '$count мин';
+  }
+
+  @override
+  String get retry => 'Повторить';
 }

@@ -139,7 +139,7 @@ class AddSpecialtyCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 20),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.borderDefault),
+          border: Border.all(color: theme.colorScheme.outline),
         ),
         child: Column(
           children: [

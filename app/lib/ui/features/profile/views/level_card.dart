@@ -141,7 +141,7 @@ class AddLevelCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 28),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.borderDefault),
+          border: Border.all(color: theme.colorScheme.outline),
         ),
         child: Column(
           children: [

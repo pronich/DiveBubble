@@ -404,5 +404,17 @@
   "emailLabel": "Correo",
   "systemDefaultWithLanguage": "{name} (predeterminado del sistema)",
   "chooseYourLanguageTitle": "Elige tu idioma",
-  "chooseYourLanguageBody": "Siempre puedes cambiarlo más tarde en los ajustes del perfil."
+  "chooseYourLanguageBody": "Siempre puedes cambiarlo más tarde en los ajustes del perfil.",
+  "loadDivesAction": "Cargar",
+  "recordDiveAction": "Anotar",
+  "recentDivesTitle": "Últimas inmersiones",
+  "seeAllAction": "Todas",
+  "allDivesTitle": "Todas las inmersiones",
+  "diveWordPlural": "{count, plural, one{inmersión} other{inmersiones}}",
+  "countryWordPlural": "{count, plural, one{país} other{países}}",
+  "underWaterLabel": "bajo el agua",
+  "deepestLabel": "prof. máx.",
+  "hoursShort": "{count} h",
+  "minutesShort": "{count} min",
+  "retry": "Reintentar"
 }

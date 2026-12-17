@@ -32,7 +32,7 @@ class DiveLogDetailPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(formatShortDateWithYear(entry.divedAt)),
+        title: Text(formatDiveDate(entry.divedAt, l10n.localeName)),
         actions: [
           IconButton(
             icon: const Icon(Icons.ios_share_outlined),
@@ -232,7 +232,7 @@ class _ShareToBubbleSheetState extends State<_ShareToBubbleSheet> {
     final l10n = AppLocalizations.of(context);
     final e = widget.entry;
     final parts = <String>[
-      l10n.diveOnDate(formatShortDateWithYear(e.divedAt)),
+      l10n.diveOnDate(formatDiveDate(e.divedAt, l10n.localeName)),
       if (e.locationText != null) e.locationText!,
       if (e.maxDepthM != null) l10n.labelColonValue(l10n.maxDepthLabel, _depthText(e.maxDepthM)),
       if (e.durationMinutes != null) l10n.labelColonValue(l10n.durationLabel, _durationText(e.durationMinutes)),

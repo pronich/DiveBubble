@@ -1434,4 +1434,60 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get chooseYourLanguageBody =>
       'Du kan alltid ändra detta senare i profilinställningarna.';
+
+  @override
+  String get loadDivesAction => 'Hämta';
+
+  @override
+  String get recordDiveAction => 'Anteckna';
+
+  @override
+  String get recentDivesTitle => 'Senaste dyken';
+
+  @override
+  String get seeAllAction => 'Alla';
+
+  @override
+  String get allDivesTitle => 'Alla dyk';
+
+  @override
+  String diveWordPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'dyk',
+      one: 'dyk',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countryWordPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'länder',
+      one: 'land',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get underWaterLabel => 'under vatten';
+
+  @override
+  String get deepestLabel => 'maxdjup';
+
+  @override
+  String hoursShort(int count) {
+    return '$count h';
+  }
+
+  @override
+  String minutesShort(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get retry => 'Försök igen';
 }

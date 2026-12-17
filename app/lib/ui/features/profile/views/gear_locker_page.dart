@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../domain/gear_item.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../ui/core/theme/app_colors.dart';
+import '../../../../ui/core/theme/semantic_colors.dart';
 import '../view_models/profile_view_model.dart';
 
 // Canonical English keys sent to/matched against the backend, never translated — only the displayed label goes through this mapping.
@@ -193,10 +193,12 @@ class _StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final semantic = Theme.of(context).extension<SemanticColors>()!;
     final (label, icon, fg, bg) = switch (status) {
-      GearStatus.owned => (l10n.gearOwned, Icons.check_circle_outline, AppColors.onSuccessContainer, AppColors.successContainer),
-      GearStatus.missing => (l10n.gearMissing, Icons.remove_circle_outline, AppColors.onErrorContainer, AppColors.errorContainer),
-      GearStatus.rents => (l10n.gearUsuallyRent, Icons.radio_button_unchecked, AppColors.onWarningContainer, AppColors.warningContainer),
+      GearStatus.owned => (l10n.gearOwned, Icons.check_circle_outline, semantic.onSuccessContainer, semantic.successContainer),
+      GearStatus.missing => (l10n.gearMissing, Icons.remove_circle_outline, scheme.onErrorContainer, scheme.errorContainer),
+      GearStatus.rents => (l10n.gearUsuallyRent, Icons.radio_button_unchecked, semantic.onWarningContainer, semantic.warningContainer),
     };
 
     return Container(

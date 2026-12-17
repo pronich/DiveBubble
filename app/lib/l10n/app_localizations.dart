@@ -2537,6 +2537,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can always change this later in Profile settings.'**
   String get chooseYourLanguageBody;
+
+  /// Quick action on the Dive Log home: bring dives in from a file or dive computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get loadDivesAction;
+
+  /// Quick action on the Dive Log home: add a dive by hand.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get recordDiveAction;
+
+  /// Heading above the latest dives on the Dive Log home.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent dives'**
+  String get recentDivesTitle;
+
+  /// Opens the full dive list from the Dive Log home.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get seeAllAction;
+
+  /// Title of the full dive list.
+  ///
+  /// In en, this message translates to:
+  /// **'All dives'**
+  String get allDivesTitle;
+
+  /// Word shown next to the big dive count; the number itself is drawn separately.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{dive} other{dives}}'**
+  String diveWordPlural(int count);
+
+  /// Label under the number of countries on the Dive Log home.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{country} other{countries}}'**
+  String countryWordPlural(int count);
+
+  /// Label under the total dive time on the Dive Log home.
+  ///
+  /// In en, this message translates to:
+  /// **'under water'**
+  String get underWaterLabel;
+
+  /// Label under the deepest dive on the Dive Log home.
+  ///
+  /// In en, this message translates to:
+  /// **'max depth'**
+  String get deepestLabel;
+
+  /// Total dive time in hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String hoursShort(int count);
+
+  /// Dive time in minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String minutesShort(int count);
+
+  /// Button that reloads after an error.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
 }
 
 class _AppLocalizationsDelegate

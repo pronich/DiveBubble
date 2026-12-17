@@ -92,7 +92,7 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
                   child: InputDecorator(
                     decoration: InputDecoration(labelText: l10n.dateLabel, enabled: !locked),
                     child: Text(
-                      formatShortDateWithYear(_date),
+                      formatDiveDate(_date, l10n.localeName),
                       style: locked ? TextStyle(color: theme.disabledColor) : null,
                     ),
                   ),
