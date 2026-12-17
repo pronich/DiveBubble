@@ -58,6 +58,7 @@ class DiveLogApiService {
       headers: {...await _authHeaders(), 'Content-Type': 'application/json'},
       body: jsonEncode({
         'divedAt': divedAt.toUtc().toIso8601String(),
+        'utcOffsetMinutes': divedAt.toLocal().timeZoneOffset.inMinutes,
         if (maxDepthM != null) 'maxDepthM': maxDepthM,
         if (durationMinutes != null) 'durationMinutes': durationMinutes,
         if (minTemperatureC != null) 'minTemperatureC': minTemperatureC,

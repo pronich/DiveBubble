@@ -57,6 +57,8 @@ func ParseCSV(data []byte) ([]Entry, error) {
 			AvgDepthM:       parseCSVFloat(get(row, "avg_depth_m")),
 			DurationMinutes: parseCSVInt(get(row, "duration_min")),
 			MinTemperatureC: parseCSVFloat(get(row, "min_temp_c")),
+
+			UTCOffsetMinutes: new(int), // the file has the dive site's own clock, no zone
 		}
 		if v := get(row, "country"); v != "" {
 			e.Country = &v

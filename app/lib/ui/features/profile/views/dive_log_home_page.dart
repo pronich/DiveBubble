@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../data/repositories/auth_repository.dart';
-import '../../../../data/repositories/chat_repository.dart';
 import '../../../../data/repositories/profile_repository.dart';
 import '../../../../data/repositories/push_repository.dart';
-import '../../../../data/repositories/trip_repository.dart';
 import '../../../../domain/dive_log_stats.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/ensure_signed_in.dart';
@@ -23,8 +21,6 @@ class DiveLogHomePage extends StatelessWidget {
     required this.authRepository,
     required this.profileRepository,
     required this.pushRepository,
-    required this.tripRepository,
-    required this.chatRepository,
   });
 
   static const _recentCount = 5;
@@ -34,8 +30,6 @@ class DiveLogHomePage extends StatelessWidget {
   final AuthRepository authRepository;
   final ProfileRepository profileRepository;
   final PushRepository pushRepository;
-  final TripRepository tripRepository;
-  final ChatRepository chatRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +128,7 @@ class DiveLogHomePage extends StatelessWidget {
                 key: ValueKey(dives[i].id),
                 entry: dives[i],
                 diveNumber: viewModel.diveNumberAt(i),
-                onTap: () => openDive(context, viewModel, dives[i], tripRepository, chatRepository),
+                onTap: () => openDive(context, viewModel, dives[i]),
               ),
           ],
         ],
@@ -153,7 +147,7 @@ class DiveLogHomePage extends StatelessWidget {
   void _openAll(BuildContext context) => Navigator.of(context).push(
     MaterialPageRoute(
       builder: (_) =>
-          DiveLogListPage(viewModel: viewModel, tripRepository: tripRepository, chatRepository: chatRepository),
+          DiveLogListPage(viewModel: viewModel),
     ),
   );
 }

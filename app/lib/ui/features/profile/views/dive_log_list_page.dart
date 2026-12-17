@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../data/repositories/chat_repository.dart';
-import '../../../../data/repositories/trip_repository.dart';
 import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/formatting/date_format.dart';
@@ -14,13 +12,9 @@ class DiveLogListPage extends StatefulWidget {
   const DiveLogListPage({
     super.key,
     required this.viewModel,
-    required this.tripRepository,
-    required this.chatRepository,
   });
 
   final ProfileViewModel viewModel;
-  final TripRepository tripRepository;
-  final ChatRepository chatRepository;
 
   @override
   State<DiveLogListPage> createState() => _DiveLogListPageState();
@@ -114,8 +108,8 @@ class _DiveLogListPageState extends State<DiveLogListPage> {
 
   Widget _item(BuildContext context, List<DiveLogEntry> entries, int index) {
     final entry = entries[index];
-    final date = entry.divedAt.toLocal();
-    final previous = index == 0 ? null : entries[index - 1].divedAt.toLocal();
+    final date = entry.localTime;
+    final previous = index == 0 ? null : entries[index - 1].localTime;
     final startsMonth = previous == null || previous.year != date.year || previous.month != date.month;
     final theme = Theme.of(context);
 
@@ -125,7 +119,7 @@ class _DiveLogListPageState extends State<DiveLogListPage> {
       selected: _multiSelect ? _selectedIds.contains(entry.id) : null,
       onTap: () => _multiSelect
           ? _toggleSelection(entry.id)
-          : openDive(context, widget.viewModel, entry, widget.tripRepository, widget.chatRepository),
+          : openDive(context, widget.viewModel, entry),
       onLongPress: _multiSelect ? null : () => _enterMultiSelect(entry.id),
     );
     if (!_multiSelect) {
@@ -151,7 +145,7 @@ class _DiveLogListPageState extends State<DiveLogListPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
-              formatDiveMonth(entry.divedAt, AppLocalizations.of(context).localeName),
+              formatDiveMonth(date, AppLocalizations.of(context).localeName),
               style: theme.textTheme.labelLarge?.copyWith(fontSize: 13, color: theme.colorScheme.onSurfaceVariant),
             ),
           ),

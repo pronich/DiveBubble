@@ -35,7 +35,7 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
   void initState() {
     super.initState();
     final e = widget.existing;
-    final divedAt = e?.divedAt.toLocal() ?? DateTime.now();
+    final divedAt = e?.localTime ?? DateTime.now();
     _date = DateTime(divedAt.year, divedAt.month, divedAt.day);
     _time = TimeOfDay.fromDateTime(divedAt);
     _depthController = TextEditingController(text: e?.maxDepthM?.toStringAsFixed(1) ?? '');
@@ -191,7 +191,13 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
   int? _parseInt(String text) => text.trim().isEmpty ? null : int.tryParse(text.trim());
 
   Future<void> _save() async {
-    final divedAt = DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
+    final wall = DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
+    final existing = widget.existing;
+    final divedAt = existing == null
+        ? wall
+        : widget.measuredFieldsLocked
+        ? existing.divedAt
+        : existing.instantFor(wall);
     final country = _countryController.text.trim();
     final siteName = _siteController.text.trim();
     final notes = _notesController.text.trim();

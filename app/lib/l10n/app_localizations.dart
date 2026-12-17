@@ -1851,7 +1851,7 @@ abstract class AppLocalizations {
   /// Dive profile chart hint shown before the diver touches it.
   ///
   /// In en, this message translates to:
-  /// **'Drag along the chart to inspect a point'**
+  /// **'Drag over the chart'**
   String get dragToInspectHint;
 
   /// Confirm button on the language picker page.
@@ -2609,6 +2609,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get retry;
+
+  /// Caption above the dive site on the dive screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive #{number}'**
+  String diveNumberTitle(int number);
+
+  /// Depth with the number already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} m'**
+  String metersShort(String value);
+
+  /// Ascent or descent speed under the finger on the chart.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} m/min'**
+  String metersPerMinute(String value);
+
+  /// Metric label on the dive screen, next to max depth.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get avgDepthShort;
+
+  /// Metric label for dive duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get diveTimeLabel;
+
+  /// Metric label for the breathing gas.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas'**
+  String get gasLabel;
+
+  /// Breathing gas with 21% oxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'Air'**
+  String get gasAir;
+
+  /// Metric and chart label for decompression.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco'**
+  String get decoLabel;
+
+  /// Deco metric when the computer reported none.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get decoNone;
+
+  /// Chart tab with no-deco time left and deco.
+  ///
+  /// In en, this message translates to:
+  /// **'NDL / Deco'**
+  String get ndlDecoTab;
+
+  /// No-deco time left under the finger on the chart.
+  ///
+  /// In en, this message translates to:
+  /// **'NDL {minutes} min'**
+  String ndlReadout(int minutes);
+
+  /// Current deco stop under the finger on the chart; depth includes its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'deco {depth}'**
+  String decoReadout(String depth);
 }
 
 class _AppLocalizationsDelegate

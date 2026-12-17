@@ -1355,7 +1355,7 @@
   "@temperatureLabel": {
     "description": "Dive profile chart section label."
   },
-  "dragToInspectHint": "Drag along the chart to inspect a point",
+  "dragToInspectHint": "Drag over the chart",
   "@dragToInspectHint": {
     "description": "Dive profile chart hint shown before the diver touches it."
   },
@@ -2012,5 +2012,78 @@
   "retry": "Try again",
   "@retry": {
     "description": "Button that reloads after an error."
+  },
+  "diveNumberTitle": "Dive #{number}",
+  "@diveNumberTitle": {
+    "description": "Caption above the dive site on the dive screen.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "metersShort": "{value} m",
+  "@metersShort": {
+    "description": "Depth with the number already formatted.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "metersPerMinute": "{value} m/min",
+  "@metersPerMinute": {
+    "description": "Ascent or descent speed under the finger on the chart.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "avgDepthShort": "Average",
+  "@avgDepthShort": {
+    "description": "Metric label on the dive screen, next to max depth."
+  },
+  "diveTimeLabel": "Time",
+  "@diveTimeLabel": {
+    "description": "Metric label for dive duration."
+  },
+  "gasLabel": "Gas",
+  "@gasLabel": {
+    "description": "Metric label for the breathing gas."
+  },
+  "gasAir": "Air",
+  "@gasAir": {
+    "description": "Breathing gas with 21% oxygen."
+  },
+  "decoLabel": "Deco",
+  "@decoLabel": {
+    "description": "Metric and chart label for decompression."
+  },
+  "decoNone": "No",
+  "@decoNone": {
+    "description": "Deco metric when the computer reported none."
+  },
+  "ndlDecoTab": "NDL / Deco",
+  "@ndlDecoTab": {
+    "description": "Chart tab with no-deco time left and deco."
+  },
+  "ndlReadout": "NDL {minutes} min",
+  "@ndlReadout": {
+    "description": "No-deco time left under the finger on the chart.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "decoReadout": "deco {depth}",
+  "@decoReadout": {
+    "description": "Current deco stop under the finger on the chart; depth includes its unit.",
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
   }
 }

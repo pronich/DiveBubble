@@ -51,13 +51,17 @@ String formatDateRange(DateTime start, DateTime? end) {
   return '${formatShortDate(start)} – ${formatShortDate(end)}';
 }
 
+/// Takes a wall-clock time (see DiveLogEntry.localTime), so nothing is shifted here.
 /// e.g. "14 нояб. 2026" or "Nov 14, 2026" in the app's language; Russian's trailing "г." is dropped as noise in a list.
 String formatDiveDate(DateTime dateTime, String locale) =>
-    _withoutYearMark(DateFormat.yMMMd(locale).format(dateTime.toLocal()));
+    _withoutYearMark(DateFormat.yMMMd(locale).format(dateTime));
+
+/// At most one decimal, with the language's own separator: "32,4" or "32".
+String formatDecimal(double value, String locale) => NumberFormat('0.#', locale).format(value);
 
 /// e.g. "Ноябрь 2026", capitalised because it stands alone as a section heading.
 String formatDiveMonth(DateTime dateTime, String locale) {
-  final text = _withoutYearMark(DateFormat.yMMMM(locale).format(dateTime.toLocal()));
+  final text = _withoutYearMark(DateFormat.yMMMM(locale).format(dateTime));
   return text[0].toUpperCase() + text.substring(1);
 }
 

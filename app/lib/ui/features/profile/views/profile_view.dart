@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../data/repositories/auth_repository.dart';
-import '../../../../data/repositories/chat_repository.dart';
 import '../../../../data/repositories/profile_repository.dart';
 import '../../../../data/repositories/push_repository.dart';
-import '../../../../data/repositories/trip_repository.dart';
 import '../../../../data/services/error_codes.dart';
 import '../../../../data/services/locale_controller.dart';
 import '../../../../data/services/location_service.dart';
@@ -38,8 +36,6 @@ class ProfileView extends StatefulWidget {
     required this.authRepository,
     required this.profileRepository,
     required this.viewModel,
-    required this.tripRepository,
-    required this.chatRepository,
     required this.pushRepository,
     required this.localeController,
     required this.isActive,
@@ -49,8 +45,6 @@ class ProfileView extends StatefulWidget {
   final ProfileRepository profileRepository;
   // Shared with the DiveLog tab, not built here, so a dive logged from either tab shows up in both without a second fetch.
   final ProfileViewModel viewModel;
-  final TripRepository tripRepository;
-  final ChatRepository chatRepository;
   final PushRepository pushRepository;
   final LocaleController localeController;
 
@@ -171,8 +165,6 @@ class _ProfileViewState extends State<ProfileView> {
                   onToggleSpecialtiesExpanded: (v) => setState(() => _specialtiesExpanded = v),
                   pushRepository: widget.pushRepository,
                   profileRepository: widget.profileRepository,
-                  tripRepository: widget.tripRepository,
-                  chatRepository: widget.chatRepository,
                   localeController: widget.localeController,
                 );
               },
@@ -268,8 +260,6 @@ class _SignedInBody extends StatelessWidget {
     required this.onToggleSpecialtiesExpanded,
     required this.pushRepository,
     required this.profileRepository,
-    required this.tripRepository,
-    required this.chatRepository,
     required this.localeController,
   });
 
@@ -284,8 +274,6 @@ class _SignedInBody extends StatelessWidget {
   final ValueChanged<bool> onToggleSpecialtiesExpanded;
   final PushRepository pushRepository;
   final ProfileRepository profileRepository;
-  final TripRepository tripRepository;
-  final ChatRepository chatRepository;
   final LocaleController localeController;
 
   bool get _hasLevel => profile.certificationLevel?.isNotEmpty ?? false;
@@ -465,8 +453,6 @@ class _SignedInBody extends StatelessWidget {
                   MaterialPageRoute(
                     builder: (_) => DiveLogListPage(
                       viewModel: viewModel,
-                      tripRepository: tripRepository,
-                      chatRepository: chatRepository,
                     ),
                   ),
                 ),

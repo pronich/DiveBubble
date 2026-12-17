@@ -56,7 +56,7 @@ class DiveLogRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      formatDiveDate(entry.divedAt, l10n.localeName),
+                      formatDiveDate(entry.localTime, l10n.localeName),
                       style: theme.textTheme.titleSmall?.copyWith(fontSize: 15),
                     ),
                     if (entry.locationText != null) ...[

@@ -417,8 +417,6 @@ class _MyAppState extends State<MyApp> {
           pushRepository: _pushRepository,
           localeController: _localeController,
           rootShellBuilder: (context, currentUserId) => RootShell(
-            tripRepository: _tripRepository,
-            chatRepository: _chatRepository,
             authRepository: _authRepository,
             profileRepository: _profileRepository,
             specialtyRepository: _specialtyRepository,

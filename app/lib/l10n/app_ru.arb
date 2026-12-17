@@ -290,7 +290,7 @@
   "editProfileAction": "Редактировать профиль",
   "depthLabel": "Глубина",
   "temperatureLabel": "Температура",
-  "dragToInspectHint": "Проведите по графику, чтобы посмотреть точку",
+  "dragToInspectHint": "Проведите по графику",
   "done": "Готово",
   "searchLanguages": "Поиск языков",
   "languageSettingsTitle": "Язык",
@@ -416,5 +416,17 @@
   "deepestLabel": "макс. глубина",
   "hoursShort": "{count} ч",
   "minutesShort": "{count} мин",
-  "retry": "Повторить"
+  "retry": "Повторить",
+  "diveNumberTitle": "Дайв № {number}",
+  "metersShort": "{value} м",
+  "metersPerMinute": "{value} м/мин",
+  "avgDepthShort": "Средняя",
+  "diveTimeLabel": "Время",
+  "gasLabel": "Газ",
+  "gasAir": "Воздух",
+  "decoLabel": "Деко",
+  "decoNone": "Нет",
+  "ndlDecoTab": "NDL / Деко",
+  "ndlReadout": "NDL {minutes} мин",
+  "decoReadout": "деко {depth}"
 }

@@ -290,7 +290,7 @@
   "editProfileAction": "Profil bearbeiten",
   "depthLabel": "Tiefe",
   "temperatureLabel": "Temperatur",
-  "dragToInspectHint": "Über die Grafik ziehen, um einen Punkt zu untersuchen",
+  "dragToInspectHint": "Über die Kurve wischen",
   "done": "Fertig",
   "searchLanguages": "Sprachen suchen",
   "languageSettingsTitle": "Sprache",
@@ -416,5 +416,17 @@
   "deepestLabel": "max. Tiefe",
   "hoursShort": "{count} Std.",
   "minutesShort": "{count} Min.",
-  "retry": "Erneut versuchen"
+  "retry": "Erneut versuchen",
+  "diveNumberTitle": "Tauchgang Nr. {number}",
+  "metersShort": "{value} m",
+  "metersPerMinute": "{value} m/min",
+  "avgDepthShort": "Durchschnitt",
+  "diveTimeLabel": "Zeit",
+  "gasLabel": "Gas",
+  "gasAir": "Luft",
+  "decoLabel": "Deko",
+  "decoNone": "Nein",
+  "ndlDecoTab": "NDL / Deko",
+  "ndlReadout": "NDL {minutes} Min.",
+  "decoReadout": "Deko {depth}"
 }

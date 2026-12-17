@@ -15,6 +15,8 @@ class DiveLogEntry {
     this.longitude,
     this.notes,
     this.profileSamples = const [],
+    this.gases = const [],
+    this.utcOffsetMinutes,
     required this.createdAt,
   });
 
@@ -35,6 +37,27 @@ class DiveLogEntry {
   // Gated by source in the UI rather than by this being empty, since an import with a sparse waypoint section is still "imported", just without a chart.
   final List<DiveProfileSample> profileSamples;
   final DateTime createdAt;
+  /// In order of use; empty when the source didn't say.
+  final List<DiveGas> gases;
+  /// The dive site's clock offset; null on dives logged before it was stored.
+  final int? utcOffsetMinutes;
+
+  /// The dive's own wall clock, so it reads the same wherever the phone is now.
+  DateTime get localTime =>
+      utcOffsetMinutes == null ? divedAt.toLocal() : divedAt.toUtc().add(Duration(minutes: utcOffsetMinutes!));
+
+  /// Turns an edited wall-clock time back into the moment it stands for.
+  DateTime instantFor(DateTime wall) => utcOffsetMinutes == null
+      ? DateTime(wall.year, wall.month, wall.day, wall.hour, wall.minute)
+      : DateTime.utc(wall.year, wall.month, wall.day, wall.hour, wall.minute)
+            .subtract(Duration(minutes: utcOffsetMinutes!));
+
+  /// Whether the computer reported NDL or deco at all; without it the app says nothing about deco.
+  bool get hasDecoData => profileSamples.any((s) => s.ndlSeconds != null || s.inDeco);
+
+  /// Mandatory stop depths in whole metres, deepest first.
+  List<int> get decoStops =>
+      {for (final s in profileSamples) if (s.inDeco) s.stopDepthM!.round()}.toList()..sort((a, b) => b - a);
 
   bool get isImported => source == 'imported';
 
@@ -68,21 +91,45 @@ class DiveLogEntry {
         .map((e) => DiveProfileSample.fromJson(e as Map<String, dynamic>))
         .toList(),
     createdAt: DateTime.parse(json['createdAt'] as String),
+    gases: (json['gases'] as List<dynamic>? ?? [])
+        .map((e) => DiveGas.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    utcOffsetMinutes: json['utcOffsetMinutes'] as int?,
   );
 }
 
 class DiveProfileSample {
-  const DiveProfileSample({required this.offsetSeconds, required this.depthM, this.temperatureC});
+  const DiveProfileSample({required this.offsetSeconds, required this.depthM, this.temperatureC, this.ndlSeconds, this.stopDepthM});
 
   final int offsetSeconds;
   final double depthM;
   final double? temperatureC;
+  /// Null in deco and when the computer gave no value.
+  final int? ndlSeconds;
+  final double? stopDepthM;
+
+  bool get inDeco => (stopDepthM ?? 0) > 0;
 
   factory DiveProfileSample.fromJson(Map<String, dynamic> json) => DiveProfileSample(
     offsetSeconds: json['offsetSeconds'] as int,
     depthM: (json['depthM'] as num).toDouble(),
     temperatureC: (json['temperatureC'] as num?)?.toDouble(),
+    ndlSeconds: json['ndlSeconds'] as int?,
+    stopDepthM: (json['stopDepthM'] as num?)?.toDouble(),
   );
+}
+
+/// A breathing mix in whole percent.
+class DiveGas {
+  const DiveGas({required this.o2, this.he = 0});
+
+  final int o2;
+  final int he;
+
+  bool get isAir => he == 0 && (o2 == 21 || o2 == 0);
+
+  factory DiveGas.fromJson(Map<String, dynamic> json) =>
+      DiveGas(o2: json['o2'] as int, he: json['he'] as int? ?? 0);
 }
 
 /// Surfaced as "N new, M already logged" rather than assuming every dive in the file was fresh (backend dedups by dived_at).

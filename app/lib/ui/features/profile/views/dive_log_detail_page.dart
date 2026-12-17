@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../data/services/error_codes.dart';
-
-import '../../../../data/repositories/chat_repository.dart';
-import '../../../../data/repositories/trip_repository.dart';
 import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/formatting/date_format.dart';
@@ -11,287 +7,186 @@ import '../view_models/profile_view_model.dart';
 import 'add_edit_dive_log_entry_page.dart';
 import 'dive_profile_chart.dart';
 
+/// One dive, top to bottom: where and when, up to six metrics, the chart, notes.
 class DiveLogDetailPage extends StatelessWidget {
-  const DiveLogDetailPage({
-    super.key,
-    required this.viewModel,
-    required this.entry,
-    required this.tripRepository,
-    required this.chatRepository,
-  });
+  const DiveLogDetailPage({super.key, required this.viewModel, required this.entryId});
 
   final ProfileViewModel viewModel;
+
+  /// An id rather than the entry itself, so an edit shows up here straight away.
+  final String entryId;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: viewModel,
+      builder: (context, _) {
+        final index = viewModel.diveLog.indexWhere((e) => e.id == entryId);
+        if (index < 0) return const Scaffold(); // deleted from the edit page; _edit closes this one
+        final entry = viewModel.diveLog[index];
+        final l10n = AppLocalizations.of(context);
+        final theme = Theme.of(context);
+        return Scaffold(
+          appBar: AppBar(
+            elevation: 0,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.edit_outlined),
+                tooltip: l10n.editDiveTitle,
+                onPressed: () => _edit(context, entry),
+              ),
+              const SizedBox(width: 4),
+            ],
+          ),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+            children: [
+              _Header(entry: entry, number: viewModel.diveNumberAt(index)),
+              const SizedBox(height: 24),
+              _Metrics(entry: entry),
+              if (entry.profileSamples.length >= 2) ...[
+                const SizedBox(height: 24),
+                DiveProfileChart(samples: entry.profileSamples, maxDepthM: entry.maxDepthM),
+              ],
+              if (entry.notes?.trim().isNotEmpty ?? false) ...[
+                const SizedBox(height: 24),
+                Text(l10n.notesLabel, style: theme.textTheme.titleSmall?.copyWith(fontSize: 15)),
+                const SizedBox(height: 6),
+                Text(entry.notes!.trim(), style: theme.textTheme.bodyMedium?.copyWith(fontSize: 15, height: 1.5)),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _edit(BuildContext context, DiveLogEntry entry) async {
+    final navigator = Navigator.of(context);
+    await navigator.push(
+      MaterialPageRoute(builder: (_) => AddEditDiveLogEntryPage(viewModel: viewModel, existing: entry)),
+    );
+    if (navigator.mounted && !viewModel.diveLog.any((e) => e.id == entryId)) navigator.pop();
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.entry, required this.number});
+
   final DiveLogEntry entry;
-  final TripRepository tripRepository;
-  final ChatRepository chatRepository;
+  final int number;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final secondary = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontSize: 15);
+    final numberText = l10n.diveNumberTitle(number);
+    // The number is the title only when there is no place to name the dive by.
+    final site = entry.siteName?.trim() ?? '';
+    final country = entry.country?.trim() ?? '';
+    final title = site.isNotEmpty ? site : country;
+    final when = '${formatDiveDate(entry.localTime, l10n.localeName)}, '
+        '${MaterialLocalizations.of(context).formatTimeOfDay(
+          TimeOfDay.fromDateTime(entry.localTime),
+          alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+        )}';
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(formatDiveDate(entry.divedAt, l10n.localeName)),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.ios_share_outlined),
-            tooltip: l10n.shareToBubble,
-            onPressed: () => _openShareSheet(context),
-          ),
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => AddEditDiveLogEntryPage(viewModel: viewModel, existing: entry),
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (entry.isImported && entry.profileSamples.length >= 2) ...[
-            DiveProfileChart(samples: entry.profileSamples),
-            const SizedBox(height: 20),
-          ],
-          Row(
-            children: [
-              Expanded(
-                child: _StatTile(label: l10n.maxDepthLabel, value: _depthText(entry.maxDepthM)),
-              ),
-              Expanded(
-                child: _StatTile(label: l10n.avgDepthLabel, value: _depthText(entry.avgDepthM)),
-              ),
-              Expanded(
-                child: _StatTile(label: l10n.durationLabel, value: _durationText(entry.durationMinutes)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _StatTile(label: l10n.minTempLabel, value: _tempText(entry.minTemperatureC)),
-              ),
-              Expanded(
-                child: _StatTile(label: l10n.maxTempLabel, value: _tempText(entry.maxTemperatureC)),
-              ),
-              const Expanded(child: SizedBox.shrink()),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Container(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              children: [
-                _InfoRow(label: l10n.locationLabel, value: entry.locationText ?? '—'),
-                const Divider(height: 1),
-                _InfoRow(label: l10n.sourceLabel, value: entry.isImported ? l10n.importedValue : l10n.manualValue),
-              ],
-            ),
-          ),
-          if (entry.notes?.isNotEmpty ?? false) ...[
-            const SizedBox(height: 20),
-            Text(l10n.notesLabel, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
-            Text(entry.notes!, style: theme.textTheme.bodyMedium),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Future<void> _openShareSheet(BuildContext context) async {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _ShareToBubbleSheet(
-        entry: entry,
-        tripRepository: tripRepository,
-        chatRepository: chatRepository,
-      ),
-    );
-  }
-}
-
-String _depthText(double? m) => m == null ? '—' : '${m.toStringAsFixed(1)}m';
-String _durationText(int? minutes) => minutes == null ? '—' : '$minutes min';
-String _tempText(double? c) => c == null ? '—' : '${c.toStringAsFixed(1)}°C';
-
-class _StatTile extends StatelessWidget {
-  const _StatTile({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(value, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 2),
-        // A longer translated label can outgrow this tile's third-of-a-row width — shrink to fit on one line instead of wrapping.
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            label,
-            maxLines: 1,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
+        if (title.isNotEmpty) ...[
+          Text(numberText, style: secondary?.copyWith(fontSize: 14, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+        ],
+        Text(
+          title.isNotEmpty ? title : numberText,
+          style: theme.textTheme.titleLarge?.copyWith(fontSize: 28, height: 1.2, fontWeight: FontWeight.w700),
         ),
+        const SizedBox(height: 4),
+        Text(site.isNotEmpty && country.isNotEmpty ? '$country · $when' : when, style: secondary),
       ],
     );
   }
 }
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
+class _Metrics extends StatelessWidget {
+  const _Metrics({required this.entry});
 
-  final String label;
+  final DiveLogEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    String number(double v) => formatDecimal(v, l10n.localeName);
+    // Anything the diver or the computer didn't give is left out rather than shown as a dash.
+    final items = [
+      if (entry.maxDepthM != null) (l10n.metersShort(number(entry.maxDepthM!)), l10n.maxDepthLabel),
+      if (entry.avgDepthM != null) (l10n.metersShort(number(entry.avgDepthM!)), l10n.avgDepthShort),
+      if (entry.durationMinutes != null) (l10n.minutesShort(entry.durationMinutes!), l10n.diveTimeLabel),
+      if (entry.minTemperatureC != null) ('${number(entry.minTemperatureC!)}°C', l10n.minTempLabel),
+      (_gasText(l10n), l10n.gasLabel),
+      if (entry.hasDecoData) (_decoText(l10n), l10n.decoLabel),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 12.0;
+        final width = (constraints.maxWidth - gap * 2) / 3;
+        return Wrap(
+          spacing: gap,
+          runSpacing: 16,
+          children: [for (final (value, label) in items) SizedBox(width: width, child: _Metric(value, label))],
+        );
+      },
+    );
+  }
+
+  String _gasText(AppLocalizations l10n) {
+    if (entry.gases.isEmpty) return l10n.gasAir;
+    return entry.gases
+        .map((g) => g.isAir ? l10n.gasAir : g.he > 0 ? 'Tx ${g.o2}/${g.he}' : 'EAN${g.o2}')
+        .join(', ');
+  }
+
+  String _decoText(AppLocalizations l10n) {
+    final stops = entry.decoStops;
+    if (stops.isEmpty) return l10n.decoNone;
+    // A long deco has a stop every 3 m, so past two only the range fits.
+    if (stops.length > 2) return l10n.metersShort('${stops.first}–${stops.last}');
+    return stops.map((s) => l10n.metersShort('$s')).join(', ');
+  }
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric(this.value, this.label);
+
   final String value;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            value,
+            maxLines: 1,
+            // Fraunces has no Cyrillic; the strut keeps values with a fallback font on the same line.
+            strutStyle: const StrutStyle(fontSize: 22, height: 1.25, forceStrutHeight: true),
+            style: theme.textTheme.headlineSmall?.copyWith(fontSize: 22),
           ),
-          const SizedBox(width: 12),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// No attachment/rich-card — just a formatted message through the same sendMessage endpoint, so it renders like any other text message.
-class _ShareToBubbleSheet extends StatefulWidget {
-  const _ShareToBubbleSheet({
-    required this.entry,
-    required this.tripRepository,
-    required this.chatRepository,
-  });
-
-  final DiveLogEntry entry;
-  final TripRepository tripRepository;
-  final ChatRepository chatRepository;
-
-  @override
-  State<_ShareToBubbleSheet> createState() => _ShareToBubbleSheetState();
-}
-
-class _ShareToBubbleSheetState extends State<_ShareToBubbleSheet> {
-  bool _isLoading = true;
-  String? _error;
-  List<({String id, String title})> _trips = [];
-  String? _sendingTripId;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    try {
-      final trips = await widget.tripRepository.getMyTrips();
-      if (!mounted) return;
-      setState(() {
-        _trips = trips.map((t) => (id: t.id, title: t.title)).toList();
-        _isLoading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = friendlyError(e);
-        _isLoading = false;
-      });
-    }
-  }
-
-  Future<void> _shareTo(String tripId) async {
-    setState(() => _sendingTripId = tripId);
-    final l10n = AppLocalizations.of(context);
-    final e = widget.entry;
-    final parts = <String>[
-      l10n.diveOnDate(formatDiveDate(e.divedAt, l10n.localeName)),
-      if (e.locationText != null) e.locationText!,
-      if (e.maxDepthM != null) l10n.labelColonValue(l10n.maxDepthLabel, _depthText(e.maxDepthM)),
-      if (e.durationMinutes != null) l10n.labelColonValue(l10n.durationLabel, _durationText(e.durationMinutes)),
-      if (e.minTemperatureC != null) l10n.labelColonValue(l10n.minTempLabel, _tempText(e.minTemperatureC)),
-    ];
-    try {
-      await widget.chatRepository.sendMessage(tripId, parts.join('\n'));
-      if (!mounted) return;
-      Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.sharedToBubble)));
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _sendingTripId = null);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.couldNotShare(friendlyError(e)))));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return SafeArea(
-      child: SizedBox(
-        height: 360,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.shareToBubble, style: Theme.of(context).textTheme.titleLarge),
-            ),
-            Expanded(
-              child: _isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _error != null
-                  ? Center(child: Text(l10n.errorWithMessage(_error!)))
-                  : _trips.isEmpty
-                  ? Center(child: Text(l10n.haventJoinedAnyBubblesYet))
-                  : ListView.builder(
-                      itemCount: _trips.length,
-                      itemBuilder: (context, index) {
-                        final trip = _trips[index];
-                        return ListTile(
-                          title: Text(trip.title),
-                          trailing: _sendingTripId == trip.id
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : null,
-                          onTap: _sendingTripId != null ? null : () => _shareTo(trip.id),
-                        );
-                      },
-                    ),
-            ),
-          ],
         ),
-      ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: theme.colorScheme.onSurfaceVariant),
+        ),
+      ],
     );
   }
 }

@@ -29,6 +29,8 @@ type CreateManualInput struct {
 	Country         *string
 	SiteName        *string
 	Notes           *string
+	// UTCOffsetMinutes is optional: app versions before it simply don't send one.
+	UTCOffsetMinutes *int
 }
 
 // cleanText trims whitespace and turns an empty result into nil, shared by Country/SiteName across create/update so an all-whitespace input is stored as "not set" rather than an empty string.
@@ -69,6 +71,8 @@ func (s *Service) CreateManual(ctx context.Context, userID uuid.UUID, input Crea
 		Country:         cleanText(input.Country),
 		SiteName:        cleanText(input.SiteName),
 		Notes:           input.Notes,
+
+		UTCOffsetMinutes: input.UTCOffsetMinutes,
 	}
 	created, _, err := s.Repo.Create(ctx, e, false)
 	return created, err

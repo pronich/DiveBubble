@@ -1,8 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../data/repositories/chat_repository.dart';
-import '../../../../data/repositories/trip_repository.dart';
 import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../view_models/profile_view_model.dart';
@@ -56,16 +54,12 @@ void openDive(
   BuildContext context,
   ProfileViewModel viewModel,
   DiveLogEntry entry,
-  TripRepository tripRepository,
-  ChatRepository chatRepository,
 ) {
   Navigator.of(context).push(
     MaterialPageRoute(
       builder: (_) => DiveLogDetailPage(
         viewModel: viewModel,
-        entry: entry,
-        tripRepository: tripRepository,
-        chatRepository: chatRepository,
+        entryId: entry.id,
       ),
     ),
   );

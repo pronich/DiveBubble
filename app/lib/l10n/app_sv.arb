@@ -290,7 +290,7 @@
   "editProfileAction": "Redigera profil",
   "depthLabel": "Djup",
   "temperatureLabel": "Temperatur",
-  "dragToInspectHint": "Dra längs grafen för att inspektera en punkt",
+  "dragToInspectHint": "Dra över grafen",
   "done": "Klar",
   "searchLanguages": "Sök språk",
   "languageSettingsTitle": "Språk",
@@ -416,5 +416,17 @@
   "deepestLabel": "maxdjup",
   "hoursShort": "{count} h",
   "minutesShort": "{count} min",
-  "retry": "Försök igen"
+  "retry": "Försök igen",
+  "diveNumberTitle": "Dyk nr {number}",
+  "metersShort": "{value} m",
+  "metersPerMinute": "{value} m/min",
+  "avgDepthShort": "Medel",
+  "diveTimeLabel": "Tid",
+  "gasLabel": "Gas",
+  "gasAir": "Luft",
+  "decoLabel": "Deko",
+  "decoNone": "Nej",
+  "ndlDecoTab": "NDL / Deko",
+  "ndlReadout": "NDL {minutes} min",
+  "decoReadout": "deko {depth}"
 }

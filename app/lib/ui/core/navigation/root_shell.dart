@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/repositories/auth_repository.dart';
-import '../../../data/repositories/chat_repository.dart';
 import '../../../data/repositories/dive_log_repository.dart';
 import '../../../data/repositories/gear_repository.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../../../data/repositories/push_repository.dart';
 import '../../../data/repositories/specialty_repository.dart';
-import '../../../data/repositories/trip_repository.dart';
 import '../../../data/services/locale_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../features/profile/view_models/profile_view_model.dart';
@@ -18,8 +16,6 @@ import '../../features/profile/views/profile_view.dart';
 class RootShell extends StatefulWidget {
   const RootShell({
     super.key,
-    required this.tripRepository,
-    required this.chatRepository,
     required this.authRepository,
     required this.profileRepository,
     required this.specialtyRepository,
@@ -30,8 +26,6 @@ class RootShell extends StatefulWidget {
     required this.currentUserId,
   });
 
-  final TripRepository tripRepository;
-  final ChatRepository chatRepository;
   final AuthRepository authRepository;
   final ProfileRepository profileRepository;
   final SpecialtyRepository specialtyRepository;
@@ -69,15 +63,11 @@ class _RootShellState extends State<RootShell> {
             authRepository: widget.authRepository,
             profileRepository: widget.profileRepository,
             pushRepository: widget.pushRepository,
-            tripRepository: widget.tripRepository,
-            chatRepository: widget.chatRepository,
           ),
           ProfileView(
             authRepository: widget.authRepository,
             profileRepository: widget.profileRepository,
             viewModel: _profileViewModel,
-            tripRepository: widget.tripRepository,
-            chatRepository: widget.chatRepository,
             pushRepository: widget.pushRepository,
             localeController: widget.localeController,
             isActive: _index == 1,

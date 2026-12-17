@@ -28,6 +28,8 @@ type profileSampleResponse struct {
 	OffsetSeconds int      `json:"offsetSeconds"`
 	DepthM        float64  `json:"depthM"`
 	TemperatureC  *float64 `json:"temperatureC,omitempty"`
+	NDLSeconds    *int     `json:"ndlSeconds,omitempty"`
+	StopDepthM    *float64 `json:"stopDepthM,omitempty"`
 }
 
 type diveLogEntryResponse struct {
@@ -46,6 +48,9 @@ type diveLogEntryResponse struct {
 	Notes           *string                 `json:"notes,omitempty"`
 	ProfileSamples  []profileSampleResponse `json:"profileSamples,omitempty"`
 	CreatedAt       time.Time               `json:"createdAt"`
+	Gases           []divelog.Gas           `json:"gases,omitempty"`
+
+	UTCOffsetMinutes *int `json:"utcOffsetMinutes,omitempty"`
 }
 
 func toDiveLogEntryResponse(e divelog.Entry) diveLogEntryResponse {
@@ -55,13 +60,13 @@ func toDiveLogEntryResponse(e divelog.Entry) diveLogEntryResponse {
 	}
 	samples := make([]profileSampleResponse, len(e.ProfileSamples))
 	for i, s := range e.ProfileSamples {
-		samples[i] = profileSampleResponse{OffsetSeconds: s.OffsetSeconds, DepthM: s.DepthM, TemperatureC: s.TemperatureC}
+		samples[i] = profileSampleResponse{OffsetSeconds: s.OffsetSeconds, DepthM: s.DepthM, TemperatureC: s.TemperatureC, NDLSeconds: s.NDLSeconds, StopDepthM: s.StopDepthM}
 	}
 	return diveLogEntryResponse{
 		ID: e.ID, TripID: tripID, Source: string(e.Source), DivedAt: e.DivedAt,
 		MaxDepthM: e.MaxDepthM, AvgDepthM: e.AvgDepthM, DurationMinutes: e.DurationMinutes, MinTemperatureC: e.MinTemperatureC,
 		Country: e.Country, SiteName: e.SiteName, Latitude: e.Latitude, Longitude: e.Longitude, Notes: e.Notes,
-		ProfileSamples: samples, CreatedAt: e.CreatedAt,
+		ProfileSamples: samples, CreatedAt: e.CreatedAt, Gases: e.Gases, UTCOffsetMinutes: e.UTCOffsetMinutes,
 	}
 }
 
@@ -88,6 +93,8 @@ type createDiveLogEntryRequest struct {
 	Country         *string   `json:"country"`
 	SiteName        *string   `json:"siteName"`
 	Notes           *string   `json:"notes"`
+	// Only read on create: a dive keeps the offset it was logged with.
+	UTCOffsetMinutes *int `json:"utcOffsetMinutes"`
 }
 
 func handleCreateDiveLogEntry(svc *divelog.Service) func(http.ResponseWriter, *http.Request, uuid.UUID) {
@@ -102,6 +109,7 @@ func handleCreateDiveLogEntry(svc *divelog.Service) func(http.ResponseWriter, *h
 		e, err := svc.CreateManual(r.Context(), userID, divelog.CreateManualInput{
 			DivedAt: req.DivedAt, MaxDepthM: req.MaxDepthM, DurationMinutes: req.DurationMinutes,
 			MinTemperatureC: req.MinTemperatureC, Country: req.Country, SiteName: req.SiteName, Notes: req.Notes,
+			UTCOffsetMinutes: req.UTCOffsetMinutes,
 		})
 		if err != nil {
 			if errors.Is(err, divelog.ErrInvalidArgument) {

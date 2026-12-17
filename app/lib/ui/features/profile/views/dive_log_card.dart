@@ -37,7 +37,7 @@ class DiveLogCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    formatDiveDate(entry.divedAt, AppLocalizations.of(context).localeName),
+                    formatDiveDate(entry.localTime, AppLocalizations.of(context).localeName),
                     style: theme.textTheme.titleSmall,
                     overflow: TextOverflow.ellipsis,
                   ),

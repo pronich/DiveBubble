@@ -1021,8 +1021,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get temperatureLabel => 'Температура';
 
   @override
-  String get dragToInspectHint =>
-      'Проведите по графику, чтобы посмотреть точку';
+  String get dragToInspectHint => 'Проведите по графику';
 
   @override
   String get done => 'Готово';
@@ -1513,4 +1512,50 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get retry => 'Повторить';
+
+  @override
+  String diveNumberTitle(int number) {
+    return 'Дайв № $number';
+  }
+
+  @override
+  String metersShort(String value) {
+    return '$value м';
+  }
+
+  @override
+  String metersPerMinute(String value) {
+    return '$value м/мин';
+  }
+
+  @override
+  String get avgDepthShort => 'Средняя';
+
+  @override
+  String get diveTimeLabel => 'Время';
+
+  @override
+  String get gasLabel => 'Газ';
+
+  @override
+  String get gasAir => 'Воздух';
+
+  @override
+  String get decoLabel => 'Деко';
+
+  @override
+  String get decoNone => 'Нет';
+
+  @override
+  String get ndlDecoTab => 'NDL / Деко';
+
+  @override
+  String ndlReadout(int minutes) {
+    return 'NDL $minutes мин';
+  }
+
+  @override
+  String decoReadout(String depth) {
+    return 'деко $depth';
+  }
 }

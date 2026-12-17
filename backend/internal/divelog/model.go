@@ -18,6 +18,16 @@ type ProfileSample struct {
 	OffsetSeconds int      `json:"offsetSeconds"`
 	DepthM        float64  `json:"depthM"`
 	TemperatureC  *float64 `json:"temperatureC,omitempty"`
+	// NDLSeconds is nil while in deco and when the computer gave no value.
+	NDLSeconds *int `json:"ndlSeconds,omitempty"`
+	// StopDepthM is the mandatory deco stop at this moment; safety stops are never stored here.
+	StopDepthM *float64 `json:"stopDepthM,omitempty"`
+}
+
+// Gas is a breathing mix in whole percent.
+type Gas struct {
+	O2 int `json:"o2"`
+	He int `json:"he"`
 }
 
 type Entry struct {
@@ -36,5 +46,8 @@ type Entry struct {
 	Longitude       *float64
 	Notes           *string
 	ProfileSamples  []ProfileSample
-	CreatedAt       time.Time
+	Gases           []Gas
+	// UTCOffsetMinutes is the dive site's clock offset; nil when unknown (older rows).
+	UTCOffsetMinutes *int
+	CreatedAt        time.Time
 }

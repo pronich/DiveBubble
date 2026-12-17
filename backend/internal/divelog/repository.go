@@ -21,13 +21,14 @@ func NewRepository(db *sql.DB) *Repository {
 }
 
 const entryColumns = `id, user_id, trip_id, source, dived_at, max_depth_m, avg_depth_m, duration_minutes,
-	min_temperature_c, country, site_name, latitude, longitude, notes, profile_samples, created_at`
+	min_temperature_c, country, site_name, latitude, longitude, notes, profile_samples, created_at, gases, utc_offset_minutes`
 
 func scanEntry(row interface{ Scan(...any) error }, e *Entry) error {
-	var samplesJSON []byte
+	var samplesJSON, gasesJSON []byte
 	if err := row.Scan(
 		&e.ID, &e.UserID, &e.TripID, &e.Source, &e.DivedAt, &e.MaxDepthM, &e.AvgDepthM, &e.DurationMinutes,
 		&e.MinTemperatureC, &e.Country, &e.SiteName, &e.Latitude, &e.Longitude, &e.Notes, &samplesJSON, &e.CreatedAt,
+		&gasesJSON, &e.UTCOffsetMinutes,
 	); err != nil {
 		return err
 	}
@@ -36,17 +37,29 @@ func scanEntry(row interface{ Scan(...any) error }, e *Entry) error {
 			return err
 		}
 	}
+	if len(gasesJSON) > 0 {
+		return json.Unmarshal(gasesJSON, &e.Gases)
+	}
 	return nil
+}
+
+// nullableJSON stores an empty list as NULL, the column's "not known" value.
+func nullableJSON[T any](items []T) ([]byte, error) {
+	if len(items) == 0 {
+		return nil, nil
+	}
+	return json.Marshal(items)
 }
 
 // Create inserts one entry; onConflictSkip=false lets a manual duplicate timestamp surface as a genuine error, while true (imports) silently skips a dive already logged at that dived_at rather than erroring the whole batch.
 func (r *Repository) Create(ctx context.Context, e Entry, onConflictSkip bool) (Entry, bool, error) {
-	samplesJSON, err := json.Marshal(e.ProfileSamples)
+	samplesJSON, err := nullableJSON(e.ProfileSamples)
 	if err != nil {
 		return Entry{}, false, err
 	}
-	if len(e.ProfileSamples) == 0 {
-		samplesJSON = nil
+	gasesJSON, err := nullableJSON(e.Gases)
+	if err != nil {
+		return Entry{}, false, err
 	}
 
 	conflictClause := ""
@@ -57,12 +70,14 @@ func (r *Repository) Create(ctx context.Context, e Entry, onConflictSkip bool) (
 	var out Entry
 	row := r.DB.QueryRowContext(ctx, `
 		INSERT INTO dive_log_entries (user_id, trip_id, source, dived_at, max_depth_m, avg_depth_m, duration_minutes,
-			min_temperature_c, country, site_name, latitude, longitude, notes, profile_samples)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+			min_temperature_c, country, site_name, latitude, longitude, notes, profile_samples,
+			gases, utc_offset_minutes)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
 		`+conflictClause+`
 		RETURNING `+entryColumns+`
 	`, e.UserID, e.TripID, e.Source, e.DivedAt, e.MaxDepthM, e.AvgDepthM, e.DurationMinutes,
-		e.MinTemperatureC, e.Country, e.SiteName, e.Latitude, e.Longitude, e.Notes, samplesJSON)
+		e.MinTemperatureC, e.Country, e.SiteName, e.Latitude, e.Longitude, e.Notes, samplesJSON,
+		gasesJSON, e.UTCOffsetMinutes)
 
 	if err := scanEntry(row, &out); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {

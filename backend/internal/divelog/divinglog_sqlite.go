@@ -64,7 +64,7 @@ func parseDivingLogSQLite(data []byte) ([]Entry, error) {
 			continue
 		}
 
-		e := Entry{DivedAt: divedAt}
+		e := Entry{DivedAt: divedAt, UTCOffsetMinutes: new(int)} // the file has the dive site's own clock, no zone
 		if depth.Valid {
 			v := depth.Float64
 			e.MaxDepthM = &v

@@ -1018,8 +1018,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get temperatureLabel => 'Température';
 
   @override
-  String get dragToInspectHint =>
-      'Fais glisser le long du graphique pour inspecter un point';
+  String get dragToInspectHint => 'Glissez sur le graphique';
 
   @override
   String get done => 'Terminé';
@@ -1498,4 +1497,50 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get retry => 'Réessayer';
+
+  @override
+  String diveNumberTitle(int number) {
+    return 'Plongée n° $number';
+  }
+
+  @override
+  String metersShort(String value) {
+    return '$value m';
+  }
+
+  @override
+  String metersPerMinute(String value) {
+    return '$value m/min';
+  }
+
+  @override
+  String get avgDepthShort => 'Moyenne';
+
+  @override
+  String get diveTimeLabel => 'Durée';
+
+  @override
+  String get gasLabel => 'Gaz';
+
+  @override
+  String get gasAir => 'Air';
+
+  @override
+  String get decoLabel => 'Déco';
+
+  @override
+  String get decoNone => 'Non';
+
+  @override
+  String get ndlDecoTab => 'NDL / Déco';
+
+  @override
+  String ndlReadout(int minutes) {
+    return 'NDL $minutes min';
+  }
+
+  @override
+  String decoReadout(String depth) {
+    return 'déco $depth';
+  }
 }
