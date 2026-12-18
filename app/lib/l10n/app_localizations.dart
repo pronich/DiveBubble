@@ -3231,7 +3231,7 @@ abstract class AppLocalizations {
   /// When linking two entries of one dive.
   ///
   /// In en, this message translates to:
-  /// **'Your data won\'t change. {name} will appear in your buddies, and you in theirs.'**
+  /// **'Your data won\'t change. {name} gets a buddy request, and once it\'s accepted you appear in each other\'s buddies.'**
   String linkDivesBody(String name);
 
   /// Column header: the diver's own values.
@@ -3633,7 +3633,7 @@ abstract class AppLocalizations {
   /// Privacy section about the profile.
   ///
   /// In en, this message translates to:
-  /// **'My profile'**
+  /// **'My profile by link'**
   String get privacyProfileSection;
 
   /// Privacy option: buddies.
@@ -3645,7 +3645,7 @@ abstract class AppLocalizations {
   /// Under the Buddies option for the profile.
   ///
   /// In en, this message translates to:
-  /// **'Everyone in your buddy list'**
+  /// **'The page shows only your name; buddies see your profile in the app'**
   String get privacyProfileBuddiesHint;
 
   /// Privacy option: anyone with the profile link, also in a browser.
@@ -3657,7 +3657,7 @@ abstract class AppLocalizations {
   /// Under the Anyone with the link option.
   ///
   /// In en, this message translates to:
-  /// **'Handy for showing a dive center'**
+  /// **'Your profile and dive stats on the page. Handy for showing a dive center'**
   String get privacyAnyoneWithLinkHint;
 
   /// Privacy section about the dive log.

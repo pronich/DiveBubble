@@ -2382,7 +2382,7 @@
   "@sharedDivePrivacy": {
     "description": "Privacy note when joining a dive."
   },
-  "linkDivesBody": "Your data won't change. {name} will appear in your buddies, and you in theirs.",
+  "linkDivesBody": "Your data won't change. {name} gets a buddy request, and once it's accepted you appear in each other's buddies.",
   "@linkDivesBody": {
     "description": "When linking two entries of one dive.",
     "placeholders": {
@@ -2753,7 +2753,7 @@
   "@settingsRowSubtitle": {
     "description": "Subtitle of the settings row."
   },
-  "privacyProfileSection": "My profile",
+  "privacyProfileSection": "My profile by link",
   "@privacyProfileSection": {
     "description": "Privacy section about the profile."
   },
@@ -2761,7 +2761,7 @@
   "@privacyBuddiesOption": {
     "description": "Privacy option: buddies."
   },
-  "privacyProfileBuddiesHint": "Everyone in your buddy list",
+  "privacyProfileBuddiesHint": "The page shows only your name; buddies see your profile in the app",
   "@privacyProfileBuddiesHint": {
     "description": "Under the Buddies option for the profile."
   },
@@ -2769,7 +2769,7 @@
   "@privacyAnyoneWithLink": {
     "description": "Privacy option: anyone with the profile link, also in a browser."
   },
-  "privacyAnyoneWithLinkHint": "Handy for showing a dive center",
+  "privacyAnyoneWithLinkHint": "Your profile and dive stats on the page. Handy for showing a dive center",
   "@privacyAnyoneWithLinkHint": {
     "description": "Under the Anyone with the link option."
   },

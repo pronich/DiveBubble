@@ -1888,7 +1888,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String linkDivesBody(String name) {
-    return 'Tus datos no cambian. Tú y $name apareceréis en los buddies del otro.';
+    return 'Tus datos no cambian. $name recibe una solicitud de buddy y, cuando la acepte, apareceréis en los buddies del otro.';
   }
 
   @override
@@ -2165,20 +2165,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsRowSubtitle => 'Idioma, notificaciones, cuenta';
 
   @override
-  String get privacyProfileSection => 'Mi perfil';
+  String get privacyProfileSection => 'Mi perfil por enlace';
 
   @override
   String get privacyBuddiesOption => 'Buddies';
 
   @override
-  String get privacyProfileBuddiesHint => 'Todos en tu lista de buddies';
+  String get privacyProfileBuddiesHint =>
+      'La página muestra solo tu nombre; tus buddies ven tu perfil en la app';
 
   @override
   String get privacyAnyoneWithLink => 'Cualquiera con el enlace';
 
   @override
   String get privacyAnyoneWithLinkHint =>
-      'Útil para enseñarlo en un centro de buceo';
+      'Tu perfil y estadísticas en la página. Útil para enseñarlo a un centro de buceo';
 
   @override
   String get privacyLogSection => 'Mi bitácora';

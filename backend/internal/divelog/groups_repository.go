@@ -62,7 +62,7 @@ func (r *Repository) userExists(ctx context.Context, id uuid.UUID) (bool, error)
 	return ok, err
 }
 
-// linkBuddies puts two divers in each other's lists right away, as a shared dive proves they met.
+// linkBuddies makes two divers accepted buddies of each other.
 func (r *Repository) linkBuddies(ctx context.Context, a, b uuid.UUID) error {
 	_, err := r.DB.ExecContext(ctx, `
 		INSERT INTO dive_buddies (user_id, buddy_id, accepted) VALUES ($1, $2, true), ($2, $1, true)

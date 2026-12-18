@@ -18,10 +18,10 @@ func (s *Service) afterSave(ctx context.Context, e Entry, joined bool) (Entry, e
 		}
 		inGroup = others
 	}
-	// Only on joining: a later edit must not bring back a buddy someone removed.
+	// Only on joining, and as a request the others confirm: a dive link can travel further than the dive.
 	if joined && len(inGroup) > 0 {
 		for _, other := range inGroup {
-			if err := s.Repo.linkBuddies(ctx, e.UserID, other); err != nil {
+			if err := s.askToBeBuddies(ctx, e.UserID, other); err != nil {
 				return Entry{}, err
 			}
 		}
@@ -71,6 +71,19 @@ func (s *Service) afterSave(ctx context.Context, e Entry, joined bool) (Entry, e
 	}
 	s.changed(ctx, proposed...)
 	return e, nil
+}
+
+// askToBeBuddies sends a buddy request, or confirms one the other diver already sent.
+func (s *Service) askToBeBuddies(ctx context.Context, from, to uuid.UUID) error {
+	already, err := s.Repo.isBuddy(ctx, from, to)
+	if err != nil || already {
+		return err
+	}
+	accepted, err := s.Repo.requestBuddy(ctx, from, to)
+	if err == nil && !accepted && s.OnBuddyRequested != nil {
+		s.OnBuddyRequested(ctx, from, to)
+	}
+	return err
 }
 
 // ListWithGroups returns the diver's entries with the other people in each one's group.

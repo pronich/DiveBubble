@@ -1874,7 +1874,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String linkDivesBody(String name) {
-    return 'Your data won\'t change. $name will appear in your buddies, and you in theirs.';
+    return 'Your data won\'t change. $name gets a buddy request, and once it\'s accepted you appear in each other\'s buddies.';
   }
 
   @override
@@ -2150,19 +2150,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRowSubtitle => 'Language, notifications, account';
 
   @override
-  String get privacyProfileSection => 'My profile';
+  String get privacyProfileSection => 'My profile by link';
 
   @override
   String get privacyBuddiesOption => 'Buddies';
 
   @override
-  String get privacyProfileBuddiesHint => 'Everyone in your buddy list';
+  String get privacyProfileBuddiesHint =>
+      'The page shows only your name; buddies see your profile in the app';
 
   @override
   String get privacyAnyoneWithLink => 'Anyone with the link';
 
   @override
-  String get privacyAnyoneWithLinkHint => 'Handy for showing a dive center';
+  String get privacyAnyoneWithLinkHint =>
+      'Your profile and dive stats on the page. Handy for showing a dive center';
 
   @override
   String get privacyLogSection => 'My log';

@@ -1874,7 +1874,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String linkDivesBody(String name) {
-    return 'Dina data ändras inte. Du och $name hamnar i varandras buddylistor.';
+    return 'Dina data ändras inte. $name får en buddyförfrågan, och när den är godkänd blir ni varandras buddies.';
   }
 
   @override
@@ -2150,19 +2150,21 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsRowSubtitle => 'Språk, aviseringar, konto';
 
   @override
-  String get privacyProfileSection => 'Min profil';
+  String get privacyProfileSection => 'Min profil via länk';
 
   @override
   String get privacyBuddiesOption => 'Buddies';
 
   @override
-  String get privacyProfileBuddiesHint => 'Alla i din buddylista';
+  String get privacyProfileBuddiesHint =>
+      'Sidan visar bara ditt namn; buddies ser din profil i appen';
 
   @override
   String get privacyAnyoneWithLink => 'Alla med länken';
 
   @override
-  String get privacyAnyoneWithLinkHint => 'Praktiskt att visa ett dykcenter';
+  String get privacyAnyoneWithLinkHint =>
+      'Profil och dykstatistik på sidan. Smidigt att visa ett dykcenter';
 
   @override
   String get privacyLogSection => 'Min logg';

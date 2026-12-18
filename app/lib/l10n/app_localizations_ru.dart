@@ -1908,7 +1908,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String linkDivesBody(String name) {
-    return 'Ваши данные не изменятся. $name и вы появитесь в бадди друг у друга.';
+    return 'Ваши данные не изменятся. $name получит запрос в бадди, и после подтверждения вы появитесь в бадди друг у друга.';
   }
 
   @override
@@ -2194,19 +2194,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsRowSubtitle => 'Язык, уведомления, аккаунт';
 
   @override
-  String get privacyProfileSection => 'Мой профиль';
+  String get privacyProfileSection => 'Мой профиль по ссылке';
 
   @override
   String get privacyBuddiesOption => 'Бадди';
 
   @override
-  String get privacyProfileBuddiesHint => 'Все из вашего списка бадди';
+  String get privacyProfileBuddiesHint =>
+      'На странице только ваше имя, профиль видят бадди в приложении';
 
   @override
   String get privacyAnyoneWithLink => 'Все, у кого есть ссылка';
 
   @override
-  String get privacyAnyoneWithLinkHint => 'Удобно показать дайв-центру';
+  String get privacyAnyoneWithLinkHint =>
+      'Профиль и статистика дайвов на странице. Удобно показать дайв-центру';
 
   @override
   String get privacyLogSection => 'Мой лог';
