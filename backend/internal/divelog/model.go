@@ -24,9 +24,10 @@ type ProfileSample struct {
 	StopDepthM *float64 `json:"stopDepthM,omitempty"`
 }
 
-// Buddy is a name the diver typed in; it is not linked to an account.
+// Buddy is a name the diver typed in, or someone from their buddy list when UserID is set.
 type Buddy struct {
-	Name string `json:"name"`
+	Name   string     `json:"name"`
+	UserID *uuid.UUID `json:"userId,omitempty"`
 }
 
 // Gas is a breathing mix in whole percent.
@@ -58,5 +59,17 @@ type Entry struct {
 	ComputerDiveID *string
 	// UTCOffsetMinutes is the dive site's clock offset; nil when unknown (older rows).
 	UTCOffsetMinutes *int
-	CreatedAt        time.Time
+	// GroupID joins the entries of people who dived together.
+	GroupID uuid.NullUUID
+	// SharedByUserID is whose QR or suggestion this dive came from.
+	SharedByUserID uuid.NullUUID
+	CreatedAt      time.Time
+}
+
+// GroupMember is someone else's entry in the same dive group.
+type GroupMember struct {
+	EntryID   uuid.UUID
+	UserID    uuid.UUID
+	Name      string
+	AvatarURL *string
 }

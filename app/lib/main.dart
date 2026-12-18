@@ -7,6 +7,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
+import 'data/repositories/dive_buddies_repository.dart';
+import 'data/services/dive_buddies_api_service.dart';
+import 'domain/dive_links.dart';
+import 'ui/features/buddies/dive_inbox.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/buddy_repository.dart';
 import 'data/repositories/chat_repository.dart';
@@ -134,6 +138,10 @@ class _MyAppState extends State<MyApp> {
     store: _localStore,
     currentUserId: _authRepository.currentUserId,
   );
+  late final _diveBuddiesRepository = DiveBuddiesRepository(
+    service: DiveBuddiesApiService(baseUrl: _apiBaseUrl, getAccessToken: _authRepository.getValidAccessToken),
+  );
+  final _diveInbox = DiveInbox();
   late final _diveComputerRepository = DiveComputerRepository(store: _localStore, diveLog: _diveLogRepository);
   late final _realtimeService = RealtimeService(
     wsUrl: _centrifugoWsUrl,
@@ -200,6 +208,8 @@ class _MyAppState extends State<MyApp> {
   }
 
   void _handleIncomingLink(Uri uri) {
+    final code = DiveBubbleCode.parse(uri.toString());
+    if (code != null) return _diveInbox.post(OpenCode(code));
     final segments = uri.pathSegments;
     if (segments.length == 2 && segments[0] == 'join') {
       _openTripFromInviteLink(segments[1]);
@@ -298,6 +308,7 @@ class _MyAppState extends State<MyApp> {
   Future<void> _followSignedInDiver() async {
     final previous = _diveLogRepository.userId;
     await _diveLogRepository.open();
+    if (_diveLogRepository.userId != previous) _diveBuddiesRepository.forget();
     if (previous != null && _diveLogRepository.userId != previous) await _profileRepository.forgetCached(previous);
   }
 
@@ -370,6 +381,12 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> _openTripFromPush(RemoteMessage message) async {
+    switch (message.data['type']) {
+      case 'dive_proposal':
+        return _diveInbox.post(const OpenProposals());
+      case 'dive_buddy_request':
+        return _diveInbox.post(const OpenBuddies());
+    }
     final tripId = message.data['tripId'];
     if (tripId == null) return;
 
@@ -439,6 +456,8 @@ class _MyAppState extends State<MyApp> {
             gearRepository: _gearRepository,
             diveLogRepository: _diveLogRepository,
             diveComputerRepository: _diveComputerRepository,
+            diveBuddiesRepository: _diveBuddiesRepository,
+            diveInbox: _diveInbox,
             pushRepository: _pushRepository,
             localeController: _localeController,
             currentUserId: currentUserId,

@@ -1808,4 +1808,325 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get siteNameHint => 'Name';
+
+  @override
+  String get qrPageTitle => 'Dived together';
+
+  @override
+  String get qrShowTab => 'Show QR';
+
+  @override
+  String get qrScanTab => 'Scan';
+
+  @override
+  String get qrOtherDive => 'Other';
+
+  @override
+  String get qrHint =>
+      'One code for the whole group.\nWorks without internet too.';
+
+  @override
+  String get qrAlreadyInDive => 'Already in this dive';
+
+  @override
+  String get sendLinkAction => 'Send link';
+
+  @override
+  String get qrNoDivesYet =>
+      'Log a dive first, then show its QR to your buddies.';
+
+  @override
+  String get qrScanPrompt => 'Point the camera at your buddy\'s QR';
+
+  @override
+  String get qrScanSubtitle => 'A dive or a profile QR works';
+
+  @override
+  String get qrNotOurs => 'This QR isn\'t from DiveBubble';
+
+  @override
+  String get qrCameraUnavailable =>
+      'Allow camera access in Settings to scan a QR.';
+
+  @override
+  String get chooseDiveTitle => 'Choose a dive';
+
+  @override
+  String get diveFromBuddyTitle => 'Dive from a buddy';
+
+  @override
+  String sharesDiveWithYou(String name) {
+    return '$name shares a dive with you';
+  }
+
+  @override
+  String get looksLikeSameDive => 'Looks like the same dive';
+
+  @override
+  String willBecomeDiveNumber(int number) {
+    return 'Will become your dive #$number';
+  }
+
+  @override
+  String get sharedDiveEditHint =>
+      'You can adjust depth and time later: every diver has their own.';
+
+  @override
+  String get sharedDivePrivacy =>
+      'People on the dive will see your profile and this dive: place, date, depth, time, chart and photo. Only you see your notes.';
+
+  @override
+  String linkDivesBody(String name) {
+    return 'Your data won\'t change. $name will appear in your buddies, and you in theirs.';
+  }
+
+  @override
+  String get compareYours => 'Yours';
+
+  @override
+  String compareTheirs(String name) {
+    return '$name';
+  }
+
+  @override
+  String get compareStart => 'Start';
+
+  @override
+  String get compareDepth => 'Depth';
+
+  @override
+  String get compareTime => 'Time';
+
+  @override
+  String get linkDivesAction => 'Link dives';
+
+  @override
+  String get differentDiveAction => 'It\'s a different dive';
+
+  @override
+  String get addToMyLogAction => 'Add to my log';
+
+  @override
+  String get declineAction => 'Decline';
+
+  @override
+  String get ownDiveScanned => 'That\'s your own dive.';
+
+  @override
+  String get ownProfileScanned => 'That\'s your own code.';
+
+  @override
+  String get diveAlreadyInLog => 'This dive is already linked in your log.';
+
+  @override
+  String couldNotOpenDive(String error) {
+    return 'Couldn\'t open the dive: $error';
+  }
+
+  @override
+  String get diveAddedFromBuddy => 'Dive added to your log';
+
+  @override
+  String get divesLinked => 'Dives linked';
+
+  @override
+  String buddyTaggedYou(String name) {
+    return '$name tagged you on a dive';
+  }
+
+  @override
+  String get viewAction => 'View';
+
+  @override
+  String buddyRequestsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddy requests',
+      one: '1 buddy request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get buddiesPageTitle => 'Buddies';
+
+  @override
+  String get addToListAction => 'Add';
+
+  @override
+  String wantsToBeBuddy(String name) {
+    return '$name wants to add you as a buddy';
+  }
+
+  @override
+  String buddyRequestSentOn(String date) {
+    return 'Request from $date';
+  }
+
+  @override
+  String get acceptBuddyAction => 'Add';
+
+  @override
+  String get divedTogetherSection => 'Dived together';
+
+  @override
+  String get notDivedYetSection => 'Haven\'t dived together yet';
+
+  @override
+  String get namedBuddiesSection => 'Added by name';
+
+  @override
+  String divesTogether(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives together',
+      one: '1 dive together',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteAction => 'Invite';
+
+  @override
+  String inviteMessage(String link) {
+    return 'Let\'s keep our dive logs in DiveBubble and link our dives. Add me as a buddy: $link';
+  }
+
+  @override
+  String get noBuddiesYet => 'No buddies yet';
+
+  @override
+  String get noBuddiesBody =>
+      'After a dive, show its QR to your buddies, or share your buddy code.';
+
+  @override
+  String get diverProfileTitle => 'Diver profile';
+
+  @override
+  String get notDivedTogetherYet => 'You haven\'t dived together yet';
+
+  @override
+  String get addBuddyStep1Title => 'You send a request';
+
+  @override
+  String addBuddyStep1Body(String name) {
+    return '$name gets a notification';
+  }
+
+  @override
+  String addBuddyStep2Title(String name) {
+    return '$name confirms';
+  }
+
+  @override
+  String get addBuddyStep2Body => 'Then you see each other\'s profiles';
+
+  @override
+  String get addBuddyStep3Title => 'Dive and tag each other';
+
+  @override
+  String get addBuddyStep3Body => 'Pick from your list, no QR needed';
+
+  @override
+  String get logStaysClosed =>
+      'Your log stays closed until each of you opens it.';
+
+  @override
+  String get addToBuddiesAction => 'Add to buddies';
+
+  @override
+  String get buddyRequestSent => 'Request sent';
+
+  @override
+  String buddyAdded(String name) {
+    return '$name is in your buddies';
+  }
+
+  @override
+  String get myBuddyCodeTitle => 'My buddy code';
+
+  @override
+  String get buddyCodeHint =>
+      'Buddies add you with this QR.\nYou confirm every request.';
+
+  @override
+  String get scanBuddyQrAction => 'Scan a buddy\'s QR';
+
+  @override
+  String buddyCodeShareText(String link) {
+    return 'Add me as a buddy on DiveBubble: $link';
+  }
+
+  @override
+  String diveShareText(String link) {
+    return 'Our dive in DiveBubble: $link';
+  }
+
+  @override
+  String get removeBuddyAction => 'Remove from buddies';
+
+  @override
+  String removeBuddyConfirm(String name) {
+    return 'Remove $name from your buddies? Dives you linked stay linked.';
+  }
+
+  @override
+  String get leaveDiveAction => 'Leave this dive';
+
+  @override
+  String get leaveDiveConfirm =>
+      'The dive stays in your log, but it won\'t be linked to your buddies\' entries any more.';
+
+  @override
+  String sharedByLabel(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String get yourBuddiesLabel => 'Your buddies';
+
+  @override
+  String get getsDiveSuggested => 'Gets the dive suggested';
+
+  @override
+  String get qrAction => 'QR';
+
+  @override
+  String peopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+      zero: 'Nobody yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String requestsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requests',
+      one: '1 request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String buddyHoursTogether(String dives, String hours) {
+    return '$dives · $hours h';
+  }
+
+  @override
+  String showAllCount(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String get suggestedLabel => 'Suggested';
 }

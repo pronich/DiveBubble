@@ -49,7 +49,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- App Links for invite links (divebubble.io/join/{code}) — autoVerify requires a
+            <!-- App Links for invite, dive and buddy links (divebubble.io/join, /d, /u) — autoVerify requires a
                  matching assetlinks.json at divebubble.io/.well-known/assetlinks.json (SHA-256
                  of the Play App Signing certificate) or Android silently falls back to a
                  disambiguation dialog instead of opening the app directly. -->
@@ -58,6 +58,8 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="divebubble.io" android:pathPrefix="/join"/>
+                <data android:pathPrefix="/d/"/>
+                <data android:pathPrefix="/u/"/>
             </intent-filter>
             <!-- Share-to-DiveBubble (receive_sharing_intent) — scoped to exactly what the chat
                  composer already supports (photos, video, one PDF at a time), not a generic

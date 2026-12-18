@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 DiveLogEntry dive(String? site, [List<String> buddies = const []]) => DiveLogEntry.manual(
   id: 'x',
-  draft: DiveDraft(divedAt: DateTime.utc(2026), siteName: site, country: 'Egypt', buddies: buddies),
+  draft: DiveDraft(divedAt: DateTime.utc(2026), siteName: site, country: 'Egypt', buddies: [for (final n in buddies) DiveBuddy(name: n)]),
 );
 
 void main() {
@@ -25,7 +25,7 @@ void main() {
   test('buddies: recent trip first, then frequent, then the rest by name', () {
     DiveLogEntry on(int daysAgo, List<String> buddies) => DiveLogEntry.manual(
       id: 'x',
-      draft: DiveDraft(divedAt: DateTime.utc(2026, 12, 17).subtract(Duration(days: daysAgo)), buddies: buddies),
+      draft: DiveDraft(divedAt: DateTime.utc(2026, 12, 17).subtract(Duration(days: daysAgo)), buddies: [for (final n in buddies) DiveBuddy(name: n)]),
     );
     final groups = groupBuddies([
       on(1, ['Lena']),

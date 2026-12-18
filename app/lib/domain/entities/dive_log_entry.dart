@@ -22,6 +22,10 @@ class DiveLogEntry {
     this.utcOffsetMinutes,
     this.photoUrl,
     this.computerDiveId,
+    this.groupId,
+    this.sharedByUserId,
+    this.sharedByName,
+    this.groupMembers = const [],
     required this.createdAt,
     this.localPhotoPath,
     this.isPending = false,
@@ -66,8 +70,8 @@ class DiveLogEntry {
   /// In order of use; empty when the source didn't say.
   final List<DiveGas> gases;
 
-  /// Names as typed; they are not linked to accounts.
-  final List<String> buddies;
+  /// Names as typed, and people from the buddy list who get the dive suggested.
+  final List<DiveBuddy> buddies;
 
   /// The dive site's clock offset; null on dives logged before it was stored.
   final int? utcOffsetMinutes;
@@ -75,6 +79,16 @@ class DiveLogEntry {
 
   /// Which dive on which computer this is, so it is never loaded twice; null unless read over Bluetooth.
   final String? computerDiveId;
+
+  /// Shared by every diver's entry of the same dive; set when its QR is shown or scanned.
+  final String? groupId;
+
+  /// Whose QR or suggestion the dive came from.
+  final String? sharedByUserId;
+  final String? sharedByName;
+
+  /// Other people's entries of this dive, as the server last reported them.
+  final List<DiveGroupMember> groupMembers;
   final DateTime createdAt;
 
   // Known only to this phone, never sent or stored with the dive itself.
@@ -157,6 +171,10 @@ class DiveLogEntry {
     utcOffsetMinutes: utcOffsetMinutes,
     photoUrl: photoUrl,
     computerDiveId: computerDiveId,
+    groupId: groupId,
+    sharedByUserId: sharedByUserId,
+    sharedByName: sharedByName,
+    groupMembers: groupMembers,
     createdAt: createdAt,
   );
 
@@ -182,6 +200,10 @@ class DiveLogEntry {
     utcOffsetMinutes: utcOffsetMinutes,
     photoUrl: photoUrl,
     computerDiveId: computerDiveId,
+    groupId: groupId,
+    sharedByUserId: sharedByUserId,
+    sharedByName: sharedByName,
+    groupMembers: groupMembers,
     createdAt: createdAt,
   );
 
@@ -211,11 +233,24 @@ class DiveLogEntry {
     utcOffsetMinutes: utcOffsetMinutes,
     photoUrl: photoUrl,
     computerDiveId: computerDiveId,
+    groupId: groupId,
+    sharedByUserId: sharedByUserId,
+    sharedByName: sharedByName,
+    groupMembers: groupMembers,
     createdAt: createdAt,
     localPhotoPath: localPhotoPath,
     isPending: isPending,
     syncError: syncError,
   );
+
+  /// The same dive in another group, or in none; [sharedBy] is kept unless given.
+  DiveLogEntry inGroup(String? group, {String? sharedByUserId, String? sharedByName}) => DiveLogEntry.fromJson({
+    ...toJson(),
+    'groupId': group,
+    if (group == null) 'groupMembers': const <Object>[],
+    if (sharedByUserId != null) 'sharedByUserId': sharedByUserId,
+    if (sharedByName != null) 'sharedByName': sharedByName,
+  });
 
   factory DiveLogEntry.fromJson(Map<String, dynamic> json) => DiveLogEntry(
     id: json['id'] as String,
@@ -238,11 +273,17 @@ class DiveLogEntry {
         .map((e) => DiveGas.fromJson(e as Map<String, dynamic>))
         .toList(),
     buddies: (json['buddies'] as List<dynamic>? ?? [])
-        .map((e) => (e as Map<String, dynamic>)['name'] as String)
+        .map((e) => DiveBuddy.fromJson(e as Map<String, dynamic>))
         .toList(),
     utcOffsetMinutes: json['utcOffsetMinutes'] as int?,
     photoUrl: json['photoUrl'] as String?,
     computerDiveId: json['computerDiveId'] as String?,
+    groupId: json['groupId'] as String?,
+    sharedByUserId: json['sharedByUserId'] as String?,
+    sharedByName: json['sharedByName'] as String?,
+    groupMembers: (json['groupMembers'] as List<dynamic>? ?? [])
+        .map((e) => DiveGroupMember.fromJson(e as Map<String, dynamic>))
+        .toList(),
     createdAt: DateTime.parse(json['createdAt'] as String),
   );
 
@@ -263,12 +304,15 @@ class DiveLogEntry {
     if (notes != null) 'notes': notes,
     if (profileSamples.isNotEmpty) 'profileSamples': [for (final s in profileSamples) s.toJson()],
     'gases': [for (final g in gases) g.toJson()],
-    'buddies': [
-      for (final name in buddies) {'name': name},
-    ],
+    'buddies': [for (final b in buddies) b.toJson()],
     if (utcOffsetMinutes != null) 'utcOffsetMinutes': utcOffsetMinutes,
     if (photoUrl != null) 'photoUrl': photoUrl,
     if (computerDiveId != null) 'computerDiveId': computerDiveId,
+    // Always sent: null tells the server the diver left the dive.
+    'groupId': groupId,
+    if (sharedByUserId != null) 'sharedByUserId': sharedByUserId,
+    if (sharedByName != null) 'sharedByName': sharedByName,
+    if (groupMembers.isNotEmpty) 'groupMembers': [for (final m in groupMembers) m.toJson()],
     'createdAt': createdAt.toUtc().toIso8601String(),
   };
 }
@@ -308,7 +352,7 @@ class DiveDraft {
   final String? siteName;
   final String? notes;
   final List<DiveGas> gases;
-  final List<String> buddies;
+  final List<DiveBuddy> buddies;
 }
 
 class DiveProfileSample {
@@ -370,4 +414,44 @@ class DiveLogImportResult {
 
   factory DiveLogImportResult.fromJson(Map<String, dynamic> json) =>
       DiveLogImportResult(imported: json['imported'] as int, skipped: json['skipped'] as int);
+}
+
+/// Someone on the dive: a typed name, or a person from the buddy list when [userId] is set.
+class DiveBuddy {
+  const DiveBuddy({required this.name, this.userId});
+
+  final String name;
+  final String? userId;
+
+  bool sameAs(DiveBuddy other) =>
+      userId != null || other.userId != null ? userId == other.userId : name.toLowerCase() == other.name.toLowerCase();
+
+  factory DiveBuddy.fromJson(Map<String, dynamic> json) =>
+      DiveBuddy(name: json['name'] as String, userId: json['userId'] as String?);
+
+  Map<String, dynamic> toJson() => {'name': name, if (userId != null) 'userId': userId};
+}
+
+/// Another diver's entry of the same dive.
+class DiveGroupMember {
+  const DiveGroupMember({required this.entryId, required this.userId, required this.name, this.avatarUrl});
+
+  final String entryId;
+  final String userId;
+  final String name;
+  final String? avatarUrl;
+
+  factory DiveGroupMember.fromJson(Map<String, dynamic> json) => DiveGroupMember(
+    entryId: json['entryId'] as String,
+    userId: json['userId'] as String,
+    name: json['name'] as String,
+    avatarUrl: json['avatarUrl'] as String?,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'entryId': entryId,
+    'userId': userId,
+    'name': name,
+    if (avatarUrl != null) 'avatarUrl': avatarUrl,
+  };
 }

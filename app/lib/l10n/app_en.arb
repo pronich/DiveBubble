@@ -2295,5 +2295,442 @@
   "checkAllDivesAction": "Check all dives on the computer",
   "divesSavedTitle": "Dives saved",
   "whereDidYouDive": "Where did you dive? You can also fill this in later.",
-  "siteNameHint": "Name"
+  "siteNameHint": "Name",
+  "qrPageTitle": "Dived together",
+  "@qrPageTitle": {
+    "description": "Title of the QR screen for linking a dive with buddies."
+  },
+  "qrShowTab": "Show QR",
+  "@qrShowTab": {
+    "description": "Tab that shows the dive QR."
+  },
+  "qrScanTab": "Scan",
+  "@qrScanTab": {
+    "description": "Tab that opens the camera scanner."
+  },
+  "qrOtherDive": "Other",
+  "@qrOtherDive": {
+    "description": "Button to pick another dive for the QR."
+  },
+  "qrHint": "One code for the whole group.\nWorks without internet too.",
+  "@qrHint": {
+    "description": "Under the dive QR."
+  },
+  "qrAlreadyInDive": "Already in this dive",
+  "@qrAlreadyInDive": {
+    "description": "Heading over buddies linked to the dive."
+  },
+  "sendLinkAction": "Send link",
+  "@sendLinkAction": {
+    "description": "Shares the dive or profile link."
+  },
+  "qrNoDivesYet": "Log a dive first, then show its QR to your buddies.",
+  "@qrNoDivesYet": {
+    "description": "QR screen with an empty log."
+  },
+  "qrScanPrompt": "Point the camera at your buddy's QR",
+  "@qrScanPrompt": {
+    "description": "Scanner instruction."
+  },
+  "qrScanSubtitle": "A dive or a profile QR works",
+  "@qrScanSubtitle": {
+    "description": "Scanner hint."
+  },
+  "qrNotOurs": "This QR isn't from DiveBubble",
+  "@qrNotOurs": {
+    "description": "Scanned a foreign QR."
+  },
+  "qrCameraUnavailable": "Allow camera access in Settings to scan a QR.",
+  "@qrCameraUnavailable": {
+    "description": "Camera not available for the scanner."
+  },
+  "chooseDiveTitle": "Choose a dive",
+  "@chooseDiveTitle": {
+    "description": "Sheet title for picking the dive to show."
+  },
+  "diveFromBuddyTitle": "Dive from a buddy",
+  "@diveFromBuddyTitle": {
+    "description": "Title of the page for a scanned or suggested dive."
+  },
+  "sharesDiveWithYou": "{name} shares a dive with you",
+  "@sharesDiveWithYou": {
+    "description": "Header of a buddy dive not in the log yet.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "looksLikeSameDive": "Looks like the same dive",
+  "@looksLikeSameDive": {
+    "description": "Header when a scanned dive matches one in the log."
+  },
+  "willBecomeDiveNumber": "Will become your dive #{number}",
+  "@willBecomeDiveNumber": {
+    "description": "Caption over a buddy dive about to be added.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedDiveEditHint": "You can adjust depth and time later: every diver has their own.",
+  "@sharedDiveEditHint": {
+    "description": "Below a buddy dive about to be added."
+  },
+  "sharedDivePrivacy": "People on the dive will see your profile and this dive: place, date, depth, time, chart and photo. Only you see your notes.",
+  "@sharedDivePrivacy": {
+    "description": "Privacy note when joining a dive."
+  },
+  "linkDivesBody": "Your data won't change. {name} will appear in your buddies, and you in theirs.",
+  "@linkDivesBody": {
+    "description": "When linking two entries of one dive.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "compareYours": "Yours",
+  "@compareYours": {
+    "description": "Column header: the diver's own values."
+  },
+  "compareTheirs": "{name}",
+  "@compareTheirs": {
+    "description": "Column header: the buddy's values.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "compareStart": "Start",
+  "@compareStart": {
+    "description": "Row: start time."
+  },
+  "compareDepth": "Depth",
+  "@compareDepth": {
+    "description": "Row: max depth."
+  },
+  "compareTime": "Time",
+  "@compareTime": {
+    "description": "Row: dive time."
+  },
+  "linkDivesAction": "Link dives",
+  "@linkDivesAction": {
+    "description": "Joins the diver's entry to the buddy's dive."
+  },
+  "differentDiveAction": "It's a different dive",
+  "@differentDiveAction": {
+    "description": "Adds the buddy dive as a new entry instead."
+  },
+  "addToMyLogAction": "Add to my log",
+  "@addToMyLogAction": {
+    "description": "Adds a buddy dive as the diver's entry."
+  },
+  "declineAction": "Decline",
+  "@declineAction": {
+    "description": "Declines a request or suggestion."
+  },
+  "ownDiveScanned": "That's your own dive.",
+  "@ownDiveScanned": {
+    "description": "Scanned own dive QR."
+  },
+  "ownProfileScanned": "That's your own code.",
+  "@ownProfileScanned": {
+    "description": "Scanned own profile QR."
+  },
+  "diveAlreadyInLog": "This dive is already linked in your log.",
+  "@diveAlreadyInLog": {
+    "description": "Scanned a dive already linked."
+  },
+  "couldNotOpenDive": "Couldn't open the dive: {error}",
+  "@couldNotOpenDive": {
+    "description": "Fetching a shared dive failed.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "diveAddedFromBuddy": "Dive added to your log",
+  "@diveAddedFromBuddy": {
+    "description": "After taking a buddy dive."
+  },
+  "divesLinked": "Dives linked",
+  "@divesLinked": {
+    "description": "After linking entries."
+  },
+  "buddyTaggedYou": "{name} tagged you on a dive",
+  "@buddyTaggedYou": {
+    "description": "Home card for a suggested dive.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "viewAction": "View",
+  "@viewAction": {
+    "description": "Opens a suggested dive."
+  },
+  "buddyRequestsCount": "{count, plural, one{1 buddy request} other{{count} buddy requests}}",
+  "@buddyRequestsCount": {
+    "description": "Home row linking to requests.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "buddiesPageTitle": "Buddies",
+  "@buddiesPageTitle": {
+    "description": "Buddy list title."
+  },
+  "addToListAction": "Add",
+  "@addToListAction": {
+    "description": "Opens the buddy code to add someone."
+  },
+  "wantsToBeBuddy": "{name} wants to add you as a buddy",
+  "@wantsToBeBuddy": {
+    "description": "Incoming buddy request.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buddyRequestSentOn": "Request from {date}",
+  "@buddyRequestSentOn": {
+    "description": "Under an incoming request.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptBuddyAction": "Add",
+  "@acceptBuddyAction": {
+    "description": "Accepts a buddy request."
+  },
+  "divedTogetherSection": "Dived together",
+  "@divedTogetherSection": {
+    "description": "Buddy list section."
+  },
+  "notDivedYetSection": "Haven't dived together yet",
+  "@notDivedYetSection": {
+    "description": "Buddy list section."
+  },
+  "namedBuddiesSection": "Added by name",
+  "@namedBuddiesSection": {
+    "description": "Buddy list section of typed names."
+  },
+  "divesTogether": "{count, plural, one{1 dive together} other{{count} dives together}}",
+  "@divesTogether": {
+    "description": "Shared dive count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteAction": "Invite",
+  "@inviteAction": {
+    "description": "Shares the app with a buddy who has only a name."
+  },
+  "inviteMessage": "Let's keep our dive logs in DiveBubble and link our dives. Add me as a buddy: {link}",
+  "@inviteMessage": {
+    "description": "Invite text.",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "noBuddiesYet": "No buddies yet",
+  "@noBuddiesYet": {
+    "description": "Empty buddy list."
+  },
+  "noBuddiesBody": "After a dive, show its QR to your buddies, or share your buddy code.",
+  "@noBuddiesBody": {
+    "description": "Empty buddy list body."
+  },
+  "diverProfileTitle": "Diver profile",
+  "@diverProfileTitle": {
+    "description": "Title of a scanned profile."
+  },
+  "notDivedTogetherYet": "You haven't dived together yet",
+  "@notDivedTogetherYet": {
+    "description": "Under a scanned profile."
+  },
+  "addBuddyStep1Title": "You send a request",
+  "@addBuddyStep1Title": {
+    "description": "Step 1."
+  },
+  "addBuddyStep1Body": "{name} gets a notification",
+  "@addBuddyStep1Body": {
+    "description": "Step 1 body.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addBuddyStep2Title": "{name} confirms",
+  "@addBuddyStep2Title": {
+    "description": "Step 2.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addBuddyStep2Body": "Then you see each other's profiles",
+  "@addBuddyStep2Body": {
+    "description": "Step 2 body."
+  },
+  "addBuddyStep3Title": "Dive and tag each other",
+  "@addBuddyStep3Title": {
+    "description": "Step 3."
+  },
+  "addBuddyStep3Body": "Pick from your list, no QR needed",
+  "@addBuddyStep3Body": {
+    "description": "Step 3 body."
+  },
+  "logStaysClosed": "Your log stays closed until each of you opens it.",
+  "@logStaysClosed": {
+    "description": "Privacy note on adding a buddy."
+  },
+  "addToBuddiesAction": "Add to buddies",
+  "@addToBuddiesAction": {
+    "description": "Sends a buddy request."
+  },
+  "buddyRequestSent": "Request sent",
+  "@buddyRequestSent": {
+    "description": "After a buddy request."
+  },
+  "buddyAdded": "{name} is in your buddies",
+  "@buddyAdded": {
+    "description": "After becoming buddies.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myBuddyCodeTitle": "My buddy code",
+  "@myBuddyCodeTitle": {
+    "description": "Title of the profile QR screen."
+  },
+  "buddyCodeHint": "Buddies add you with this QR.\nYou confirm every request.",
+  "@buddyCodeHint": {
+    "description": "Under the profile QR."
+  },
+  "scanBuddyQrAction": "Scan a buddy's QR",
+  "@scanBuddyQrAction": {
+    "description": "Opens the scanner."
+  },
+  "buddyCodeShareText": "Add me as a buddy on DiveBubble: {link}",
+  "@buddyCodeShareText": {
+    "description": "Shared with the profile link.",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "diveShareText": "Our dive in DiveBubble: {link}",
+  "@diveShareText": {
+    "description": "Shared with the dive link.",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "removeBuddyAction": "Remove from buddies",
+  "@removeBuddyAction": {
+    "description": "Buddy page menu."
+  },
+  "removeBuddyConfirm": "Remove {name} from your buddies? Dives you linked stay linked.",
+  "@removeBuddyConfirm": {
+    "description": "Confirmation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveDiveAction": "Leave this dive",
+  "@leaveDiveAction": {
+    "description": "Unlinks the entry from buddies."
+  },
+  "leaveDiveConfirm": "The dive stays in your log, but it won't be linked to your buddies' entries any more.",
+  "@leaveDiveConfirm": {
+    "description": "Confirmation."
+  },
+  "sharedByLabel": "From {name}",
+  "@sharedByLabel": {
+    "description": "Shows whose QR a dive came from.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourBuddiesLabel": "Your buddies",
+  "@yourBuddiesLabel": {
+    "description": "Picker section of buddy accounts."
+  },
+  "getsDiveSuggested": "Gets the dive suggested",
+  "@getsDiveSuggested": {
+    "description": "Subtitle for a buddy account in the picker."
+  },
+  "qrAction": "QR",
+  "@qrAction": {
+    "description": "Home quick action."
+  },
+  "peopleCount": "{count, plural, =0{Nobody yet} one{1 person} other{{count} people}}",
+  "@peopleCount": {
+    "description": "Buddy count on the profile.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestsCount": "{count, plural, one{1 request} other{{count} requests}}",
+  "@requestsCount": {
+    "description": "Request count on the profile.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "buddyHoursTogether": "{dives} · {hours} h",
+  "@buddyHoursTogether": {
+    "description": "Shared dives and hours on a buddy page.",
+    "placeholders": {
+      "dives": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "showAllCount": "Show all {count}",
+  "@showAllCount": {
+    "description": "Expands a list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "suggestedLabel": "Suggested",
+  "@suggestedLabel": {
+    "description": "Chip note for a buddy who has not taken the dive yet."
+  }
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../../../domain/dive_suggestions.dart';
+import '../../../../domain/entities/dive_buddies.dart';
 import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/formatting/date_format.dart';
@@ -43,7 +44,7 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
   final _notes = TextEditingController();
   final _siteFocus = FocusNode();
   late List<DiveGas> _gases = widget.existing?.gases ?? const [_air];
-  late List<String> _buddies = widget.existing?.buddies ?? const [];
+  late List<DiveBuddy> _buddies = widget.existing?.buddies ?? const [];
   String? _newPhotoPath;
   bool _photoRemoved = false;
   bool _showErrors = false;
@@ -332,10 +333,11 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final name in _buddies)
+              for (final buddy in _buddies)
                 BuddyChip(
-                  name: name,
-                  onRemove: () => setState(() => _buddies = [..._buddies]..remove(name)),
+                  name: buddy.name,
+                  avatarUrl: _accountOf(buddy)?.avatarUrl,
+                  onRemove: () => setState(() => _buddies = [..._buddies]..remove(buddy)),
                 ),
             ],
           ),
@@ -407,9 +409,17 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
         existing?.divedAt ?? _wall,
       ),
       selected: _buddies,
+      // Those already on the dive by QR don't need it suggested.
+      accounts: [
+        for (final a in widget.viewModel.buddies?.buddies ?? const <BuddyAccount>[])
+          if (!(existing?.groupMembers.any((m) => m.userId == a.userId) ?? false)) a,
+      ],
     );
     if (picked != null && mounted) setState(() => _buddies = picked);
   }
+
+  BuddyAccount? _accountOf(DiveBuddy b) =>
+      widget.viewModel.buddies?.buddies.where((a) => a.userId == b.userId && b.userId != null).firstOrNull;
 
   Future<void> _pickDate() async {
     final picked = await showCalendarPicker(context, initialDate: _date, minimumDate: DateTime(_date.year - 20));

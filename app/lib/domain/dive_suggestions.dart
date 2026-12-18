@@ -31,7 +31,8 @@ BuddyGroups groupBuddies(List<DiveLogEntry> newestFirst, DateTime around) {
   final recent = <String>{};
   for (final e in newestFirst) {
     final isNear = e.divedAt.difference(around).inHours.abs() <= _recentDays * 24;
-    for (final name in e.buddies) {
+    // People from the buddy list are offered from the list itself.
+    for (final name in [for (final b in e.buddies) if (b.userId == null) b.name]) {
       final key = name.toLowerCase();
       counts[key] = (counts[key] ?? 0) + 1;
       spelling[key] ??= name;

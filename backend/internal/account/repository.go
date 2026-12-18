@@ -65,6 +65,14 @@ func (r *Repository) DeleteAccount(ctx context.Context, userID uuid.UUID) error 
 		return err
 	}
 
+	if _, err := tx.ExecContext(ctx, `DELETE FROM dive_buddies WHERE user_id = $1 OR buddy_id = $1`, userID); err != nil {
+		return err
+	}
+
+	if _, err := tx.ExecContext(ctx, `DELETE FROM dive_proposals WHERE to_user_id = $1`, userID); err != nil {
+		return err
+	}
+
 	if _, err := tx.ExecContext(ctx, `DELETE FROM dive_center_members WHERE user_id = $1`, userID); err != nil {
 		return err
 	}

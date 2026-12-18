@@ -72,7 +72,7 @@ void main() {
 
   test('saves new dives, completes the typed one, and the next load finds nothing', () async {
     await log.create(
-      DiveDraft(divedAt: DateTime(2026, 9, 20, 13), maxDepthM: 15, siteName: 'Lillebælt', notes: 'crabs', buddies: ['Mark']),
+      DiveDraft(divedAt: DateTime(2026, 9, 20, 13), maxDepthM: 15, siteName: 'Lillebælt', notes: 'crabs', buddies: [DiveBuddy(name: 'Mark')]),
     );
     final typed = log.entries.single.id;
 
@@ -83,7 +83,7 @@ void main() {
     expect(first.addedIds, hasLength(2));
 
     final completed = log.entries.singleWhere((e) => e.id == typed);
-    expect((completed.siteName, completed.notes, completed.buddies.single), ('Lillebælt', 'crabs', 'Mark'));
+    expect((completed.siteName, completed.notes, completed.buddies.single.name), ('Lillebælt', 'crabs', 'Mark'));
     expect((completed.localTime.minute, completed.maxDepthM, completed.durationMinutes), (14, 16.2, 39));
     expect(completed.profileSamples, isNotEmpty);
     expect(log.entries.first.gases, [const DiveGas(o2: 32)]);

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../data/services/error_codes.dart';
 
+import '../../../../data/repositories/dive_buddies_repository.dart';
 import '../../../../data/repositories/dive_computer_repository.dart';
 import '../../../../data/repositories/dive_log_repository.dart';
 import '../../../../data/repositories/gear_repository.dart';
@@ -12,6 +13,7 @@ import '../../../../data/repositories/profile_repository.dart';
 import '../../../../data/repositories/specialty_repository.dart';
 import '../../../../data/services/auth_required_exception.dart';
 import '../../../../domain/computer_dives.dart';
+import '../../../../domain/entities/dive_buddies.dart';
 import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../domain/entities/gear_ownership.dart';
 import '../../../../domain/entities/profile.dart';
@@ -25,11 +27,13 @@ class ProfileViewModel extends ChangeNotifier {
     GearRepository? gearRepository,
     DiveLogRepository? diveLogRepository,
     this.diveComputers,
+    this.buddies,
   }) : _repository = repository,
        _specialtyRepository = specialtyRepository,
        _gearRepository = gearRepository,
        _diveLogRepository = diveLogRepository {
     _diveLogRepository?.addListener(notifyListeners);
+    buddies?.addListener(notifyListeners);
   }
 
   final ProfileRepository _repository;
@@ -37,6 +41,10 @@ class ProfileViewModel extends ChangeNotifier {
   final GearRepository? _gearRepository;
   final DiveLogRepository? _diveLogRepository;
   final DiveComputerRepository? diveComputers;
+  final DiveBuddiesRepository? buddies;
+
+  /// The signed-in diver, as far as the dive log knows.
+  String? get userId => _diveLogRepository?.userId;
 
   Profile? _profile;
   Profile? get profile => _profile;
@@ -118,6 +126,8 @@ class ProfileViewModel extends ChangeNotifier {
       part(_specialtyRepository?.fetchSpecialties(), (v) => _specialties = v),
       part(_gearRepository?.fetchGear(), (v) => _gear = v),
       if (userId != null) part(dives!.refresh(), (_) {}),
+      // Extras: being offline here must not hide the log.
+      if (userId != null && buddies != null) buddies!.refreshQuietly(),
     ]);
 
     // A signed-in diver whose session can't be renewed right now is offline, not signed out.
@@ -334,6 +344,29 @@ class ProfileViewModel extends ChangeNotifier {
     }
   }
 
+  /// The dive's group id for its QR; works offline.
+  Future<String> shareDive(String id) => _diveLogRepository!.shareGroup(id);
+
+  /// Adds a buddy's dive to the log; returns the new entry's id, or throws with a message to show.
+  Future<String> takeSharedDive(SharedDive dive, {String? proposalId}) async {
+    final wasEmpty = diveLog.isEmpty;
+    final id = await _diveLogRepository!.takeSharedDive(dive);
+    if (wasEmpty) _justLoggedFirstEntry = true;
+    if (proposalId != null) buddies?.dropProposal(proposalId);
+    return id;
+  }
+
+  Future<void> linkToSharedDive(String id, SharedDive dive, {String? proposalId}) async {
+    await _diveLogRepository!.linkToSharedDive(id, dive);
+    if (proposalId != null) buddies?.dropProposal(proposalId);
+  }
+
+  Future<void> leaveDiveGroup(String id) => _diveLogRepository!.leaveGroup(id);
+
+  Future<Profile> publicProfile(String userId) => _repository.getPublicProfile(userId);
+
+  DiveLogEntry? entryMatching(SharedDive dive) => _diveLogRepository?.entryMatching(dive);
+
   /// After the account is deleted nothing of it should stay on the phone.
   Future<void> eraseLocalData(String userId) async {
     await _diveLogRepository?.erase(userId);
@@ -344,6 +377,7 @@ class ProfileViewModel extends ChangeNotifier {
   void dispose() {
     _reconnect?.cancel();
     _diveLogRepository?.removeListener(notifyListeners);
+    buddies?.removeListener(notifyListeners);
     super.dispose();
   }
 

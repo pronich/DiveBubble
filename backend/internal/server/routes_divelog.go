@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -75,6 +76,25 @@ type diveLogEntryResponse struct {
 	PhotoURL         *string         `json:"photoUrl,omitempty"`
 	Buddies          []divelog.Buddy `json:"buddies,omitempty"`
 	ComputerDiveID   *string         `json:"computerDiveId,omitempty"`
+	GroupID          *uuid.UUID      `json:"groupId,omitempty"`
+	SharedByUserID   *uuid.UUID      `json:"sharedByUserId,omitempty"`
+	SharedByName     *string         `json:"sharedByName,omitempty"`
+	// Other people's entries of the same dive; only in the owner's own list.
+	GroupMembers []groupMemberResponse `json:"groupMembers,omitempty"`
+}
+
+type groupMemberResponse struct {
+	EntryID   uuid.UUID `json:"entryId"`
+	UserID    uuid.UUID `json:"userId"`
+	Name      string    `json:"name"`
+	AvatarURL *string   `json:"avatarUrl,omitempty"`
+}
+
+func nullUUIDPtr(id uuid.NullUUID) *uuid.UUID {
+	if !id.Valid {
+		return nil
+	}
+	return &id.UUID
 }
 
 func toDiveLogEntryResponse(e divelog.Entry) diveLogEntryResponse {
@@ -92,19 +112,52 @@ func toDiveLogEntryResponse(e divelog.Entry) diveLogEntryResponse {
 		Country: e.Country, SiteName: e.SiteName, Latitude: e.Latitude, Longitude: e.Longitude, Notes: e.Notes,
 		ProfileSamples: samples, CreatedAt: e.CreatedAt, Gases: e.Gases, UTCOffsetMinutes: e.UTCOffsetMinutes,
 		PhotoURL: e.PhotoURL, Buddies: e.Buddies, ComputerDiveID: e.ComputerDiveID,
+		GroupID: nullUUIDPtr(e.GroupID), SharedByUserID: nullUUIDPtr(e.SharedByUserID),
 	}
+}
+
+// withGroup adds who else is in the dive and the sharer's name, looked up once per sharer.
+func withGroup(ctx context.Context, svc *divelog.Service, e divelog.Entry, members []divelog.GroupMember, names map[uuid.UUID]string) diveLogEntryResponse {
+	out := toDiveLogEntryResponse(e)
+	for _, m := range members {
+		out.GroupMembers = append(out.GroupMembers, groupMemberResponse{EntryID: m.EntryID, UserID: m.UserID, Name: m.Name, AvatarURL: m.AvatarURL})
+	}
+	if by := e.SharedByUserID; by.Valid {
+		name, ok := names[by.UUID]
+		if !ok {
+			name, _ = svc.Repo.UserName(ctx, by.UUID)
+			names[by.UUID] = name
+		}
+		if name != "" {
+			out.SharedByName = &name
+		}
+	}
+	return out
+}
+
+// entryReply is a saved entry as its owner sees it, group included.
+func entryReply(ctx context.Context, svc *divelog.Service, userID uuid.UUID, e divelog.Entry) diveLogEntryResponse {
+	var members []divelog.GroupMember
+	if e.GroupID.Valid {
+		all, err := svc.Repo.GroupMembers(ctx, userID)
+		if err == nil {
+			members = all[e.ID]
+		}
+	}
+	return withGroup(ctx, svc, e, members, map[uuid.UUID]string{})
 }
 
 func handleListDiveLog(svc *divelog.Service) func(http.ResponseWriter, *http.Request, uuid.UUID) {
 	return func(w http.ResponseWriter, r *http.Request, userID uuid.UUID) {
-		entries, err := svc.ListByUser(r.Context(), userID)
+		entries, members, err := svc.ListWithGroups(r.Context(), userID)
 		if err != nil {
 			writeError(w, http.StatusInternalServerError, ErrCodeGeneric)
 			return
 		}
+		names := map[uuid.UUID]string{}
 		out := make([]diveLogEntryResponse, len(entries))
 		for i, e := range entries {
-			out[i] = toDiveLogEntryResponse(e)
+			out[i] = withGroup(r.Context(), svc, e, members[e.ID], names)
 		}
 		writeJSON(w, http.StatusOK, out)
 	}
@@ -128,6 +181,25 @@ type createDiveLogEntryRequest struct {
 	ComputerDiveID *string                 `json:"computerDiveId"`
 	AvgDepthM      *float64                `json:"avgDepthM"`
 	ProfileSamples []divelog.ProfileSample `json:"profileSamples"`
+	// Absent leaves the group as it is, null leaves it; older app versions never send it.
+	GroupID json.RawMessage `json:"groupId"`
+	// Create-only: whose QR or suggestion the dive came from.
+	SharedByUserID *uuid.UUID `json:"sharedByUserId"`
+}
+
+// group reads groupId: nil when absent, an invalid NullUUID for null.
+func (r createDiveLogEntryRequest) group() (*uuid.NullUUID, error) {
+	if len(r.GroupID) == 0 {
+		return nil, nil
+	}
+	var id *uuid.UUID
+	if err := json.Unmarshal(r.GroupID, &id); err != nil {
+		return nil, err
+	}
+	if id == nil {
+		return &uuid.NullUUID{}, nil
+	}
+	return &uuid.NullUUID{UUID: *id, Valid: true}, nil
 }
 
 func (r createDiveLogEntryRequest) computerData() *divelog.ComputerData {
@@ -153,17 +225,27 @@ func handleCreateDiveLogEntry(svc *divelog.Service) func(http.ResponseWriter, *h
 			return
 		}
 
+		group, err := req.group()
+		if err != nil {
+			writeError(w, http.StatusBadRequest, ErrCodeGeneric)
+			return
+		}
+		var groupID *uuid.UUID
+		if group != nil && group.Valid {
+			groupID = &group.UUID
+		}
 		e, err := svc.CreateManual(r.Context(), userID, divelog.CreateManualInput{
 			DivedAt: req.DivedAt, MaxDepthM: req.MaxDepthM, DurationMinutes: req.DurationMinutes,
 			MinTemperatureC: req.MinTemperatureC, Country: req.Country, SiteName: req.SiteName, Notes: req.Notes,
 			UTCOffsetMinutes: req.UTCOffsetMinutes, ID: req.ID,
 			Gases: orEmpty(req.Gases), Buddies: orEmpty(req.Buddies), Computer: req.computerData(),
+			GroupID: groupID, SharedByUserID: req.SharedByUserID,
 		})
 		if err != nil {
 			writeDiveLogError(w, err)
 			return
 		}
-		writeJSON(w, http.StatusCreated, toDiveLogEntryResponse(e))
+		writeJSON(w, http.StatusCreated, entryReply(r.Context(), svc, userID, e))
 	}
 }
 
@@ -182,16 +264,21 @@ func handleUpdateDiveLogEntry(svc *divelog.Service) func(http.ResponseWriter, *h
 			return
 		}
 
+		group, err := req.group()
+		if err != nil {
+			writeError(w, http.StatusBadRequest, ErrCodeGeneric)
+			return
+		}
 		e, err := svc.Update(r.Context(), id, userID, divelog.UpdateInput{
 			DivedAt: req.DivedAt, MaxDepthM: req.MaxDepthM, DurationMinutes: req.DurationMinutes,
 			MinTemperatureC: req.MinTemperatureC, Country: req.Country, SiteName: req.SiteName, Notes: req.Notes,
-			Gases: req.Gases, Buddies: req.Buddies, Computer: req.computerData(),
+			Gases: req.Gases, Buddies: req.Buddies, Computer: req.computerData(), Group: group,
 		})
 		if err != nil {
 			writeDiveLogError(w, err)
 			return
 		}
-		writeJSON(w, http.StatusOK, toDiveLogEntryResponse(e))
+		writeJSON(w, http.StatusOK, entryReply(r.Context(), svc, userID, e))
 	}
 }
 
@@ -282,7 +369,7 @@ func handleUploadDiveLogPhoto(svc *divelog.Service, uploadSvc *upload.Service) f
 			writeDiveLogError(w, err)
 			return
 		}
-		writeJSON(w, http.StatusOK, toDiveLogEntryResponse(e))
+		writeJSON(w, http.StatusOK, entryReply(r.Context(), svc, userID, e))
 	}
 }
 
@@ -298,6 +385,6 @@ func handleDeleteDiveLogPhoto(svc *divelog.Service) func(http.ResponseWriter, *h
 			writeDiveLogError(w, err)
 			return
 		}
-		writeJSON(w, http.StatusOK, toDiveLogEntryResponse(e))
+		writeJSON(w, http.StatusOK, entryReply(r.Context(), svc, userID, e))
 	}
 }

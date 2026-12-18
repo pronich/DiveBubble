@@ -7,7 +7,12 @@ import '../../../../domain/dive_log_stats.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/ensure_signed_in.dart';
 import '../../../core/widgets/empty_state_view.dart';
+import '../../../../domain/entities/dive_buddies.dart';
+import '../../../core/formatting/date_format.dart';
+import '../../buddies/views/buddy_actions.dart';
+import '../../buddies/views/shared_dive_page.dart';
 import '../view_models/profile_view_model.dart';
+import 'buddy_chip.dart';
 import 'dive_log_actions.dart';
 import 'dive_log_list_page.dart';
 import 'dive_log_row.dart';
@@ -100,9 +105,35 @@ class DiveLogHomePage extends StatelessWidget {
                     onTap: () => _run(context, (c) => openAddDive(c, viewModel)),
                   ),
                 ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _QuickAction(
+                    icon: Icons.qr_code_2,
+                    label: l10n.qrAction,
+                    onTap: () => _run(context, (c) => openDiveQr(c, viewModel)),
+                  ),
+                ),
               ],
             ),
           ),
+          if (signedIn) ...[
+            for (final p in viewModel.buddies?.proposals ?? const <DiveProposal>[]) _ProposalCard(viewModel: viewModel, proposal: p),
+            if (viewModel.buddies?.requests.isNotEmpty ?? false)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: Material(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  child: ListTile(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    leading: const Icon(Icons.person_add_alt_1_outlined),
+                    title: Text(l10n.buddyRequestsCount(viewModel.buddies!.requests.length)),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => openBuddies(context, viewModel),
+                  ),
+                ),
+              ),
+          ],
           if (dives.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 32),
@@ -279,6 +310,58 @@ class _QuickAction extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A dive a buddy tagged the diver on, waiting for them to take it or not.
+class _ProposalCard extends StatelessWidget {
+  const _ProposalCard({required this.viewModel, required this.proposal});
+
+  final ProfileViewModel viewModel;
+  final DiveProposal proposal;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final dive = proposal.dive;
+    final where = [
+      if (dive.siteName != null) dive.siteName!,
+      formatDiveDate(dive.localTime, l10n.localeName),
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+        decoration: BoxDecoration(color: theme.colorScheme.surface, borderRadius: BorderRadius.circular(14)),
+        child: Row(
+          children: [
+            BuddyAvatar(name: dive.name, radius: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.buddyTaggedYou(dive.name), style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    where,
+                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => SharedDivePage(viewModel: viewModel, dive: dive, proposalId: proposal.id),
+                ),
+              ),
+              child: Text(l10n.viewAction),
+            ),
+          ],
         ),
       ),
     );

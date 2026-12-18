@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:divebubble/data/repositories/dive_log_repository.dart';
 import 'package:divebubble/data/services/dive_log_api_service.dart';
 import 'package:divebubble/data/services/local_store.dart';
+import 'package:divebubble/domain/entities/dive_buddies.dart';
 import 'package:divebubble/domain/entities/dive_log_entry.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -222,6 +223,57 @@ void main() {
     await repo.open();
     expect(repo.entries, isEmpty);
     expect(File('${dir.path}/dive_log/dives-anna.json').existsSync(), isFalse);
+    repo.dispose();
+  });
+
+  SharedDive markDive(DateTime at, {String group = 'group-1'}) => SharedDive(
+    id: 'mark-entry',
+    groupId: group,
+    userId: 'mark',
+    name: 'Mark Holm',
+    divedAt: at,
+    siteName: 'Abu Nuhas',
+    maxDepthM: 26.4,
+    durationMinutes: 46,
+  );
+
+  test('a QR shown offline gets its group on the phone, and the group reaches the server later', () async {
+    server.online = false;
+    final repo = repository();
+    await repo.open();
+    await repo.create(draft(1));
+    final id = repo.entries.single.id;
+    final group = await repo.shareGroup(id);
+    expect(await repo.shareGroup(id), group, reason: 'the same code every time');
+    server.online = true;
+    await repo.refresh();
+    expect(server.dives[id]!['groupId'], group);
+    repo.dispose();
+  });
+
+  test("a buddy's dive is taken as the diver's own, or linked to the one they already have", () async {
+    final repo = repository();
+    await repo.open();
+    await repo.create(draft(1));
+    final mine = repo.entries.single;
+
+    final near = markDive(mine.divedAt.add(const Duration(minutes: 3)));
+    expect(repo.entryMatching(near)?.id, mine.id);
+    await repo.linkToSharedDive(mine.id, near);
+    await repo.sync();
+    expect(server.dives[mine.id]!['groupId'], 'group-1');
+    expect(server.dives[mine.id]!['sharedByUserId'], isNull, reason: "it stays the diver's own dive");
+
+    final other = markDive(DateTime.utc(2026, 12, 5, 9), group: 'group-2');
+    expect(repo.entryMatching(other), isNull);
+    final id = await repo.takeSharedDive(other);
+    await repo.sync();
+    expect(server.dives[id], containsPair('sharedByUserId', 'mark'));
+    expect(server.dives[id], containsPair('siteName', 'Abu Nuhas'));
+
+    await repo.leaveGroup(mine.id);
+    await repo.sync();
+    expect(server.dives[mine.id]!.containsKey('groupId') && server.dives[mine.id]!['groupId'] == null, isTrue);
     repo.dispose();
   });
 }

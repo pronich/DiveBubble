@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../../domain/dive_links.dart';
 import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/formatting/date_format.dart';
 import '../../../core/formatting/dive_gas_format.dart';
 import '../../../core/widgets/pick_image.dart';
 import '../view_models/profile_view_model.dart';
+import '../../buddies/views/buddy_actions.dart';
 import 'add_edit_dive_log_entry_page.dart';
 import 'buddy_chip.dart';
 import 'dive_photo.dart';
@@ -62,12 +64,8 @@ class DiveLogDetailPage extends StatelessWidget {
         gap,
         DiveProfileChart(samples: entry.profileSamples, maxDepthM: entry.maxDepthM),
       ],
-      if (entry.buddies.isNotEmpty) ...[
-        gap,
-        Text(l10n.buddiesTitle, style: heading),
-        const SizedBox(height: 10),
-        Wrap(spacing: 8, runSpacing: 8, children: [for (final name in entry.buddies) BuddyChip(name: name)]),
-      ],
+      gap,
+      _Buddies(viewModel: viewModel, entry: entry, heading: heading),
       if (entry.notes?.trim().isNotEmpty ?? false) ...[
         gap,
         Text(l10n.notesLabel, style: heading),
@@ -272,7 +270,7 @@ class _Metrics extends StatelessWidget {
         return Wrap(
           spacing: gap,
           runSpacing: 16,
-          children: [for (final (value, label) in items) SizedBox(width: width, child: _Metric(value, label))],
+          children: [for (final (value, label) in items) SizedBox(width: width, child: DiveMetric(value, label))],
         );
       },
     );
@@ -292,8 +290,9 @@ class _Metrics extends StatelessWidget {
   }
 }
 
-class _Metric extends StatelessWidget {
-  const _Metric(this.value, this.label);
+/// A big value with its label under it.
+class DiveMetric extends StatelessWidget {
+  const DiveMetric(this.value, this.label, {super.key});
 
   final String value;
   final String label;
@@ -322,5 +321,84 @@ class _Metric extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// People on the dive: linked by QR first, then tagged and typed ones; the QR button links more.
+class _Buddies extends StatelessWidget {
+  const _Buddies({required this.viewModel, required this.entry, required this.heading});
+
+  final ProfileViewModel viewModel;
+  final DiveLogEntry entry;
+  final TextStyle? heading;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final linked = {for (final m in entry.groupMembers) m.userId};
+    // A name typed before linking ("Mark") is the linked person ("Mark Holm"); show them once.
+    final linkedNames = {
+      for (final m in entry.groupMembers) ...{m.name.toLowerCase(), firstNameOf(m.name).toLowerCase()},
+    };
+    final chips = [
+      for (final m in entry.groupMembers)
+        BuddyChip(
+          name: m.name,
+          avatarUrl: m.avatarUrl,
+          onTap: () => openBuddy(context, viewModel, userId: m.userId, name: m.name),
+        ),
+      for (final b in entry.buddies)
+        if (b.userId == null) ...[
+          if (!linkedNames.contains(b.name.toLowerCase())) BuddyChip(name: b.name),
+        ]
+        else if (!linked.contains(b.userId))
+          BuddyChip(name: b.name, note: l10n.suggestedLabel),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.buddiesTitle, style: heading),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            ...chips,
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), shape: const StadiumBorder()),
+              icon: const Icon(Icons.qr_code_2, size: 18),
+              label: Text(l10n.qrAction),
+              onPressed: () => openDiveQr(context, viewModel, entryId: entry.id),
+            ),
+          ],
+        ),
+        if (entry.groupMembers.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: TextButton(
+              style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: Theme.of(context).colorScheme.error),
+              onPressed: () => _leave(context),
+              child: Text(l10n.leaveDiveAction),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _leave(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.leaveDiveAction),
+        content: Text(l10n.leaveDiveConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
+          TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.leave)),
+        ],
+      ),
+    );
+    if (ok == true) await viewModel.leaveDiveGroup(entry.id);
   }
 }

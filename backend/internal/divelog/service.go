@@ -16,6 +16,10 @@ var ErrForbidden = errors.New("not your dive log entry")
 
 type Service struct {
 	Repo *Repository
+	// OnProposed is told when buddies were newly suggested a diver's dive.
+	OnProposed func(ctx context.Context, from uuid.UUID, e Entry, to []uuid.UUID)
+	// OnBuddyRequested is told when a diver asks someone to be their buddy.
+	OnBuddyRequested func(ctx context.Context, from, to uuid.UUID)
 }
 
 func NewService(repo *Repository) *Service {
@@ -38,6 +42,10 @@ type CreateManualInput struct {
 	Buddies          []Buddy
 	// Computer is nil for a dive typed in by hand.
 	Computer *ComputerData
+	// GroupID joins the dive to buddies' entries of the same dive.
+	GroupID *uuid.UUID
+	// SharedByUserID is whose QR or suggestion it came from.
+	SharedByUserID *uuid.UUID
 }
 
 // ComputerData is what the app read from a dive computer, beyond the fields a diver can edit.
@@ -54,16 +62,21 @@ func (c *ComputerData) valid() bool {
 	return c == nil || (c.DiveID != "" && len(c.DiveID) <= 100 && len(c.ProfileSamples) <= maxSamples)
 }
 
-// cleanBuddies drops blank and repeated names.
+// cleanBuddies drops blank and repeated names and people.
 func cleanBuddies(in []Buddy) []Buddy {
 	var out []Buddy
 	for _, b := range in {
 		name := strings.TrimSpace(b.Name)
-		same := func(o Buddy) bool { return strings.EqualFold(o.Name, name) }
+		same := func(o Buddy) bool {
+			if b.UserID != nil || o.UserID != nil {
+				return b.UserID != nil && o.UserID != nil && *o.UserID == *b.UserID
+			}
+			return strings.EqualFold(o.Name, name)
+		}
 		if name == "" || len(name) > 100 || slices.ContainsFunc(out, same) {
 			continue
 		}
-		out = append(out, Buddy{Name: name})
+		out = append(out, Buddy{Name: name, UserID: b.UserID})
 	}
 	return out
 }
@@ -113,6 +126,7 @@ func (s *Service) CreateManual(ctx context.Context, userID uuid.UUID, input Crea
 				DivedAt: input.DivedAt, MaxDepthM: input.MaxDepthM, DurationMinutes: input.DurationMinutes,
 				MinTemperatureC: input.MinTemperatureC, Country: input.Country, SiteName: input.SiteName,
 				Notes: input.Notes, Gases: &input.Gases, Buddies: &input.Buddies, Computer: input.Computer,
+				Group: groupChange(input.GroupID),
 			})
 		}
 		if !errors.Is(err, ErrNotFound) {
@@ -140,8 +154,29 @@ func (s *Service) CreateManual(ctx context.Context, userID uuid.UUID, input Crea
 	if c := input.Computer; c != nil {
 		e.Source, e.ComputerDiveID, e.AvgDepthM, e.ProfileSamples = SourceImported, &c.DiveID, c.AvgDepthM, c.ProfileSamples
 	}
+	if input.GroupID != nil {
+		e.GroupID = uuid.NullUUID{UUID: *input.GroupID, Valid: true}
+	}
+	if by := input.SharedByUserID; by != nil && *by != userID {
+		// The sharer may not have synced yet, but their account must exist.
+		if ok, err := s.Repo.userExists(ctx, *by); err != nil {
+			return Entry{}, err
+		} else if ok {
+			e.SharedByUserID = uuid.NullUUID{UUID: *by, Valid: true}
+		}
+	}
 	created, _, err := s.Repo.Create(ctx, e, false)
-	return created, err
+	if err != nil {
+		return Entry{}, err
+	}
+	return s.afterSave(ctx, created)
+}
+
+func groupChange(id *uuid.UUID) *uuid.NullUUID {
+	if id == nil {
+		return nil
+	}
+	return &uuid.NullUUID{UUID: *id, Valid: true}
 }
 
 // ImportResult reports what an UDDF import did, letting the app surface "N new, M already logged" rather than assuming every dive in the file was fresh.
@@ -211,6 +246,8 @@ type UpdateInput struct {
 	Buddies *[]Buddy
 	// Nil leaves the computer's data as it is.
 	Computer *ComputerData
+	// Nil leaves the group as it is; an invalid NullUUID leaves the group.
+	Group *uuid.NullUUID
 }
 
 // Update is owner-only like Delete, touching Source and ProfileSamples only when the app brings data from a dive computer.
@@ -235,11 +272,17 @@ func (s *Service) Update(ctx context.Context, id, callerUserID uuid.UUID, input 
 	if input.Buddies != nil {
 		existing.Buddies = cleanBuddies(*input.Buddies)
 	}
-	updated, err := s.Repo.Update(ctx, id, existing)
-	if err != nil || input.Computer == nil {
-		return updated, err
+	if input.Group != nil {
+		existing.GroupID = *input.Group
 	}
-	return s.Repo.SetComputerData(ctx, id, *input.Computer)
+	updated, err := s.Repo.Update(ctx, id, existing)
+	if err == nil && input.Computer != nil {
+		updated, err = s.Repo.SetComputerData(ctx, id, *input.Computer)
+	}
+	if err != nil {
+		return Entry{}, err
+	}
+	return s.afterSave(ctx, updated)
 }
 
 // Delete is owner-only, since a dive log is personal with no "any participant" concept to extend it to, unlike a trip expense.

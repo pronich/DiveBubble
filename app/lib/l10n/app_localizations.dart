@@ -3113,6 +3113,492 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Name'**
   String get siteNameHint;
+
+  /// Title of the QR screen for linking a dive with buddies.
+  ///
+  /// In en, this message translates to:
+  /// **'Dived together'**
+  String get qrPageTitle;
+
+  /// Tab that shows the dive QR.
+  ///
+  /// In en, this message translates to:
+  /// **'Show QR'**
+  String get qrShowTab;
+
+  /// Tab that opens the camera scanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get qrScanTab;
+
+  /// Button to pick another dive for the QR.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get qrOtherDive;
+
+  /// Under the dive QR.
+  ///
+  /// In en, this message translates to:
+  /// **'One code for the whole group.\nWorks without internet too.'**
+  String get qrHint;
+
+  /// Heading over buddies linked to the dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in this dive'**
+  String get qrAlreadyInDive;
+
+  /// Shares the dive or profile link.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get sendLinkAction;
+
+  /// QR screen with an empty log.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a dive first, then show its QR to your buddies.'**
+  String get qrNoDivesYet;
+
+  /// Scanner instruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at your buddy\'s QR'**
+  String get qrScanPrompt;
+
+  /// Scanner hint.
+  ///
+  /// In en, this message translates to:
+  /// **'A dive or a profile QR works'**
+  String get qrScanSubtitle;
+
+  /// Scanned a foreign QR.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR isn\'t from DiveBubble'**
+  String get qrNotOurs;
+
+  /// Camera not available for the scanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera access in Settings to scan a QR.'**
+  String get qrCameraUnavailable;
+
+  /// Sheet title for picking the dive to show.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a dive'**
+  String get chooseDiveTitle;
+
+  /// Title of the page for a scanned or suggested dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive from a buddy'**
+  String get diveFromBuddyTitle;
+
+  /// Header of a buddy dive not in the log yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} shares a dive with you'**
+  String sharesDiveWithYou(String name);
+
+  /// Header when a scanned dive matches one in the log.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like the same dive'**
+  String get looksLikeSameDive;
+
+  /// Caption over a buddy dive about to be added.
+  ///
+  /// In en, this message translates to:
+  /// **'Will become your dive #{number}'**
+  String willBecomeDiveNumber(int number);
+
+  /// Below a buddy dive about to be added.
+  ///
+  /// In en, this message translates to:
+  /// **'You can adjust depth and time later: every diver has their own.'**
+  String get sharedDiveEditHint;
+
+  /// Privacy note when joining a dive.
+  ///
+  /// In en, this message translates to:
+  /// **'People on the dive will see your profile and this dive: place, date, depth, time, chart and photo. Only you see your notes.'**
+  String get sharedDivePrivacy;
+
+  /// When linking two entries of one dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data won\'t change. {name} will appear in your buddies, and you in theirs.'**
+  String linkDivesBody(String name);
+
+  /// Column header: the diver's own values.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours'**
+  String get compareYours;
+
+  /// Column header: the buddy's values.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}'**
+  String compareTheirs(String name);
+
+  /// Row: start time.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get compareStart;
+
+  /// Row: max depth.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth'**
+  String get compareDepth;
+
+  /// Row: dive time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get compareTime;
+
+  /// Joins the diver's entry to the buddy's dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Link dives'**
+  String get linkDivesAction;
+
+  /// Adds the buddy dive as a new entry instead.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s a different dive'**
+  String get differentDiveAction;
+
+  /// Adds a buddy dive as the diver's entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my log'**
+  String get addToMyLogAction;
+
+  /// Declines a request or suggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get declineAction;
+
+  /// Scanned own dive QR.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s your own dive.'**
+  String get ownDiveScanned;
+
+  /// Scanned own profile QR.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s your own code.'**
+  String get ownProfileScanned;
+
+  /// Scanned a dive already linked.
+  ///
+  /// In en, this message translates to:
+  /// **'This dive is already linked in your log.'**
+  String get diveAlreadyInLog;
+
+  /// Fetching a shared dive failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the dive: {error}'**
+  String couldNotOpenDive(String error);
+
+  /// After taking a buddy dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive added to your log'**
+  String get diveAddedFromBuddy;
+
+  /// After linking entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives linked'**
+  String get divesLinked;
+
+  /// Home card for a suggested dive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} tagged you on a dive'**
+  String buddyTaggedYou(String name);
+
+  /// Opens a suggested dive.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewAction;
+
+  /// Home row linking to requests.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 buddy request} other{{count} buddy requests}}'**
+  String buddyRequestsCount(int count);
+
+  /// Buddy list title.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies'**
+  String get buddiesPageTitle;
+
+  /// Opens the buddy code to add someone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addToListAction;
+
+  /// Incoming buddy request.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to add you as a buddy'**
+  String wantsToBeBuddy(String name);
+
+  /// Under an incoming request.
+  ///
+  /// In en, this message translates to:
+  /// **'Request from {date}'**
+  String buddyRequestSentOn(String date);
+
+  /// Accepts a buddy request.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get acceptBuddyAction;
+
+  /// Buddy list section.
+  ///
+  /// In en, this message translates to:
+  /// **'Dived together'**
+  String get divedTogetherSection;
+
+  /// Buddy list section.
+  ///
+  /// In en, this message translates to:
+  /// **'Haven\'t dived together yet'**
+  String get notDivedYetSection;
+
+  /// Buddy list section of typed names.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by name'**
+  String get namedBuddiesSection;
+
+  /// Shared dive count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 dive together} other{{count} dives together}}'**
+  String divesTogether(int count);
+
+  /// Shares the app with a buddy who has only a name.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get inviteAction;
+
+  /// Invite text.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s keep our dive logs in DiveBubble and link our dives. Add me as a buddy: {link}'**
+  String inviteMessage(String link);
+
+  /// Empty buddy list.
+  ///
+  /// In en, this message translates to:
+  /// **'No buddies yet'**
+  String get noBuddiesYet;
+
+  /// Empty buddy list body.
+  ///
+  /// In en, this message translates to:
+  /// **'After a dive, show its QR to your buddies, or share your buddy code.'**
+  String get noBuddiesBody;
+
+  /// Title of a scanned profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver profile'**
+  String get diverProfileTitle;
+
+  /// Under a scanned profile.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t dived together yet'**
+  String get notDivedTogetherYet;
+
+  /// Step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'You send a request'**
+  String get addBuddyStep1Title;
+
+  /// Step 1 body.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} gets a notification'**
+  String addBuddyStep1Body(String name);
+
+  /// Step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} confirms'**
+  String addBuddyStep2Title(String name);
+
+  /// Step 2 body.
+  ///
+  /// In en, this message translates to:
+  /// **'Then you see each other\'s profiles'**
+  String get addBuddyStep2Body;
+
+  /// Step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive and tag each other'**
+  String get addBuddyStep3Title;
+
+  /// Step 3 body.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from your list, no QR needed'**
+  String get addBuddyStep3Body;
+
+  /// Privacy note on adding a buddy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your log stays closed until each of you opens it.'**
+  String get logStaysClosed;
+
+  /// Sends a buddy request.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to buddies'**
+  String get addToBuddiesAction;
+
+  /// After a buddy request.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get buddyRequestSent;
+
+  /// After becoming buddies.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is in your buddies'**
+  String buddyAdded(String name);
+
+  /// Title of the profile QR screen.
+  ///
+  /// In en, this message translates to:
+  /// **'My buddy code'**
+  String get myBuddyCodeTitle;
+
+  /// Under the profile QR.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies add you with this QR.\nYou confirm every request.'**
+  String get buddyCodeHint;
+
+  /// Opens the scanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a buddy\'s QR'**
+  String get scanBuddyQrAction;
+
+  /// Shared with the profile link.
+  ///
+  /// In en, this message translates to:
+  /// **'Add me as a buddy on DiveBubble: {link}'**
+  String buddyCodeShareText(String link);
+
+  /// Shared with the dive link.
+  ///
+  /// In en, this message translates to:
+  /// **'Our dive in DiveBubble: {link}'**
+  String diveShareText(String link);
+
+  /// Buddy page menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from buddies'**
+  String get removeBuddyAction;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from your buddies? Dives you linked stay linked.'**
+  String removeBuddyConfirm(String name);
+
+  /// Unlinks the entry from buddies.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this dive'**
+  String get leaveDiveAction;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'The dive stays in your log, but it won\'t be linked to your buddies\' entries any more.'**
+  String get leaveDiveConfirm;
+
+  /// Shows whose QR a dive came from.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String sharedByLabel(String name);
+
+  /// Picker section of buddy accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your buddies'**
+  String get yourBuddiesLabel;
+
+  /// Subtitle for a buddy account in the picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Gets the dive suggested'**
+  String get getsDiveSuggested;
+
+  /// Home quick action.
+  ///
+  /// In en, this message translates to:
+  /// **'QR'**
+  String get qrAction;
+
+  /// Buddy count on the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nobody yet} one{1 person} other{{count} people}}'**
+  String peopleCount(int count);
+
+  /// Request count on the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 request} other{{count} requests}}'**
+  String requestsCount(int count);
+
+  /// Shared dives and hours on a buddy page.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives} · {hours} h'**
+  String buddyHoursTogether(String dives, String hours);
+
+  /// Expands a list.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String showAllCount(int count);
+
+  /// Chip note for a buddy who has not taken the dive yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get suggestedLabel;
 }
 
 class _AppLocalizationsDelegate

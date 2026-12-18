@@ -155,6 +155,12 @@ phone's setting; dark tokens (`AppColorsDark`) come from the dive log mockups. U
   a C bridge and `universal_ble`). Reads only dives newer than the last load, completes entries typed
   in by hand, and never stores the same dive twice (`computer_dive_id`). `lib/testing.dart` there has
   a fake Peregrine with generated dives; never commit anyone's real dive data, this repo is public.
+- **Dived together (QR and buddies)**: a dive's QR is `divebubble.io/d/{entryId}#{data}` with the dive in
+  the fragment, so scanning works offline; entries of one dive share a `group_id` the app makes up.
+  Linking puts both divers in each other's buddy list (`dive_buddies`); a profile QR (`/u/{userId}`)
+  sends a request the other side confirms; tagging a buddy from the list sends a `dive_proposals`
+  suggestion they take or decline. `GET /shared-dives/{id}` (no auth, notes left out) feeds the web
+  page `public/src/app/d/[id]`.
 - **Strings during the dive log work**: add new ones to `app_en.arb` only; the other six
   languages are translated together before release.
 

@@ -13,6 +13,7 @@ import '../../../core/widgets/dashed_divider.dart';
 import '../../../core/widgets/pick_image.dart';
 import '../../onboarding/views/login_sheet.dart';
 import '../view_models/profile_view_model.dart';
+import '../../buddies/views/buddy_actions.dart';
 import 'about_page.dart';
 import 'add_specialty_sheet.dart';
 import 'blocked_users_page.dart';
@@ -478,6 +479,18 @@ class _SignedInBody extends StatelessWidget {
           ),
         ),
         const _SettingsDivider(),
+        ListTile(
+          leading: Icon(Icons.people_outline, color: theme.colorScheme.onSurfaceVariant),
+          title: Text(l10n.buddiesPageTitle),
+          subtitle: Text(
+            [
+              l10n.peopleCount(viewModel.buddies?.buddies.length ?? 0),
+              if (viewModel.buddies?.requests.isNotEmpty ?? false) l10n.requestsCount(viewModel.buddies!.requests.length),
+            ].join(' · '),
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => openBuddies(context, viewModel),
+        ),
         _SettingsRow(
           icon: Icons.notifications_outlined,
           label: l10n.notificationsTitle,

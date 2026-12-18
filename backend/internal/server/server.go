@@ -78,6 +78,7 @@ func New(cfg config.Config, db *sql.DB) http.Handler {
 	registerTransportRoutes(mux, transportSvc, tripSvc, diveCenterSvc, profileSvc, authIssuer, pushSvc, messageSvc, moderationSvc, publisher)
 	registerExpenseRoutes(mux, expenseSvc, tripSvc, authIssuer)
 	registerDiveLogRoutes(mux, diveLogSvc, uploadSvc, authIssuer)
+	registerDiveBuddyRoutes(mux, diveLogSvc, authIssuer, pushSvc)
 	registerBuddyRoutes(mux, buddySvc, tripSvc, diveCenterSvc, profileSvc, authIssuer, pushSvc, messageSvc, moderationSvc, publisher)
 	registerRealtimeRoutes(mux, realtimeTokenIssuer, authIssuer)
 	registerAuthRoutes(mux, cfg, identityRepo, sessionRepo, authIssuer, appleKeys, appleTokens, emailCodeRepo, emailSvc, diveCenterSvc)

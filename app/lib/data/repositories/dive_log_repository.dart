@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/computer_dives.dart';
+import '../../domain/entities/dive_buddies.dart';
 import '../../domain/entities/dive_log_entry.dart';
 import '../services/attachment_cache_service.dart';
 import '../services/auth_required_exception.dart';
@@ -181,6 +182,65 @@ class DiveLogRepository extends ChangeNotifier {
     final pending = _touch(record)..fields = true;
     await _editPhoto(id, pending, photoPath, removePhoto);
     await _changed();
+  }
+
+  /// The dive's group, made up on the phone the first time its QR is shown, so it works offline.
+  Future<String> shareGroup(String id) async {
+    final record = _record(id);
+    final existing = record.entry.groupId;
+    if (existing != null) return existing;
+    final group = const Uuid().v4();
+    record.entry = record.entry.inGroup(group);
+    _touch(record).fields = true;
+    await _changed();
+    return group;
+  }
+
+  /// Adds a buddy's dive to this log as the diver's own entry. Returns its id.
+  Future<String> takeSharedDive(SharedDive dive) async {
+    final draft = dive.toDraft();
+    _checkTimeIsFree(draft.divedAt);
+    final id = const Uuid().v4();
+    final entry = DiveLogEntry(
+      id: id,
+      source: 'manual',
+      divedAt: draft.divedAt,
+      utcOffsetMinutes: dive.utcOffsetMinutes,
+      createdAt: DateTime.now(),
+    ).withDraft(draft).inGroup(dive.groupId, sharedByUserId: dive.userId, sharedByName: dive.name);
+    _records.add(_Record(entry, _Pending(isNew: true, fields: true)));
+    await _changed();
+    return id;
+  }
+
+  /// Joins the diver's own entry to a buddy's dive; none of the diver's data changes.
+  Future<void> linkToSharedDive(String id, SharedDive dive) async {
+    final record = _record(id);
+    record.entry = record.entry.inGroup(dive.groupId);
+    _touch(record).fields = true;
+    await _changed();
+  }
+
+  Future<void> leaveGroup(String id) async {
+    final record = _record(id);
+    record.entry = record.entry.inGroup(null);
+    _touch(record).fields = true;
+    await _changed();
+  }
+
+  /// How far apart two logs of one dive may start: computers and hand-typed times drift.
+  static const sameDiveWindow = Duration(minutes: 30);
+
+  /// The diver's entry of this dive: already linked, or the one starting closest to it.
+  DiveLogEntry? entryMatching(SharedDive dive) {
+    final linked = _entries.where((e) => e.groupId == dive.groupId).firstOrNull;
+    if (linked != null) return linked;
+    DiveLogEntry? best;
+    for (final e in _entries) {
+      final gap = e.divedAt.difference(dive.divedAt).abs();
+      if (gap <= sameDiveWindow && (best == null || gap < best.divedAt.difference(dive.divedAt).abs())) best = e;
+    }
+    return best;
   }
 
   Future<void> setPhoto(String id, String? photoPath) async {

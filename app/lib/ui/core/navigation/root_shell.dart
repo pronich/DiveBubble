@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/repositories/auth_repository.dart';
+import '../../../data/repositories/dive_buddies_repository.dart';
 import '../../../data/repositories/dive_computer_repository.dart';
 import '../../../data/repositories/dive_log_repository.dart';
 import '../../../data/repositories/gear_repository.dart';
@@ -9,7 +10,10 @@ import '../../../data/repositories/push_repository.dart';
 import '../../../data/repositories/specialty_repository.dart';
 import '../../../data/services/locale_controller.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../features/buddies/dive_inbox.dart';
+import '../../features/buddies/views/buddy_actions.dart';
 import '../../features/profile/view_models/profile_view_model.dart';
+import '../auth/ensure_signed_in.dart';
 import '../../features/profile/views/dive_log_home_page.dart';
 import '../../features/profile/views/profile_view.dart';
 
@@ -23,6 +27,8 @@ class RootShell extends StatefulWidget {
     required this.gearRepository,
     required this.diveLogRepository,
     required this.diveComputerRepository,
+    required this.diveBuddiesRepository,
+    required this.diveInbox,
     required this.pushRepository,
     required this.localeController,
     required this.currentUserId,
@@ -34,6 +40,10 @@ class RootShell extends StatefulWidget {
   final GearRepository gearRepository;
   final DiveLogRepository diveLogRepository;
   final DiveComputerRepository diveComputerRepository;
+  final DiveBuddiesRepository diveBuddiesRepository;
+
+  /// Links and pushes main.dart received for the dive log.
+  final DiveInbox diveInbox;
   final PushRepository pushRepository;
   final LocaleController localeController;
   final String currentUserId;
@@ -52,7 +62,41 @@ class _RootShellState extends State<RootShell> {
     gearRepository: widget.gearRepository,
     diveLogRepository: widget.diveLogRepository,
     diveComputers: widget.diveComputerRepository,
+    buddies: widget.diveBuddiesRepository,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    widget.diveInbox.addListener(_openInbox);
+    // A link that opened the app arrived before this screen existed.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openInbox());
+  }
+
+  @override
+  void dispose() {
+    widget.diveInbox.removeListener(_openInbox);
+    super.dispose();
+  }
+
+  Future<void> _openInbox() async {
+    if (!mounted || widget.diveInbox.value == null) return;
+    final userId = await ensureSignedIn(context, widget.authRepository, widget.profileRepository, widget.pushRepository);
+    if (userId == null || !mounted) return;
+    if (_profileViewModel.userId != userId) await _profileViewModel.load(quietly: true);
+    if (!mounted) return;
+    switch (widget.diveInbox.take()) {
+      case OpenCode(:final code):
+        await openCode(context, _profileViewModel, code);
+      case OpenBuddies():
+        await openBuddies(context, _profileViewModel);
+      case OpenProposals():
+        setState(() => _index = 0);
+        await widget.diveBuddiesRepository.refreshQuietly();
+      case null:
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
