@@ -88,11 +88,15 @@ class _DiveLogListPageState extends State<DiveLogListPage> {
                   ctaLabel: l10n.addADive,
                   onCtaPressed: () => openAddDive(context, widget.viewModel),
                 )
-              : ListView.builder(
-                  // Room for the add button below the last row.
-                  padding: const EdgeInsets.only(bottom: 100),
-                  itemCount: entries.length,
-                  itemBuilder: (context, index) => _item(context, entries, index),
+              : RefreshIndicator(
+                  onRefresh: () => widget.viewModel.load(quietly: true),
+                  child: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    // Room for the add button below the last row.
+                    padding: const EdgeInsets.only(bottom: 100),
+                    itemCount: entries.length,
+                    itemBuilder: (context, index) => _item(context, entries, index),
+                  ),
                 ),
           floatingActionButton: _multiSelect
               ? null
