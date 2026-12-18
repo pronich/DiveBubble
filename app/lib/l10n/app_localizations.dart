@@ -4019,6 +4019,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{A chart was added to {count} dive already in your log} other{Charts were added to {count} dives already in your log}}'**
   String chartsAddedCount(int count);
+
+  /// No description provided for @blockBuddyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} leaves your buddies and can\'t send you requests or suggest dives. You can undo this in Blocked users.'**
+  String blockBuddyBody(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -2406,4 +2406,9 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String blockBuddyBody(String name) {
+    return '$name ist dann nicht mehr dein Buddy und kann dir keine Anfragen oder Tauchgänge mehr schicken. Rückgängig machen kannst du das unter Blockierte Nutzer.';
+  }
 }

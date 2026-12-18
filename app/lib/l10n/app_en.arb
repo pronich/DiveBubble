@@ -2954,5 +2954,13 @@
         "type": "int"
       }
     }
+  },
+  "blockBuddyBody": "{name} leaves your buddies and can't send you requests or suggest dives. You can undo this in Blocked users.",
+  "@blockBuddyBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

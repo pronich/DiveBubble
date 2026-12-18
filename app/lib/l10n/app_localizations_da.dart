@@ -2391,4 +2391,9 @@ class AppLocalizationsDa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String blockBuddyBody(String name) {
+    return '$name forsvinder fra dine buddies og kan ikke sende dig anmodninger eller foreslå dyk. Du kan fortryde det under Blokerede brugere.';
+  }
 }

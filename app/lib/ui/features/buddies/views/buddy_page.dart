@@ -4,6 +4,7 @@ import '../../../../domain/entities/dive_buddies.dart';
 import '../../../../domain/entities/profile.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/formatting/date_format.dart';
+import '../../../../data/services/error_codes.dart';
 import '../../profile/view_models/profile_view_model.dart';
 import '../../../../domain/dive_links.dart';
 import '../../profile/views/dive_log_actions.dart';
@@ -36,11 +37,16 @@ class _BuddyPageState extends State<BuddyPage> {
     widget.viewModel.publicProfile(widget.userId).then((p) {
       if (mounted) setState(() => _profile = p);
     }, onError: (_) {});
-    widget.viewModel.buddies?.divesWith(widget.userId).then((d) {
-      if (mounted) setState(() => _dives = d);
-    }, onError: (_) {
-      if (mounted) setState(() => _dives = const []);
-    });
+    widget.viewModel.buddies
+        ?.divesWith(widget.userId)
+        .then(
+          (d) {
+            if (mounted) setState(() => _dives = d);
+          },
+          onError: (_) {
+            if (mounted) setState(() => _dives = const []);
+          },
+        );
   }
 
   bool get _isBuddy => widget.viewModel.buddies?.buddies.any((b) => b.userId == widget.userId) ?? false;
@@ -54,12 +60,12 @@ class _BuddyPageState extends State<BuddyPage> {
     return Scaffold(
       appBar: AppBar(
         actions: [
-          if (_isBuddy)
-            PopupMenuButton<void>(
-              itemBuilder: (_) => [
-                PopupMenuItem(onTap: () => _remove(context, name), child: Text(l10n.removeBuddyAction)),
-              ],
-            ),
+          PopupMenuButton<void>(
+            itemBuilder: (_) => [
+              if (_isBuddy) PopupMenuItem(onTap: () => _remove(context, name), child: Text(l10n.removeBuddyAction)),
+              PopupMenuItem(onTap: () => _block(context, name), child: Text(l10n.block)),
+            ],
+          ),
         ],
       ),
       body: ListenableBuilder(
@@ -80,7 +86,13 @@ class _BuddyPageState extends State<BuddyPage> {
   List<Widget> _together(BuildContext context, AppLocalizations l10n) {
     final theme = Theme.of(context);
     final dives = _dives;
-    if (dives == null) return const [Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))];
+    if (dives == null)
+      return const [
+        Padding(
+          padding: EdgeInsets.all(24),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      ];
     // Shown as the diver's own entries, so a tap opens their own dive.
     final log = widget.viewModel.diveLog;
     final mine = [
@@ -88,7 +100,9 @@ class _BuddyPageState extends State<BuddyPage> {
         if (log.indexWhere((e) => e.id == d.myEntryId) case final i when i >= 0) (i, log[i]),
     ];
     if (mine.isEmpty) return const [];
-    final minutes = dives.where((d) => d.myEntryId != null).fold<int>(0, (sum, d) => sum + (d.dive.durationMinutes ?? 0));
+    final minutes = dives
+        .where((d) => d.myEntryId != null)
+        .fold<int>(0, (sum, d) => sum + (d.dive.durationMinutes ?? 0));
     final shown = _showAll ? mine : mine.take(_shownAtFirst).toList();
     return [
       Padding(
@@ -97,7 +111,9 @@ class _BuddyPageState extends State<BuddyPage> {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Expanded(child: Text(l10n.divedTogetherSection, style: theme.textTheme.titleMedium?.copyWith(fontSize: 17))),
+            Expanded(
+              child: Text(l10n.divedTogetherSection, style: theme.textTheme.titleMedium?.copyWith(fontSize: 17)),
+            ),
             Text(
               l10n.buddyHoursTogether(l10n.diveCountShort(mine.length), formatDecimal(minutes / 60, l10n.localeName)),
               style: theme.textTheme.bodySmall?.copyWith(fontSize: 14, color: theme.colorScheme.onSurfaceVariant),
@@ -106,7 +122,11 @@ class _BuddyPageState extends State<BuddyPage> {
         ),
       ),
       for (final (i, e) in shown)
-        DiveLogRow(entry: e, diveNumber: widget.viewModel.diveNumberAt(i), onTap: () => openDive(context, widget.viewModel, e)),
+        DiveLogRow(
+          entry: e,
+          diveNumber: widget.viewModel.diveNumberAt(i),
+          onTap: () => openDive(context, widget.viewModel, e),
+        ),
       if (!_showAll && mine.length > _shownAtFirst)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -123,14 +143,20 @@ class _BuddyPageState extends State<BuddyPage> {
 
   /// Dives from the buddy's log they opened to buddies, minus the ones the two shared.
   List<Widget> _theirLog(BuildContext context, AppLocalizations l10n, String name) {
-    final theirs = [for (final d in _dives ?? const <DiveWithBuddy>[]) if (d.myEntryId == null) d.dive];
+    final theirs = [
+      for (final d in _dives ?? const <DiveWithBuddy>[])
+        if (d.myEntryId == null) d.dive,
+    ];
     if (theirs.isEmpty) return const [];
     final shown = _showAllTheirs ? theirs : theirs.take(_shownAtFirst).toList();
     final theme = Theme.of(context);
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-        child: Text(l10n.buddyLogSection(firstNameOf(name)), style: theme.textTheme.titleMedium?.copyWith(fontSize: 17)),
+        child: Text(
+          l10n.buddyLogSection(firstNameOf(name)),
+          style: theme.textTheme.titleMedium?.copyWith(fontSize: 17),
+        ),
       ),
       for (final e in shown) DiveLogRow(entry: e, diveNumber: null, onTap: null),
       if (!_showAllTheirs && theirs.length > _shownAtFirst)
@@ -145,6 +171,34 @@ class _BuddyPageState extends State<BuddyPage> {
           ),
         ),
     ];
+  }
+
+  Future<void> _block(BuildContext context, String name) async {
+    final l10n = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.blockThisUserTitle),
+        content: Text(l10n.blockBuddyBody(name)),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.block, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await widget.viewModel.blockUser(widget.userId);
+      navigator.pop();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.blockedManageBody)));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.couldNotBlockUser(friendlyError(e)))));
+    }
   }
 
   Future<void> _remove(BuildContext context, String name) async {

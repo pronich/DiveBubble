@@ -651,5 +651,6 @@
   "heliumLabel": "Helio",
   "nitroxRule": "De 21 a 100%",
   "trimixRule": "Oxígeno desde 5%, helio desde 1%, juntos hasta 100%",
-  "chartsAddedCount": "{count, plural, one{Se añadió el gráfico a {count} inmersión de tu registro} other{Se añadieron gráficos a {count} inmersiones de tu registro}}"
+  "chartsAddedCount": "{count, plural, one{Se añadió el gráfico a {count} inmersión de tu registro} other{Se añadieron gráficos a {count} inmersiones de tu registro}}",
+  "blockBuddyBody": "{name} sale de tus buddies y no podrá enviarte solicitudes ni sugerirte inmersiones. Puedes deshacerlo en Usuarios bloqueados."
 }

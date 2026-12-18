@@ -92,6 +92,16 @@ func (r *Repository) addProposal(ctx context.Context, entryID, toUserID uuid.UUI
 	return n > 0, err
 }
 
+// blocked reports whether either diver blocked the other.
+func (r *Repository) blocked(ctx context.Context, a, b uuid.UUID) (bool, error) {
+	var ok bool
+	err := r.DB.QueryRowContext(ctx, `
+		SELECT EXISTS(SELECT 1 FROM user_blocks WHERE (blocker_user_id = $1 AND blocked_user_id = $2)
+			OR (blocker_user_id = $2 AND blocked_user_id = $1))
+	`, a, b).Scan(&ok)
+	return ok, err
+}
+
 // isBuddy reports whether buddyID is in userID's accepted list.
 func (r *Repository) isBuddy(ctx context.Context, userID, buddyID uuid.UUID) (bool, error) {
 	var ok bool

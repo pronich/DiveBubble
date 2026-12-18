@@ -147,7 +147,8 @@ class ProfileViewModel extends ChangeNotifier {
     final dives = _diveLogRepository;
     await dives?.open();
     final userId = dives?.userId;
-    if (dives != null && _profile?.id != userId) _profile = userId == null ? null : await _repository.cachedProfile(userId);
+    if (dives != null && _profile?.id != userId)
+      _profile = userId == null ? null : await _repository.cachedProfile(userId);
     // What the phone already has is shown right away, the server's answer replaces it below.
     notifyListeners();
 
@@ -176,7 +177,9 @@ class ProfileViewModel extends ChangeNotifier {
     _needsSignIn = noSession && !stillSignedIn;
     _isOffline = !_needsSignIn && errors.any((e) => isConnectionError(e) || e is AuthRequiredException);
     if (!_needsSignIn && errors.isNotEmpty && !(_isOffline && _profile != null)) {
-      _error = friendlyError(errors.firstWhere((e) => e is! AuthRequiredException, orElse: () => const SocketException('')));
+      _error = friendlyError(
+        errors.firstWhere((e) => e is! AuthRequiredException, orElse: () => const SocketException('')),
+      );
     }
     if (_isOffline) _reconnect = Timer(const Duration(seconds: 30), () => load(quietly: true));
     _isLoading = false;
@@ -430,6 +433,12 @@ class ProfileViewModel extends ChangeNotifier {
   Future<void> leaveDiveGroup(String id) => _diveLogRepository!.leaveGroup(id);
 
   Future<Profile> publicProfile(String userId) => _repository.getPublicProfile(userId);
+
+  /// Blocking also ends the buddy link on the server.
+  Future<void> blockUser(String userId) async {
+    await _repository.blockUser(userId);
+    await buddies?.refreshQuietly();
+  }
 
   DiveLogEntry? entryMatching(SharedDive dive) => _diveLogRepository?.entryMatching(dive);
 

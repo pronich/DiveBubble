@@ -651,5 +651,6 @@
   "heliumLabel": "Hélium",
   "nitroxRule": "De 21 à 100%",
   "trimixRule": "Oxygène dès 5%, hélium dès 1%, ensemble jusqu'à 100%",
-  "chartsAddedCount": "{count, plural, one{{count} plongée du carnet a reçu un profil} other{{count} plongées du carnet ont reçu un profil}}"
+  "chartsAddedCount": "{count, plural, one{{count} plongée du carnet a reçu un profil} other{{count} plongées du carnet ont reçu un profil}}",
+  "blockBuddyBody": "{name} quitte tes buddies et ne peut plus t'envoyer de demandes ni te suggérer de plongées. Tu peux annuler cela dans Utilisateurs bloqués."
 }

@@ -651,5 +651,6 @@
   "heliumLabel": "Helium",
   "nitroxRule": "Fra 21 til 100%",
   "trimixRule": "Ilt fra 5%, helium fra 1%, tilsammen højst 100%",
-  "chartsAddedCount": "{count, plural, one{{count} dyk i logbogen fik en graf} other{{count} dyk i logbogen fik en graf}}"
+  "chartsAddedCount": "{count, plural, one{{count} dyk i logbogen fik en graf} other{{count} dyk i logbogen fik en graf}}",
+  "blockBuddyBody": "{name} forsvinder fra dine buddies og kan ikke sende dig anmodninger eller foreslå dyk. Du kan fortryde det under Blokerede brugere."
 }

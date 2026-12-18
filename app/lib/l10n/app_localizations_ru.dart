@@ -2440,4 +2440,9 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String blockBuddyBody(String name) {
+    return '$name пропадёт из ваших бадди и не сможет присылать запросы и предлагать дайвы. Отменить можно в разделе «Заблокированные».';
+  }
 }

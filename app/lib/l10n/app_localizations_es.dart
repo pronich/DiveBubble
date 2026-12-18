@@ -2408,4 +2408,9 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String blockBuddyBody(String name) {
+    return '$name sale de tus buddies y no podrá enviarte solicitudes ni sugerirte inmersiones. Puedes deshacerlo en Usuarios bloqueados.';
+  }
 }

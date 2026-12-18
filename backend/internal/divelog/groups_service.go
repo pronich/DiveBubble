@@ -75,6 +75,9 @@ func (s *Service) afterSave(ctx context.Context, e Entry, joined bool) (Entry, e
 
 // askToBeBuddies sends a buddy request, or confirms one the other diver already sent.
 func (s *Service) askToBeBuddies(ctx context.Context, from, to uuid.UUID) error {
+	if blocked, err := s.Repo.blocked(ctx, from, to); err != nil || blocked {
+		return err
+	}
 	already, err := s.Repo.isBuddy(ctx, from, to)
 	if err != nil || already {
 		return err
@@ -137,6 +140,10 @@ func (s *Service) RequestBuddy(ctx context.Context, userID, buddyID uuid.UUID) (
 	}
 	if !ok {
 		return false, ErrNotFound
+	}
+	// A blocked request looks sent, so the other side can't tell.
+	if blocked, err := s.Repo.blocked(ctx, userID, buddyID); err != nil || blocked {
+		return false, err
 	}
 	already, err := s.Repo.isBuddy(ctx, userID, buddyID)
 	if err != nil || already {

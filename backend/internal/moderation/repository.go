@@ -26,13 +26,25 @@ func (r *Repository) CreateReport(ctx context.Context, reporterID, messageID, tr
 	return rep, err
 }
 
+// CreateBlock also ends any buddy link and dive suggestions between the two.
 func (r *Repository) CreateBlock(ctx context.Context, blockerID, blockedID uuid.UUID) error {
-	_, err := r.DB.ExecContext(ctx, `
-		INSERT INTO user_blocks (blocker_user_id, blocked_user_id)
-		VALUES ($1, $2)
-		ON CONFLICT (blocker_user_id, blocked_user_id) DO NOTHING
-	`, blockerID, blockedID)
-	return err
+	tx, err := r.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	for _, q := range []string{
+		`INSERT INTO user_blocks (blocker_user_id, blocked_user_id) VALUES ($1, $2)
+			ON CONFLICT (blocker_user_id, blocked_user_id) DO NOTHING`,
+		`DELETE FROM dive_buddies WHERE (user_id = $1 AND buddy_id = $2) OR (user_id = $2 AND buddy_id = $1)`,
+		`DELETE FROM dive_proposals p USING dive_log_entries e WHERE p.entry_id = e.id
+			AND ((e.user_id = $1 AND p.to_user_id = $2) OR (e.user_id = $2 AND p.to_user_id = $1))`,
+	} {
+		if _, err := tx.ExecContext(ctx, q, blockerID, blockedID); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
 }
 
 func (r *Repository) DeleteBlock(ctx context.Context, blockerID, blockedID uuid.UUID) error {

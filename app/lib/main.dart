@@ -51,8 +51,6 @@ import 'ui/core/widgets/shared_media_classifier.dart';
 import 'ui/features/chats/views/choose_bubble_page.dart';
 import 'ui/features/chats/views/trip_conversation_page.dart';
 import 'ui/features/onboarding/views/app_entry_gate.dart';
-import 'ui/features/trips/view_models/trip_view_model.dart';
-import 'ui/features/trips/views/trip_page.dart';
 
 // `flutter run` with no --dart-define falls back to localhost, but a `--release` build falls back to the real production API instead, so a shipped build never silently points at localhost.
 const _apiBaseUrl = String.fromEnvironment(
@@ -213,45 +211,9 @@ class _MyAppState extends State<MyApp> {
 
   void _handleIncomingLink(Uri uri) {
     final code = DiveBubbleCode.parse(uri.toString());
-    if (code != null) return _diveInbox.post(OpenCode(code));
-    final segments = uri.pathSegments;
-    if (segments.length == 2 && segments[0] == 'join') {
-      _openTripFromInviteLink(segments[1]);
-    }
+    if (code != null) _diveInbox.post(OpenCode(code));
   }
 
-  Future<void> _openTripFromInviteLink(String code) async {
-    try {
-      final trip = await _tripRepository.resolveTripByCode(code);
-      final currentUserId = await _authRepository.currentUserId() ?? '';
-      await _navigatorKey.currentState?.push(
-        MaterialPageRoute(
-          builder: (_) => TripPage(
-            viewModel: TripViewModel(
-              repository: _tripRepository,
-              authRepository: _authRepository,
-              profileRepository: _profileRepository,
-              pushRepository: _pushRepository,
-              diveCenterRepository: _diveCenterRepository,
-              tripId: trip.id,
-              currentUserId: currentUserId,
-            ),
-            tripRepository: _tripRepository,
-            chatRepository: _chatRepository,
-            transportRepository: _transportRepository,
-            buddyRepository: _buddyRepository,
-            realtimeService: _realtimeService,
-            diveCenterRepository: _diveCenterRepository,
-            expenseRepository: _expenseRepository,
-            entryCode: code,
-          ),
-        ),
-      );
-    } catch (e) {
-      // Invalid/expired code, or offline — no trip to show, nothing useful to recover into.
-      debugPrint('deep link: could not resolve invite code: $e');
-    }
-  }
 
   // Unlike app_links' single-stream pattern, this package needs getMediaStream (warm) plus getInitialMedia (cold start), paired with reset() so the cold-start share isn't redelivered through the stream too.
   Future<void> _setUpShareToApp() async {
