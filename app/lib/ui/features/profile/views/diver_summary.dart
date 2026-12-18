@@ -4,7 +4,6 @@ import '../../../../domain/certification_level.dart';
 import '../../../../domain/entities/profile.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'buddy_chip.dart';
-import 'profile_overview_card.dart';
 
 /// Photo, name, city and languages at the top of a diver's page.
 class DiverHeader extends StatelessWidget {
@@ -239,6 +238,38 @@ class ProfileRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A label on the left and its value on the right, as in the profile's info card.
+class ProfileInfoRow extends StatelessWidget {
+  const ProfileInfoRow({super.key, required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
+              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       ),
     );
   }

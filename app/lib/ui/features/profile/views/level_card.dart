@@ -24,7 +24,7 @@ class LevelCard extends StatelessWidget {
   final bool verified;
   final String? photoUrl;
 
-  /// Null hides the photo affordance, matching ProfileOverviewCard's onAvatarTap posture for read-only reuse outside the diver's own Profile screen.
+  /// Null hides the photo affordance, for read-only use outside the diver's own certifications page.
   final VoidCallback? onPhotoTap;
   final bool isUploadingPhoto;
 

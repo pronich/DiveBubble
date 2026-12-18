@@ -5,9 +5,9 @@ import '../../../../data/services/error_codes.dart';
 import '../../../../data/repositories/profile_repository.dart';
 import '../../../../domain/entities/profile.dart';
 import '../../../../l10n/app_localizations.dart';
-import 'profile_overview_card.dart';
+import 'diver_summary.dart';
 
-/// Same ProfileOverviewCard look as the diver's own Profile screen, reached via a sheet instead of a full page push, with no Edit/Certifications/Gear/settings.
+/// The same header and summary as the diver's own profile, in a sheet, without editing or settings.
 Future<void> showDiverIdCard(
   BuildContext context, {
   required String userId,
@@ -17,12 +17,22 @@ Future<void> showDiverIdCard(
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
-    builder: (_) => _DiverIdCardSheet(userId: userId, currentUserId: currentUserId, profileRepository: profileRepository),
+    // The page colour, so the white summary tiles stand out as on the profile.
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+    builder: (_) => _DiverIdCardSheet(
+      userId: userId,
+      currentUserId: currentUserId,
+      profileRepository: profileRepository,
+    ),
   );
 }
 
 class _DiverIdCardSheet extends StatefulWidget {
-  const _DiverIdCardSheet({required this.userId, required this.currentUserId, required this.profileRepository});
+  const _DiverIdCardSheet({
+    required this.userId,
+    required this.currentUserId,
+    required this.profileRepository,
+  });
 
   final String userId;
   final String currentUserId;
@@ -46,7 +56,9 @@ class _DiverIdCardSheetState extends State<_DiverIdCardSheet> {
 
   Future<void> _load() async {
     try {
-      final profile = await widget.profileRepository.getPublicProfile(widget.userId);
+      final profile = await widget.profileRepository.getPublicProfile(
+        widget.userId,
+      );
       if (mounted) setState(() => _profile = profile);
     } catch (e) {
       if (mounted) setState(() => _error = friendlyError(e));
@@ -64,10 +76,16 @@ class _DiverIdCardSheetState extends State<_DiverIdCardSheet> {
         title: Text(l10n.blockThisUserTitle),
         content: Text(l10n.blockUserBody),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.block, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            child: Text(
+              l10n.block,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
           ),
         ],
       ),
@@ -84,7 +102,9 @@ class _DiverIdCardSheetState extends State<_DiverIdCardSheet> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isBlocking = false);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.couldNotBlockUser(friendlyError(e)))));
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.couldNotBlockUser(friendlyError(e)))),
+      );
     }
   }
 
@@ -93,25 +113,32 @@ class _DiverIdCardSheetState extends State<_DiverIdCardSheet> {
     final l10n = AppLocalizations.of(context);
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (widget.userId != widget.currentUserId)
-              Row(
-                children: [
-                  const Spacer(),
-                  _isBlocking
-                      ? const Padding(
-                          padding: EdgeInsets.all(8),
-                          child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                        )
-                      : IconButton(
-                          icon: const Icon(Icons.block),
-                          tooltip: l10n.blockUserTooltip,
-                          onPressed: _confirmBlock,
-                        ),
-                ],
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Row(
+                  children: [
+                    const Spacer(),
+                    _isBlocking
+                        ? const Padding(
+                            padding: EdgeInsets.all(8),
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          )
+                        : IconButton(
+                            icon: const Icon(Icons.block),
+                            tooltip: l10n.blockUserTooltip,
+                            onPressed: _confirmBlock,
+                          ),
+                  ],
+                ),
               ),
             _isLoading
                 ? const Padding(
@@ -119,13 +146,29 @@ class _DiverIdCardSheetState extends State<_DiverIdCardSheet> {
                     child: Center(child: CircularProgressIndicator()),
                   )
                 : _error != null
-                    ? Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 24),
-                        child: Text(l10n.errorWithMessage(_error!), style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                      )
-                    : SingleChildScrollView(
-                        child: ProfileOverviewCard(profile: _profile!),
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Text(
+                      l10n.errorWithMessage(_error!),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
                       ),
+                    ),
+                  )
+                : SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        DiverHeader(
+                          name: _profile!.displayName ?? l10n.diver,
+                          profile: _profile,
+                        ),
+                        DiverSummaryCard(
+                          profile: _profile!,
+                          diveCount: _profile!.diveCount,
+                        ),
+                      ],
+                    ),
+                  ),
           ],
         ),
       ),
