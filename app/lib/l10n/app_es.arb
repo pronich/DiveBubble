@@ -278,7 +278,7 @@
   "couldNotDeleteWithError": "No se pudo eliminar: {error}",
   "addADiveManually": "Añadir una inmersión manualmente",
   "importADiveLogFile": "Importar un archivo de bitácora",
-  "importFormatsSubtitle": "Garmin (FIT), UDDF, CSV o una exportación de Diving Log 6",
+  "importFormatsSubtitle": "Shearwater Cloud, Garmin (FIT), UDDF, CSV o una exportación de Diving Log 6",
   "csvColumnFormatTitle": "Formato de columnas CSV",
   "csvColumnFormatBody": "La primera fila debe ser un encabezado con estos nombres de columna (en cualquier orden, solo \"date\" es obligatoria):\n\ndate (AAAA-MM-DD)\ntime (HH:MM)\ncountry\nsite\nmax_depth_m\navg_depth_m\nduration_min\nmin_temp_c\nnotes",
   "gotIt": "Entendido",

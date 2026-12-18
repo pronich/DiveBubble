@@ -278,7 +278,7 @@
   "couldNotDeleteWithError": "Kunne ikke slette: {error}",
   "addADiveManually": "Tilføj et dyk manuelt",
   "importADiveLogFile": "Importér en dykkerlogfil",
-  "importFormatsSubtitle": "Garmin (FIT), UDDF, CSV eller en Diving Log 6-eksport",
+  "importFormatsSubtitle": "Shearwater Cloud, Garmin (FIT), UDDF, CSV eller en Diving Log 6-eksport",
   "csvColumnFormatTitle": "CSV-kolonneformat",
   "csvColumnFormatBody": "Første række skal være en header med disse kolonnenavne (i vilkårlig rækkefølge, kun \"date\" er påkrævet):\n\ndate (ÅÅÅÅ-MM-DD)\ntime (TT:MM)\ncountry\nsite\nmax_depth_m\navg_depth_m\nduration_min\nmin_temp_c\nnotes",
   "gotIt": "Forstået",

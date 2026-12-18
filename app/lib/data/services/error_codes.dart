@@ -108,7 +108,7 @@ const _messages = <String, String>{
   'invalid_uddf_file': "This doesn't look like a valid UDDF dive log file.",
   'invalid_csv_file': 'Could not read this CSV file. Check the column headers.',
   'invalid_divinglog6_file': 'Could not read this file as a Diving Log 6 export.',
-  'unrecognized_dive_log_format': 'Unrecognized file format. Expected UDDF, FIT, CSV or a Diving Log 6 export.',
+  'unrecognized_dive_log_format': 'Unrecognized file format. Expected Shearwater Cloud, UDDF, FIT, CSV or a Diving Log 6 export.',
   'invalid_fit_file': "This FIT file couldn't be read.",
   'no_dives_in_fit_file': 'This FIT file has no dives. Export the dive activity from Garmin Connect.',
 

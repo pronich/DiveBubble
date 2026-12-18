@@ -955,7 +955,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get importFormatsSubtitle =>
-      'Garmin (FIT), UDDF, CSV eller en Diving Log 6-export';
+      'Shearwater Cloud, Garmin (FIT), UDDF, CSV eller en Diving Log 6-export';
 
   @override
   String get csvColumnFormatTitle => 'CSV-kolumnformat';

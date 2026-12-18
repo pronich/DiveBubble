@@ -185,6 +185,15 @@ type ImportResult struct {
 	Skipped  int
 }
 
+// wallClock is the dive's start as the diver's watch showed it.
+func wallClock(e Entry) time.Time {
+	offset := 0
+	if e.UTCOffsetMinutes != nil {
+		offset = *e.UTCOffsetMinutes
+	}
+	return e.DivedAt.UTC().Add(time.Duration(offset) * time.Minute)
+}
+
 // importDedupTolerance covers the sub-minute drift between a dive's timestamp as recorded by different export tools/formats (e.g. CSV's minute-only precision vs UDDF's seconds-plus-offset), so the same real dive re-exported elsewhere still dedupes instead of landing as a near-duplicate.
 const importDedupTolerance = 3 * time.Minute
 
@@ -202,7 +211,7 @@ func (s *Service) Import(ctx context.Context, userID uuid.UUID, data []byte) (Im
 		e.SiteName = cleanText(e.SiteName)
 		e.Country = cleanText(e.Country)
 
-		near, err := s.Repo.ExistsNear(ctx, userID, e.DivedAt, importDedupTolerance)
+		near, err := s.Repo.ExistsNear(ctx, userID, wallClock(e), importDedupTolerance)
 		if err != nil {
 			return result, err
 		}

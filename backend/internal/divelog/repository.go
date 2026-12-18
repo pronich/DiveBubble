@@ -112,14 +112,16 @@ func (r *Repository) Create(ctx context.Context, e Entry, onConflictSkip bool) (
 }
 
 // ExistsNear reports whether this diver already has an entry within tolerance of divedAt — a re-export of the same dive from a different tool (or a different precision, e.g. CSV's minute-only vs UDDF's seconds+offset) rarely lands on the exact same timestamp, so the exact (user_id, dived_at) unique index alone misses these as duplicates.
-func (r *Repository) ExistsNear(ctx context.Context, userID uuid.UUID, divedAt time.Time, tolerance time.Duration) (bool, error) {
+// ExistsNear compares wall clocks (the time on the diver's wrist), since files and computers often know no time zone.
+func (r *Repository) ExistsNear(ctx context.Context, userID uuid.UUID, wallClock time.Time, tolerance time.Duration) (bool, error) {
 	var exists bool
 	err := r.DB.QueryRowContext(ctx, `
 		SELECT EXISTS(
 			SELECT 1 FROM dive_log_entries
-			WHERE user_id = $1 AND dived_at BETWEEN $2 AND $3
+			WHERE user_id = $1
+			  AND dived_at + make_interval(mins => COALESCE(utc_offset_minutes, 0)) BETWEEN $2 AND $3
 		)
-	`, userID, divedAt.Add(-tolerance), divedAt.Add(tolerance)).Scan(&exists)
+	`, userID, wallClock.Add(-tolerance), wallClock.Add(tolerance)).Scan(&exists)
 	return exists, err
 }
 

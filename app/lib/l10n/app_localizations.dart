@@ -1779,7 +1779,7 @@ abstract class AppLocalizations {
   /// Add-dive choice sheet option subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Garmin (FIT), UDDF, CSV or a Diving Log 6 export'**
+  /// **'Shearwater Cloud, Garmin (FIT), UDDF, CSV or a Diving Log 6 export'**
   String get importFormatsSubtitle;
 
   /// Add-dive choice sheet option and info dialog title.

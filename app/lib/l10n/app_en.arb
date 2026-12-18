@@ -1289,7 +1289,7 @@
   "@importADiveLogFile": {
     "description": "Add-dive choice sheet option."
   },
-  "importFormatsSubtitle": "Garmin (FIT), UDDF, CSV or a Diving Log 6 export",
+  "importFormatsSubtitle": "Shearwater Cloud, Garmin (FIT), UDDF, CSV or a Diving Log 6 export",
   "@importFormatsSubtitle": {
     "description": "Add-dive choice sheet option subtitle."
   },

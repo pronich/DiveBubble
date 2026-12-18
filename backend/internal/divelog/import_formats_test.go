@@ -1,0 +1,187 @@
+package divelog
+
+import (
+	"bytes"
+	"compress/gzip"
+	"database/sql"
+	"encoding/binary"
+	"encoding/json"
+	"math"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+)
+
+// All data here is made up; this repository is public.
+
+func TestParseUDDFCountry(t *testing.T) {
+	const doc = `<uddf><divesite><site id="s1"><name>Reef</name><geography><address><country>Egypt</country></address></geography></site></divesite>
+<profiledata><repetitiongroup><dive><informationbeforedive><datetime>2026-05-01T10:00:00</datetime><link ref="s1"/></informationbeforedive>
+<informationafterdive><greatestdepth>12</greatestdepth><diveduration>1800</diveduration></informationafterdive></dive></repetitiongroup></profiledata></uddf>`
+	dives, err := ParseUDDF([]byte(doc))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e := dives[0].ToEntry(); e.Country == nil || *e.Country != "Egypt" {
+		t.Errorf("country = %v, want Egypt", e.Country)
+	}
+}
+
+func TestParseCSVFromDiveLogApp(t *testing.T) {
+	const file = "\ufeffDive Number,Dive Date Entry Time,Dive Site,Country/Region,Dive Time (mins),Max Depth (m),Water Temp (°C),#1 Percent O₂,#1 Percent He\n" +
+		`1,"2026-05-01 10:15:00","Blue Hole","Egypt",42,"28,6","24,5","32","0"` + "\n"
+	entries, err := ParseCSV([]byte(file))
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := entries[0]
+	if !e.DivedAt.Equal(time.Date(2026, 5, 1, 10, 15, 0, 0, time.UTC)) {
+		t.Errorf("start = %v", e.DivedAt)
+	}
+	if *e.SiteName != "Blue Hole" || *e.Country != "Egypt" || *e.DurationMinutes != 42 {
+		t.Errorf("site, country, time = %v %v %v", *e.SiteName, *e.Country, *e.DurationMinutes)
+	}
+	if *e.MaxDepthM != 28.6 || *e.MinTemperatureC != 24.5 {
+		t.Errorf("depth, temperature = %v %v, want the decimal commas read", *e.MaxDepthM, *e.MinTemperatureC)
+	}
+	if !reflect.DeepEqual(e.Gases, []Gas{{O2: 32}}) {
+		t.Errorf("gases = %v", e.Gases)
+	}
+}
+
+func TestParseDegrees(t *testing.T) {
+	for in, want := range map[string]float64{`27°15'0.0"N`: 27.25, `33°49'48"E`: 33.83, `100°30'0.0"W`: -100.5, "-12.5": -12.5} {
+		if got, ok := parseDegrees(in); !ok || math.Abs(got-want) > 1e-6 {
+			t.Errorf("parseDegrees(%q) = %v %v, want %v", in, got, ok, want)
+		}
+	}
+	for _, in := range []string{"", "0", "nowhere"} {
+		if _, ok := parseDegrees(in); ok {
+			t.Errorf("parseDegrees(%q) should be no position", in)
+		}
+	}
+}
+
+// packShearwater stores a log the way Shearwater Cloud does: 4-byte length, gzip, then padding.
+func packShearwater(t *testing.T, raw []byte) []byte {
+	var buf bytes.Buffer
+	_ = binary.Write(&buf, binary.LittleEndian, uint32(len(raw)))
+	zw := gzip.NewWriter(&buf)
+	if _, err := zw.Write(raw); err != nil {
+		t.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	buf.Write(make([]byte, 16))
+	return buf.Bytes()
+}
+
+// pnfDive is a metric dive in the computer's own records: 10 s samples down to 20 m and back.
+func pnfDive() []byte {
+	record := func(kind byte) []byte { r := make([]byte, pnfRecordSize); r[0] = kind; return r }
+	var out []byte
+	out = append(out, record(pnfOpening0)...) // units byte left at 0: metric
+	opening4 := record(pnfOpening4)
+	opening4[16] = 8 // an older log version, so the default 10 s interval applies
+	out = append(out, opening4...)
+	for _, dm := range []int{50, 200, 200, 100, 30} {
+		s := record(pnfDiveSample)
+		binary.BigEndian.PutUint16(s[1:], uint16(dm))
+		s[1+7] = 32 // O2
+		s[1+9] = 15 // minutes of NDL
+		s[1+13] = 24
+		out = append(out, s...)
+	}
+	return out
+}
+
+func TestParseShearwaterCloud(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "cloud.db")
+	db, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{
+		`CREATE TABLE dive_details (DiveId varchar, DiveDate datetime, Depth varchar, DiveLengthTime varchar, Location varchar, Site varchar, Buddy varchar, Notes varchar)`,
+		`CREATE TABLE log_data (log_id varchar, format varchar, data_bytes_1 BLOB, data_bytes_2 BLOB, calculated_values_from_samples varchar)`,
+	} {
+		if _, err := db.Exec(q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	insert := func(id, date, depth, length, location, site, format string, b1, b2 []byte) {
+		if _, err := db.Exec(`INSERT INTO dive_details VALUES (?, ?, ?, ?, ?, ?, 'Mark', '')`, id, date, depth, length, location, site); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(`INSERT INTO log_data VALUES (?, ?, ?, ?, '{"AverageDepth":11.5,"MinTemp":24.0}')`, id, format, b1, b2); err != nil {
+			t.Fatal(err)
+		}
+	}
+	insert("1", "2026-05-01 10:00:00", "20.3", "50", "Egypt - Red Sea", "Blue Hole", "sw-pnf", packShearwater(t, pnfDive()), nil)
+
+	header, _ := json.Marshal(map[string]any{"imperialUnits": false, "sampleRateMs": 10000})
+	// A record at time 0 sits between samples, as Shearwater Cloud writes them.
+	records, _ := json.Marshal([]map[string]any{
+		{"currentTime": 0, "currentDepth": 0.0},
+		{"currentTime": 10000, "currentDepth": 4.0, "waterTemp": 20, "currentNdl": 99, "fractionO2": 0.21},
+		{"currentTime": 0, "currentDepth": 0.0},
+		{"currentTime": 30000, "currentDepth": 9.0, "waterTemp": 19, "currentNdl": 50, "fractionO2": 0.21},
+	})
+	insert("2", "2021-09-03 12:00:00", "9.1", "20", "", "", "sw-clouddb", packShearwater(t, header), packShearwater(t, records))
+	db.Close()
+
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries, err := parseImportFile(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 2 {
+		t.Fatalf("entries = %d, want 2", len(entries))
+	}
+
+	pnf := entries[0]
+	if !pnf.DivedAt.Equal(time.Date(2026, 5, 1, 10, 0, 0, 0, time.UTC)) || *pnf.DurationMinutes != 1 {
+		t.Errorf("start, minutes = %v %v", pnf.DivedAt, *pnf.DurationMinutes)
+	}
+	if *pnf.Country != "Egypt" || *pnf.SiteName != "Blue Hole" || pnf.Buddies[0].Name != "Mark" {
+		t.Errorf("country, site, buddy = %v %v %v", *pnf.Country, *pnf.SiteName, pnf.Buddies)
+	}
+	if *pnf.MaxDepthM != 20.3 {
+		t.Errorf("max depth = %v, want the summary's finer 20.3", *pnf.MaxDepthM)
+	}
+	if n := len(pnf.ProfileSamples); n != 5 {
+		t.Fatalf("samples = %d, want 5", n)
+	}
+	s := pnf.ProfileSamples[1]
+	if s.OffsetSeconds != 20 || s.DepthM != 20 || *s.TemperatureC != 24 || *s.NDLSeconds != 900 {
+		t.Errorf("second sample = %+v", s)
+	}
+	if !reflect.DeepEqual(pnf.Gases, []Gas{{O2: 32}}) {
+		t.Errorf("gases = %v", pnf.Gases)
+	}
+
+	cloud := entries[1]
+	if n := len(cloud.ProfileSamples); n != 2 {
+		t.Fatalf("cloud samples = %d, want the 2 real ones", n)
+	}
+	if got := cloud.ProfileSamples[1].OffsetSeconds; got != 20 {
+		t.Errorf("second cloud sample at %d s, want 20: time counts samples, not records", got)
+	}
+	if *cloud.MinTemperatureC != 19 || !reflect.DeepEqual(cloud.Gases, []Gas{{O2: 21}}) {
+		t.Errorf("temperature, gases = %v %v", *cloud.MinTemperatureC, cloud.Gases)
+	}
+}
+
+func TestWallClock(t *testing.T) {
+	offset := 120
+	e := Entry{DivedAt: time.Date(2026, 5, 1, 8, 0, 0, 0, time.UTC), UTCOffsetMinutes: &offset}
+	if got := wallClock(e); !got.Equal(time.Date(2026, 5, 1, 10, 0, 0, 0, time.UTC)) {
+		t.Errorf("wall clock = %v, want 10:00", got)
+	}
+}

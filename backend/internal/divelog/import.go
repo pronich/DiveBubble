@@ -22,7 +22,7 @@ func parseImportFile(data []byte) ([]Entry, error) {
 	case looksLikeFIT(data):
 		return parseFIT(data)
 	case bytes.HasPrefix(data, sqliteMagic):
-		return parseDivingLogSQLite(data)
+		return parseSQLite(data)
 	case looksLikeXML(data):
 		dives, err := ParseUDDF(data)
 		if err != nil {

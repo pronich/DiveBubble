@@ -5,6 +5,7 @@ import (
 	"errors"
 	"math"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -24,6 +25,9 @@ type uddfDocument struct {
 			ID        string `xml:"id,attr"`
 			Name      string `xml:"name"`
 			Geography struct {
+				Address struct {
+					Country string `xml:"country"`
+				} `xml:"address"`
 				Latitude  *float64 `xml:"latitude"`
 				Longitude *float64 `xml:"longitude"`
 			} `xml:"geography"`
@@ -79,6 +83,7 @@ type ParsedDive struct {
 	DurationSecs   *float64
 	MinTempKelvin  *float64
 	SiteName       *string
+	Country        *string
 	Latitude       *float64
 	Longitude      *float64
 	ProfileSamples []ProfileSample
@@ -96,8 +101,10 @@ func ParseUDDF(data []byte) ([]ParsedDive, error) {
 	siteNames := map[string]string{}
 	siteLat := map[string]float64{}
 	siteLon := map[string]float64{}
+	siteCountries := map[string]string{}
 	for _, site := range doc.DiveSite.Site {
 		siteNames[site.ID] = site.Name
+		siteCountries[site.ID] = strings.TrimSpace(site.Geography.Address.Country)
 		if site.Geography.Latitude != nil {
 			siteLat[site.ID] = *site.Geography.Latitude
 		}
@@ -124,6 +131,9 @@ func ParseUDDF(data []byte) ([]ParsedDive, error) {
 			parsed, ok := parseDive(d, siteNames, siteLat, siteLon)
 			if ok {
 				parsed.Gases = diveGases(d, mixes)
+				if c := siteCountries[d.InformationBefore.Link.Ref]; c != "" {
+					parsed.Country = &c
+				}
 				dives = append(dives, parsed)
 			}
 		}
@@ -249,6 +259,7 @@ func (p ParsedDive) ToEntry() Entry {
 		MaxDepthM:      p.MaxDepthM,
 		AvgDepthM:      p.AvgDepthM,
 		SiteName:       p.SiteName,
+		Country:        p.Country,
 		Latitude:       p.Latitude,
 		Longitude:      p.Longitude,
 		ProfileSamples: p.ProfileSamples,

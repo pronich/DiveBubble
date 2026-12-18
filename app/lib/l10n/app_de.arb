@@ -278,7 +278,7 @@
   "couldNotDeleteWithError": "Löschen fehlgeschlagen: {error}",
   "addADiveManually": "Tauchgang manuell hinzufügen",
   "importADiveLogFile": "Logbuchdatei importieren",
-  "importFormatsSubtitle": "Garmin (FIT), UDDF, CSV oder ein Diving-Log-6-Export",
+  "importFormatsSubtitle": "Shearwater Cloud, Garmin (FIT), UDDF, CSV oder ein Diving-Log-6-Export",
   "csvColumnFormatTitle": "CSV-Spaltenformat",
   "csvColumnFormatBody": "Die erste Zeile muss eine Kopfzeile mit diesen Spaltennamen sein (beliebige Reihenfolge, nur \"date\" ist erforderlich):\n\ndate (JJJJ-MM-TT)\ntime (HH:MM)\ncountry\nsite\nmax_depth_m\navg_depth_m\nduration_min\nmin_temp_c\nnotes",
   "gotIt": "Verstanden",

@@ -278,7 +278,7 @@
   "couldNotDeleteWithError": "Не удалось удалить: {error}",
   "addADiveManually": "Добавить дайв вручную",
   "importADiveLogFile": "Импортировать файл дневника",
-  "importFormatsSubtitle": "Garmin (FIT), UDDF, CSV или экспорт Diving Log 6",
+  "importFormatsSubtitle": "Shearwater Cloud, Garmin (FIT), UDDF, CSV или экспорт Diving Log 6",
   "csvColumnFormatTitle": "Формат столбцов CSV",
   "csvColumnFormatBody": "Первая строка должна быть заголовком с этими названиями столбцов (в любом порядке, обязательна только \"date\"):\n\ndate (ГГГГ-ММ-ДД)\ntime (ЧЧ:ММ)\ncountry\nsite\nmax_depth_m\navg_depth_m\nduration_min\nmin_temp_c\nnotes",
   "gotIt": "Понятно",

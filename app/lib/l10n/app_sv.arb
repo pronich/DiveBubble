@@ -278,7 +278,7 @@
   "couldNotDeleteWithError": "Kunde inte ta bort: {error}",
   "addADiveManually": "Lägg till ett dyk manuellt",
   "importADiveLogFile": "Importera en dykloggfil",
-  "importFormatsSubtitle": "Garmin (FIT), UDDF, CSV eller en Diving Log 6-export",
+  "importFormatsSubtitle": "Shearwater Cloud, Garmin (FIT), UDDF, CSV eller en Diving Log 6-export",
   "csvColumnFormatTitle": "CSV-kolumnformat",
   "csvColumnFormatBody": "Första raden måste vara en rubrikrad med dessa kolumnnamn (valfri ordning, endast \"date\" krävs):\n\ndate (ÅÅÅÅ-MM-DD)\ntime (TT:MM)\ncountry\nsite\nmax_depth_m\navg_depth_m\nduration_min\nmin_temp_c\nnotes",
   "gotIt": "Uppfattat",

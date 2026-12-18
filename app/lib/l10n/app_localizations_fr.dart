@@ -963,7 +963,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importFormatsSubtitle =>
-      'Garmin (FIT), UDDF, CSV ou un export Diving Log 6';
+      'Shearwater Cloud, Garmin (FIT), UDDF, CSV ou un export Diving Log 6';
 
   @override
   String get csvColumnFormatTitle => 'Format des colonnes CSV';
