@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -43,6 +45,11 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
   final _site = TextEditingController();
   final _notes = TextEditingController();
   final _siteFocus = FocusNode();
+  final _countryFocus = FocusNode();
+  List<String> _sharedCountries = const [];
+  List<String> _sharedSites = const [];
+  String _sharedSitesFor = '';
+  Timer? _sitesLater;
   late List<DiveGas> _gases = widget.existing?.gases ?? const [_air];
   late List<DiveBuddy> _buddies = widget.existing?.buddies ?? const [];
   String? _newPhotoPath;
@@ -59,6 +66,28 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
     _time = TimeOfDay.fromDateTime(time);
     _site.addListener(() => setState(() {}));
     _siteFocus.addListener(() => setState(() {}));
+    _countryFocus.addListener(() => setState(() {}));
+    _country.addListener(_countryChanged);
+    widget.viewModel.divePlaces().then((names) {
+      if (mounted) setState(() => _sharedCountries = names);
+    });
+  }
+
+  // Sites other divers logged follow the country being typed, fetched once it settles.
+  void _countryChanged() {
+    setState(() {});
+    _sitesLater?.cancel();
+    final country = _country.text.trim();
+    if (country.toLowerCase() == _sharedSitesFor.toLowerCase()) return;
+    _sitesLater = Timer(const Duration(milliseconds: 400), () async {
+      final names = country.isEmpty ? const <String>[] : await widget.viewModel.divePlaces(country: country);
+      if (mounted && _country.text.trim() == country) {
+        setState(() {
+          _sharedSites = names;
+          _sharedSitesFor = country;
+        });
+      }
+    });
   }
 
   // Not initState: the numbers are written with the app language's own decimal separator.
@@ -84,6 +113,8 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
       c.dispose();
     }
     _siteFocus.dispose();
+    _countryFocus.dispose();
+    _sitesLater?.cancel();
     super.dispose();
   }
 
@@ -133,15 +164,21 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
               gap,
             ],
             _Field(
+              l10n.countryLabel,
+              TextField(
+                controller: _country,
+                focusNode: _countryFocus,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+              ),
+            ),
+            ..._countrySuggestions(theme),
+            gap,
+            _Field(
               l10n.siteLabel,
               TextField(controller: _site, focusNode: _siteFocus, textCapitalization: TextCapitalization.words),
             ),
             ..._siteSuggestions(l10n, theme),
-            gap,
-            _Field(
-              l10n.countryLabel,
-              TextField(controller: _country, textCapitalization: TextCapitalization.words),
-            ),
             gap,
             if (!locked) ...[
               _Pair(
@@ -236,17 +273,51 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
     return c == _temperature ? value > -5 && value < 50 : value > 0 && value < (c == _depth ? 350 : 1500);
   }
 
+  List<Widget> _countrySuggestions(ThemeData theme) {
+    if (!_countryFocus.hasFocus) return const [];
+    final countries = suggestCountries(widget.viewModel.diveLog, _country.text, shared: _sharedCountries);
+    final typed = _country.text.trim().toLowerCase();
+    if (countries.isEmpty || (countries.length == 1 && countries.first.toLowerCase() == typed)) return const [];
+    final scheme = theme.colorScheme;
+    return [
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final c in countries)
+            ActionChip(
+              avatar: Icon(Icons.public, size: 18, color: scheme.primary),
+              label: Text(c),
+              onPressed: () {
+                _country.text = c;
+                _siteFocus.requestFocus();
+              },
+            ),
+        ],
+      ),
+    ];
+  }
+
   List<Widget> _siteSuggestions(AppLocalizations l10n, ThemeData theme) {
     // Offered for an empty site and while typing one; a finished form shouldn't push its own fields down.
     if (!_siteFocus.hasFocus && (_site.text.isNotEmpty || widget.isEdit)) return const [];
-    final sites = suggestSites(widget.viewModel.diveLog, _site.text);
+    final country = _country.text.trim();
+    final shared = country.toLowerCase() == _sharedSitesFor.toLowerCase() ? _sharedSites : const <String>[];
+    final sites = suggestSites(
+      widget.viewModel.diveLog,
+      _site.text,
+      country: country,
+      shared: shared,
+      limit: country.isEmpty ? 3 : 5,
+    );
     final typed = _site.text.trim().toLowerCase();
     if (sites.isEmpty || (sites.length == 1 && sites.first.name.toLowerCase() == typed)) return const [];
     final scheme = theme.colorScheme;
     final secondary = theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: scheme.onSurfaceVariant);
     return [
       const SizedBox(height: 12),
-      Text(l10n.recentSitesLabel, style: secondary),
+      Text(country.isEmpty ? l10n.recentSitesLabel : l10n.sitesInCountryLabel(country), style: secondary),
       const SizedBox(height: 6),
       Material(
         color: scheme.surface,

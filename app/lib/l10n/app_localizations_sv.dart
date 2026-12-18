@@ -2321,4 +2321,9 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get importNeedsConnection =>
       'Ingen anslutning. Filer läses på vår server, så import kräver internet. Försök igen när du är online.';
+
+  @override
+  String sitesInCountryLabel(String country) {
+    return 'Platser i $country';
+  }
 }

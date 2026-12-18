@@ -138,6 +138,14 @@ class DiveLogApiService {
     if (res.statusCode != 204) throw _failure('requestComputer', res.statusCode, _extractError(res.body));
   }
 
+  /// Countries, or the sites in [country], that several divers logged.
+  Future<List<String>> fetchPlaces({String? country}) async {
+    final uri = Uri.parse('$baseUrl/dive-places').replace(queryParameters: {'country': ?country});
+    final res = await _client.get(uri).timeout(_timeout);
+    if (res.statusCode != 200) throw _failure('fetchPlaces', res.statusCode, _extractError(res.body));
+    return [for (final n in (jsonDecode(res.body) as Map<String, dynamic>)['names'] as List) n as String];
+  }
+
   Future<void> deleteEntry(String id) async {
     final res = await _client
         .delete(Uri.parse('$baseUrl/divelog/$id'), headers: await _authHeaders())

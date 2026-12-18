@@ -3923,6 +3923,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No connection. Files are read on our server, so import needs the internet. Try again when you\'re online.'**
   String get importNeedsConnection;
+
+  /// No description provided for @sitesInCountryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites in {country}'**
+  String sitesInCountryLabel(String country);
 }
 
 class _AppLocalizationsDelegate

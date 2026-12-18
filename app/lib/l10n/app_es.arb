@@ -635,5 +635,6 @@
   "guestDivesOnPhone": "{count, plural, one{1 inmersión está solo en este teléfono} other{{count} inmersiones están solo en este teléfono}}",
   "guestLogOnPhone": "Tu bitácora se queda en este teléfono",
   "guestAccountBody": "Una cuenta gratis las conserva al cambiar de teléfono y te permite vincular inmersiones con tus buddies, mostrar tu QR y compartir tu perfil.",
-  "importNeedsConnection": "Sin conexión. Los archivos se leen en nuestro servidor, así que la importación necesita internet. Inténtalo cuando tengas conexión."
+  "importNeedsConnection": "Sin conexión. Los archivos se leen en nuestro servidor, así que la importación necesita internet. Inténtalo cuando tengas conexión.",
+  "sitesInCountryLabel": "Sitios en {country}"
 }

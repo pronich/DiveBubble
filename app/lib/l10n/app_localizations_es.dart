@@ -2338,4 +2338,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get importNeedsConnection =>
       'Sin conexión. Los archivos se leen en nuestro servidor, así que la importación necesita internet. Inténtalo cuando tengas conexión.';
+
+  @override
+  String sitesInCountryLabel(String country) {
+    return 'Sitios en $country';
+  }
 }

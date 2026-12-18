@@ -2,18 +2,46 @@ import 'entities/dive_log_entry.dart';
 
 typedef DiveSite = ({String name, String? country});
 
-/// Sites from the diver's own log, latest first; [query] narrows them while typing.
-List<DiveSite> suggestSites(List<DiveLogEntry> newestFirst, String query, {int limit = 3}) {
+/// Sites from the diver's own log, latest first, then [shared] ones other divers logged; [query] narrows them while
+/// typing. With a [country] only its sites are offered.
+List<DiveSite> suggestSites(
+  List<DiveLogEntry> newestFirst,
+  String query, {
+  String country = '',
+  List<String> shared = const [],
+  int limit = 3,
+}) {
   final typed = query.trim().toLowerCase();
+  final inCountry = country.trim().toLowerCase();
   final seen = <String>{};
   final sites = <DiveSite>[];
+  void offer(String name, String? country) {
+    if (sites.length < limit && name.isNotEmpty && name.toLowerCase().contains(typed) && seen.add(name.toLowerCase())) {
+      sites.add((name: name, country: country));
+    }
+  }
+
   for (final e in newestFirst) {
-    final name = e.siteName?.trim() ?? '';
-    if (name.isEmpty || !name.toLowerCase().contains(typed) || !seen.add(name.toLowerCase())) continue;
-    sites.add((name: name, country: e.country));
-    if (sites.length == limit) break;
+    if (inCountry.isNotEmpty && e.country?.trim().toLowerCase() != inCountry) continue;
+    offer(e.siteName?.trim() ?? '', e.country);
+  }
+  for (final name in shared) {
+    offer(name, country.trim().isEmpty ? null : country.trim());
   }
   return sites;
+}
+
+/// Countries from the diver's own log, latest first, then [shared] ones; [query] matches the start of a word.
+List<String> suggestCountries(List<DiveLogEntry> newestFirst, String query, {List<String> shared = const [], int limit = 4}) {
+  final typed = query.trim().toLowerCase();
+  final seen = <String>{};
+  final out = <String>[];
+  for (final name in [for (final e in newestFirst) e.country?.trim() ?? '', ...shared]) {
+    if (out.length == limit) break;
+    if (name.isEmpty || !' ${name.toLowerCase()}'.contains(' $typed') || !seen.add(name.toLowerCase())) continue;
+    out.add(name);
+  }
+  return out;
 }
 
 typedef KnownBuddy = ({String name, int dives});

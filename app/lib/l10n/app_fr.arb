@@ -635,5 +635,6 @@
   "guestDivesOnPhone": "{count, plural, one{1 plongée est seulement sur ce téléphone} other{{count} plongées sont seulement sur ce téléphone}}",
   "guestLogOnPhone": "Ton carnet reste sur ce téléphone",
   "guestAccountBody": "Un compte gratuit les garde quand tu changes de téléphone, et te permet de lier des plongées avec tes buddies, montrer ton QR et partager ton profil.",
-  "importNeedsConnection": "Pas de connexion. Les fichiers sont lus sur notre serveur, l'import a donc besoin d'internet. Réessaie une fois en ligne."
+  "importNeedsConnection": "Pas de connexion. Les fichiers sont lus sur notre serveur, l'import a donc besoin d'internet. Réessaie une fois en ligne.",
+  "sitesInCountryLabel": "Sites : {country}"
 }

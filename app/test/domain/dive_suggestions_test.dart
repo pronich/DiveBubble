@@ -22,6 +22,18 @@ void main() {
     expect(suggestSites(log, 'jack').map((s) => s.name), ['Jackson Reef']);
   });
 
+  test('sites in a country: own ones first, then those other divers logged there', () {
+    final elsewhere = DiveLogEntry.manual(id: 'y', draft: DiveDraft(divedAt: DateTime.utc(2026), siteName: 'Gullmarsfjorden', country: 'Sweden'));
+    final sites = suggestSites([elsewhere, ...log], '', country: 'egypt', shared: ['Thistlegorm', 'shark reef'], limit: 5);
+    expect(sites.map((s) => s.name), ['Shark Reef', 'Jackson Reef', 'Ras Umm Sid', 'Yolanda', 'Thistlegorm']);
+    expect(suggestSites([elsewhere], '', country: 'Egypt', shared: ['Thistlegorm']).single.country, 'Egypt');
+  });
+
+  test('countries: own first, then shared, matched by the start of a word', () {
+    expect(suggestCountries(log, '', shared: ['Sweden', 'egypt', 'South Africa']), ['Egypt', 'Sweden', 'South Africa']);
+    expect(suggestCountries(log, 'af', shared: ['South Africa']), ['South Africa']);
+  });
+
   test('buddies: recent trip first, then frequent, then the rest by name', () {
     DiveLogEntry on(int daysAgo, List<String> buddies) => DiveLogEntry.manual(
       id: 'x',

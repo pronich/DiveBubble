@@ -66,6 +66,15 @@ class ProfileViewModel extends ChangeNotifier {
     }
   }
 
+  /// Places other divers logged; empty when offline, the diver's own log still suggests.
+  Future<List<String>> divePlaces({String? country}) async {
+    try {
+      return await _diveLogRepository!.places(country: country);
+    } catch (_) {
+      return const [];
+    }
+  }
+
   Profile? _profile;
   Profile? get profile => _profile;
 

@@ -426,6 +426,14 @@ class DiveLogRepository extends ChangeNotifier {
 
   Future<void> requestComputer(String model) => _service.requestComputer(model);
 
+  final _places = <String, List<String>>{};
+
+  /// Kept for the app's lifetime: these change slowly. A failed fetch is tried again next time.
+  Future<List<String>> places({String? country}) async {
+    final key = country?.trim().toLowerCase() ?? '';
+    return _places[key] ??= await _service.fetchPlaces(country: key.isEmpty ? null : country!.trim());
+  }
+
   Future<DiveLogImportResult> importFile(String filePath) async {
     final result = await _service.importFile(filePath);
     await refresh();

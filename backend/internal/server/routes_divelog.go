@@ -28,6 +28,7 @@ func registerDiveLogRoutes(mux *http.ServeMux, svc *divelog.Service, uploadSvc *
 	mux.HandleFunc("POST /divelog/import", withAuth(authIssuer, handleImportDiveLog(svc)))
 	// Open to guests too: they are the ones most likely to have a computer we don't read yet.
 	mux.HandleFunc("POST /computer-requests", optionalAuth(authIssuer, handleRequestComputer(svc)))
+	mux.HandleFunc("GET /dive-places", handleDivePlaces(svc))
 	mux.HandleFunc("PUT /divelog/{id}", withAuth(authIssuer, handleUpdateDiveLogEntry(svc)))
 	mux.HandleFunc("DELETE /divelog/{id}", withAuth(authIssuer, handleDeleteDiveLogEntry(svc)))
 	mux.HandleFunc("POST /divelog/{id}/photo", withAuth(authIssuer, handleUploadDiveLogPhoto(svc, uploadSvc)))
@@ -415,5 +416,26 @@ func handleRequestComputer(svc *divelog.Service) func(http.ResponseWriter, *http
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
+// handleDivePlaces suggests countries, or with ?country= the sites in one, from places several divers logged.
+func handleDivePlaces(svc *divelog.Service) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var (
+			names []string
+			err   error
+		)
+		if country := r.URL.Query().Get("country"); country != "" {
+			names, err = svc.Repo.SitesIn(r.Context(), country)
+		} else {
+			names, err = svc.Repo.Countries(r.Context())
+		}
+		if err != nil {
+			log.Printf("dive places: %v", err)
+			writeError(w, http.StatusInternalServerError, ErrCodeGeneric)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string][]string{"names": names})
 	}
 }

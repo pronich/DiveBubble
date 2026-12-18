@@ -635,5 +635,6 @@
   "guestDivesOnPhone": "{count, plural, one{1 dyk er kun på denne telefon} other{{count} dyk er kun på denne telefon}}",
   "guestLogOnPhone": "Din log bliver på denne telefon",
   "guestAccountBody": "En gratis konto gemmer dem, når du skifter telefon, og lader dig forbinde dyk med buddies, vise din QR og dele din profil.",
-  "importNeedsConnection": "Ingen forbindelse. Filer læses på vores server, så import kræver internet. Prøv igen, når du er online."
+  "importNeedsConnection": "Ingen forbindelse. Filer læses på vores server, så import kræver internet. Prøv igen, når du er online.",
+  "sitesInCountryLabel": "Steder i {country}"
 }

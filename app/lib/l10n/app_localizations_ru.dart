@@ -2366,4 +2366,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get importNeedsConnection =>
       'Нет соединения. Файлы читаются на нашем сервере, поэтому для импорта нужен интернет. Попробуйте, когда будете онлайн.';
+
+  @override
+  String sitesInCountryLabel(String country) {
+    return 'Места: $country';
+  }
 }

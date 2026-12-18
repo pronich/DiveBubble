@@ -2337,4 +2337,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get importNeedsConnection =>
       'Keine Verbindung. Dateien werden auf unserem Server gelesen, daher braucht der Import Internet. Versuch es wieder, wenn du online bist.';
+
+  @override
+  String sitesInCountryLabel(String country) {
+    return 'Tauchplätze in $country';
+  }
 }

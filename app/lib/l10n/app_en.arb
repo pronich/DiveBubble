@@ -2917,5 +2917,13 @@
   },
   "guestLogOnPhone": "Your log stays on this phone",
   "guestAccountBody": "A free account keeps them safe when you change phones, and lets you link dives with buddies, show your QR and share your profile.",
-  "importNeedsConnection": "No connection. Files are read on our server, so import needs the internet. Try again when you're online."
+  "importNeedsConnection": "No connection. Files are read on our server, so import needs the internet. Try again when you're online.",
+  "sitesInCountryLabel": "Sites in {country}",
+  "@sitesInCountryLabel": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  }
 }
