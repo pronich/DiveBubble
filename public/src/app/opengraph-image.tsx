@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 // Link-preview card for LinkedIn/Slack/iMessage etc. — root segment, so every page inherits it.
-export const alt = "DiveBubble: every dive is better with a buddy";
+export const alt = "DiveBubble: a dive log that stays simple";
 // Rendered at 2x: LinkedIn blurs a 1200x630 source badly when it recompresses the thumbnail.
 export const size = { width: 2400, height: 1260 };
 export const contentType = "image/png";
@@ -37,10 +37,10 @@ export default async function Image() {
           <span style={{ fontFamily: "Fraunces", fontSize: 128 }}>DiveBubble</span>
         </div>
         <div style={{ marginTop: 112, fontFamily: "Fraunces", fontSize: 152, lineHeight: 1.1 }}>
-          Every dive is better with a buddy.
+          A dive log that stays simple.
         </div>
         <div style={{ marginTop: 56, fontSize: 64, color: "rgba(255,255,255,0.75)" }}>
-          Organize dive trips, find your buddy, and split the costs.
+          Load dives from your computer, link them with buddies.
         </div>
       </div>
     ),

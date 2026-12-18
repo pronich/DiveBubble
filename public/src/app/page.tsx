@@ -5,24 +5,37 @@ import { Footer } from "@/components/Footer";
 
 const FEATURES = [
   {
-    title: "Organize",
-    body: "Create the trip, set the plan, and invite your dive buddies.",
+    title: "Load your dives",
+    body: "Shearwater over Bluetooth, or import from Garmin, Shearwater Cloud, UDDF and other logs.",
   },
   {
-    title: "Find buddies",
-    body: "See who's diving, their certs, and their experience before you go.",
+    title: "See every dive",
+    body: "Drag through the depth profile. Temperature, NDL and deco stops when your computer records them.",
   },
   {
-    title: "Coordinate",
-    body: "Share rides, gear, and the plan — right in the trip chat.",
+    title: "Dived together",
+    body: "Your buddy scans the dive's QR on the boat and it lands in their log. No internet needed.",
   },
   {
-    title: "Split expenses",
-    body: "Track who paid for what and settle up — no spreadsheets.",
+    title: "Share the dive",
+    body: "A picture over your photo or the depth chart, ready for any chat or story.",
   },
 ];
 
+// Mock depth profile for the hero card: minutes and metres, drawn upside down like in the app.
+const PROFILE = [
+  [0, 0], [2, 9], [4, 16], [6, 18.4], [12, 17], [18, 15], [24, 16.5], [30, 12],
+  [36, 10], [40, 6], [42, 5], [45, 5], [47, 0],
+];
+
+function profilePath(width: number, height: number) {
+  const pts = PROFILE.map(([t, d]) => `${((t / 47) * width).toFixed(1)},${((d / 20) * height).toFixed(1)}`);
+  return { line: `M${pts.join(" L")}`, area: `M0,0 L${pts.join(" L")} L${width},0 Z` };
+}
+
 export default function IndividualsPage() {
+  const { line, area } = profilePath(300, 90);
+
   return (
     <>
       <BubbleBackground />
@@ -32,14 +45,14 @@ export default function IndividualsPage() {
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             <div>
               <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white/70">
-                For divers
+                Dive log
               </span>
               <h1 className="mt-6 font-serif text-5xl font-semibold leading-tight sm:text-6xl">
-                Every dive is better with a buddy.
+                A dive log that stays simple.
               </h1>
               <p className="mt-6 max-w-md text-white/75">
-                DiveBubble is the simplest way to organize dive trips, find your buddy, coordinate every
-                detail, and split the costs — all in one calm little app.
+                Date, place, depth and time, and your notes, like in a paper logbook. Everything else comes from
+                your dive computer. Link dives with your buddies by QR, right on the boat.
               </p>
               <div className="mt-8">
                 <DownloadSection />
@@ -47,29 +60,39 @@ export default function IndividualsPage() {
             </div>
 
             <div className="rounded-2xl bg-white p-6 text-brand-blue shadow-xl">
-              <span className="text-xs font-semibold uppercase tracking-wide text-brand-blue/60">This weekend</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-brand-blue/60">Sat 14 Dec · Dive 128</span>
               <h2 className="mt-2 font-serif text-2xl font-semibold">Kelp Forest · Monterey</h2>
-              <p className="mt-1 text-sm text-brand-blue/70">Sat 8:00 · 4 divers going</p>
-              <div className="mt-4 flex gap-2">
-                {["A", "M", "J", "S"].map((letter) => (
-                  <div
-                    key={letter}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-blue/10 text-sm font-semibold"
-                  >
-                    {letter}
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                {[
+                  ["18.4 m", "Max depth"],
+                  ["47 min", "Time"],
+                  ["12 °C", "Water"],
+                ].map(([value, label]) => (
+                  <div key={label} className="rounded-xl bg-brand-blue/5 py-3">
+                    <div className="font-serif text-lg font-semibold">{value}</div>
+                    <div className="text-xs text-brand-blue/60">{label}</div>
                   </div>
                 ))}
               </div>
-              <div className="mt-4 rounded-xl bg-brand-blue/5 px-4 py-3 text-sm">
-                <span className="font-semibold">Alex</span> offered 2 seats from Frederiksberg.
+              <svg viewBox="0 0 300 90" preserveAspectRatio="none" className="mt-4 h-24 w-full" aria-hidden>
+                <path d={area} fill="currentColor" opacity={0.08} />
+                <path d={line} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              </svg>
+              <div className="mt-4 flex items-center gap-3 rounded-xl bg-brand-blue/5 px-4 py-3 text-sm">
+                <div className="flex -space-x-2">
+                  {["A", "M"].map((letter) => (
+                    <div
+                      key={letter}
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-blue/15 text-xs font-semibold ring-2 ring-white"
+                    >
+                      {letter}
+                    </div>
+                  ))}
+                </div>
+                <span>
+                  Dived with <span className="font-semibold">Alex</span> and <span className="font-semibold">Maria</span>
+                </span>
               </div>
-              <button
-                type="button"
-                disabled
-                className="mt-4 w-full rounded-full bg-brand-blue py-3 text-sm font-semibold text-white opacity-60"
-              >
-                Join dive
-              </button>
             </div>
           </div>
 

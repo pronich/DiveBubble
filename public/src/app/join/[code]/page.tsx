@@ -6,26 +6,21 @@ import { StoreBadge } from "@/components/StoreBadge";
 import { APP_LINKS_LIVE, APP_STORE_URL, GOOGLE_PLAY_URL } from "@/config/appLaunch";
 
 export const metadata: Metadata = {
-  title: "Trip Invite",
+  title: "Trip invite",
 };
 
-// Deliberately static, no backend lookup — the invite code itself (not this page) is what gets you in once the app opens it.
-export default async function JoinPage({ params }: { params: Promise<{ code: string }> }) {
-  const { code } = await params;
-
+// Old trip invite links still land here; trips are gone since 2.0, so it points to the dive log instead.
+export default function JoinPage() {
   return (
     <>
       <BubbleBackground />
       <main className="relative flex flex-1 items-center justify-center px-6 py-20">
         <div className="flex w-full max-w-sm flex-col items-center text-center">
           <Image src="/images/logo.png" alt="" width={72} height={72} className="rounded-2xl shadow-lg" />
-          <h1 className="mt-6 font-serif text-3xl font-semibold">You&apos;re invited</h1>
+          <h1 className="mt-6 font-serif text-3xl font-semibold">Trips have moved on</h1>
           <p className="mt-3 text-white/75">
-            Open DiveBubble, tap &ldquo;Join by code&rdquo;, and enter:
-          </p>
-
-          <p className="mt-6 rounded-2xl bg-white/10 px-6 py-3 font-mono text-2xl font-semibold tracking-[0.3em]">
-            {code.toUpperCase()}
+            This link was an invite to a dive trip. DiveBubble is now a simple dive log, and trips are no longer in
+            the app. Load dives from your computer and link them with your buddies by QR.
           </p>
 
           <div className="mt-10 hidden flex-col items-center gap-3 md:flex">

@@ -22,21 +22,21 @@ export const metadata: Metadata = {
     template: "%s — DiveBubble",
   },
   description:
-    "DiveBubble is the simplest way to organize dive trips, find your buddy, coordinate every detail, and split the costs.",
+    "DiveBubble is a simple dive log. Load dives from your dive computer and link them with your buddies.",
   // og:image/twitter:image come from opengraph-image.tsx; these supply the rest of the link-preview card.
   openGraph: {
     type: "website",
     siteName: "DiveBubble",
-    title: "DiveBubble: every dive is better with a buddy",
+    title: "DiveBubble: a dive log that stays simple",
     description:
-      "The simplest way to organize dive trips, find your buddy, coordinate every detail, and split the costs.",
+      "Load dives from your dive computer and link them with your buddies.",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "DiveBubble: every dive is better with a buddy",
+    title: "DiveBubble: a dive log that stays simple",
     description:
-      "The simplest way to organize dive trips, find your buddy, coordinate every detail, and split the costs.",
+      "Load dives from your dive computer and link them with your buddies.",
   },
 };
 
