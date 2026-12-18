@@ -2,7 +2,7 @@ import { BubbleBackground } from "@/components/BubbleBackground";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { LegalSection } from "@/components/LegalSection";
-import { COMPANY, SUPPORT_EMAIL } from "@/lib/constants";
+import { COMPANY, LEGAL_EFFECTIVE_DATE, SUPPORT_EMAIL } from "@/lib/constants";
 
 export default function TermsPage() {
   return (
@@ -15,8 +15,7 @@ export default function TermsPage() {
             Legal
           </span>
           <h1 className="mt-6 font-serif text-5xl font-semibold">Terms &amp; Conditions</h1>
-          <p className="mt-4 text-white/60">Effective date: 19 July 2026</p>
-          <p className="text-white/60">Last updated: 19 July 2026</p>
+          <p className="mt-4 text-white/60">Effective date: {LEGAL_EFFECTIVE_DATE}</p>
 
           <div className="mt-10 space-y-8 rounded-2xl bg-white p-8 text-brand-blue sm:p-10">
             <LegalSection
@@ -32,7 +31,7 @@ export default function TermsPage() {
                     `Website: ${COMPANY.website}`,
                   ],
                 },
-                { text: "These Terms apply to the DiveBubble mobile and web app and the DiveBubble Business workspace." },
+                { text: "These Terms apply to the DiveBubble mobile app and the pages on divebubble.io." },
                 {
                   text: "By creating an account or using DiveBubble, you agree to these Terms. If you are an EU consumer, these Terms do not limit statutory rights that cannot legally be excluded or waived.",
                 },
@@ -43,22 +42,20 @@ export default function TermsPage() {
             <LegalSection
               title="2. The service"
               paragraphs={[
-                {
-                  text: "DiveBubble helps divers discover and organise dive trips, communicate with other participants, coordinate transport and connect with dive centers.",
-                },
-                { text: "DiveBubble includes:" },
+                { text: "DiveBubble is a dive log. It lets you:" },
                 {
                   items: [
-                    "an Explore marketplace containing trips created by divers and dive centers",
-                    "Bubbles for trip participants, including group chat and transport coordination",
-                    "profiles containing diving experience and certifications",
-                    "DiveBubble Business, through which dive centers can manage staff, trips and Bubbles",
+                    "record dives by hand, load them from a supported dive computer or import them from files",
+                    "see each dive's depth profile and other data recorded by your dive computer",
+                    "link dives with your buddies by QR code and keep a buddy list",
+                    "keep a diver profile with your certifications and share it by QR code or link",
+                    "share a dive as a picture or a web page",
                   ],
                 },
                 {
-                  text: "A “Trip” is a published dive activity. A “Bubble” is the participant area connected to that Trip.",
+                  text: "You can use the dive log without an account; your dives are then stored only on your phone. Features that need our servers require an account.",
                 },
-                { text: "Features may change as DiveBubble develops." },
+                { text: "DiveBubble is free. Features may change as DiveBubble develops." },
               ]}
             />
 
@@ -69,10 +66,7 @@ export default function TermsPage() {
                   text: "You must be at least 18 years old to create or use a DiveBubble account. By creating an account, you confirm that you meet this requirement.",
                 },
                 {
-                  text: "Minors may participate in trips when represented or accompanied by a parent or legal guardian and where permitted by the trip organiser or dive center. The parent or guardian must coordinate through their own DiveBubble account.",
-                },
-                {
-                  text: "You may sign in using a supported authentication provider, such as Google or Apple. You are responsible for maintaining access to your authentication account and for activity conducted through your DiveBubble account.",
+                  text: "You may sign in with Google, Apple or an email code. You are responsible for keeping access to your sign-in method and for activity in your DiveBubble account.",
                 },
                 { text: "You must provide accurate information and must not impersonate another person." },
               ]}
@@ -81,104 +75,48 @@ export default function TermsPage() {
             <LegalSection
               title="4. Diving and safety"
               paragraphs={[
-                { text: "Diving involves inherent risks. DiveBubble is a coordination platform and is not:" },
+                { text: "Diving involves inherent risks. DiveBubble is a record of dives you have already made. It is not:" },
                 {
                   items: [
-                    "a dive operator",
-                    "a certifying agency",
-                    "a dive instructor",
-                    "a medical professional",
+                    "a dive computer or a dive planning tool",
+                    "a source of decompression or safety advice",
+                    "a certifying agency or a proof of certification",
+                    "a dive operator, instructor or medical professional",
                     "an emergency or rescue service",
                   ],
                 },
-                { text: "You are responsible for:" },
                 {
-                  items: [
-                    "diving within your training and experience",
-                    "verifying conditions, equipment and safety arrangements",
-                    "assessing your medical fitness",
-                    "following applicable laws and safety procedures",
-                    "complying with the organiser's or dive center's requirements",
-                    "verifying that a trip is suitable for you",
-                  ],
+                  text: "Dive data shown in DiveBubble comes from your dive computer, the files you import or what you type, and may be incomplete or inaccurate after transfer or conversion. Do not use it to plan dives or make decompression or safety decisions.",
                 },
                 {
-                  text: "Information shown in a DiveBubble profile, including certifications and experience, is self-reported unless expressly stated otherwise. DiveBubble does not verify certifications, medical fitness, parental authority or eligibility to participate.",
-                },
-                { text: "In an emergency, contact the appropriate emergency services directly." },
-              ]}
-            />
-
-            <LegalSection
-              title="5. Trips and organisers"
-              paragraphs={[
-                { text: "Trips may be created by individual divers or dive centers." },
-                { text: "Organisers are responsible for the information they publish and for establishing trip requirements, including:" },
-                {
-                  items: [
-                    "qualifications and experience",
-                    "equipment",
-                    "capacity",
-                    "meeting arrangements",
-                    "safety rules",
-                    "whether minors may participate",
-                  ],
+                  text: "Certifications, experience and dive counts in a profile are self-reported. DiveBubble does not verify them, and a dive center or another diver must not rely on them as proof of qualification.",
                 },
                 {
-                  text: "Creating or joining a Trip through DiveBubble does not guarantee that the trip will take place or that a participant will be accepted by the organiser.",
-                },
-                { text: "You must independently assess an organiser, dive center and trip before participating." },
-              ]}
-            />
-
-            <LegalSection
-              title="6. Dive centers and external bookings"
-              paragraphs={[
-                { text: "Dive centers using DiveBubble Business are responsible for their own:" },
-                {
-                  items: [
-                    "trips and services",
-                    "staff",
-                    "prices",
-                    "bookings",
-                    "cancellations and refunds",
-                    "customer communications",
-                    "safety and regulatory obligations",
-                  ],
-                },
-                {
-                  text: "DiveBubble may provide a booking code that allows a diver to join a Bubble after booking externally.",
-                },
-                {
-                  text: "Unless expressly stated otherwise, DiveBubble does not process trip payments or bookings and is not a party to a transaction between a diver and a dive center. Any external booking or payment is governed by the dive center's own terms and policies.",
-                },
-                {
-                  text: "DiveBubble does not guarantee the identity, qualifications, quality, conduct or safety of a dive center or individual organiser.",
+                  text: "You are responsible for diving within your training and experience, assessing your medical fitness and following applicable safety rules. In an emergency, contact the emergency services directly.",
                 },
               ]}
             />
 
             <LegalSection
-              title="7. Bubbles, chat and transport"
+              title="5. Buddies and shared dives"
               paragraphs={[
                 {
-                  text: "Joining a Bubble allows you to communicate with its participants. Relevant staff of a dive center may access Bubbles associated with that dive center.",
+                  text: "When you link a dive by QR code, the dive's details (but not your notes) are added to the other diver's log. They become your buddy only after confirming. A dive suggested from your buddy list is added only if the other diver accepts it.",
                 },
                 {
-                  text: "Messages and transport information are intended for trip coordination. You must not rely on DiveBubble as an emergency communication service.",
+                  text: "Once a dive is in another diver's log, it is their copy. Deleting your dive or your account does not remove it from their log.",
                 },
                 {
-                  text: "Transport arrangements are made directly between users. DiveBubble does not provide transport and is not responsible for drivers, vehicles, insurance, routes, costs, delays or passenger safety.",
+                  text: "Anyone who sees a dive's QR code or link can open that dive on the web. Only share it with people you want to see it.",
                 },
-                { text: "Use reasonable care before sharing a meeting place or other personal information." },
               ]}
             />
 
             <LegalSection
-              title="8. Your content"
+              title="6. Your content"
               paragraphs={[
                 {
-                  text: "You retain ownership of content you submit, including profile information, trip details, messages and photos.",
+                  text: "You retain ownership of content you submit, including your dive log, profile information, notes and photos.",
                 },
                 {
                   text: `You grant ${COMPANY.legalName} a non-exclusive, worldwide, royalty-free licence to host, store, reproduce, display and transmit that content only as necessary to:`,
@@ -202,7 +140,7 @@ export default function TermsPage() {
             />
 
             <LegalSection
-              title="9. Acceptable use"
+              title="7. Acceptable use"
               paragraphs={[
                 { text: "You must not:" },
                 {
@@ -217,19 +155,19 @@ export default function TermsPage() {
                     "interfere with the operation or security of DiveBubble",
                     "attempt to gain unauthorised access to accounts or systems",
                     "scrape, reverse engineer or overload the service, except where applicable law expressly permits an activity that cannot be restricted by contract",
-                    "use DiveBubble to arrange unsafe or unlawful activities",
+                    "link dives or send buddy requests to people who do not want them",
                   ],
                 },
               ]}
             />
 
             <LegalSection
-              title="10. Reporting and enforcement"
+              title="8. Reporting and enforcement"
               paragraphs={[
                 {
                   text: `If you believe content or conduct is illegal, unsafe or violates these Terms, contact ${SUPPORT_EMAIL} and provide enough information for us to identify and review it.`,
                 },
-                { text: "Where available, you may also use reporting or blocking tools within DiveBubble." },
+                { text: "You can also block another diver from their buddy page." },
                 { text: "We may review reports and take proportionate action, including:" },
                 {
                   items: [
@@ -240,12 +178,12 @@ export default function TermsPage() {
                     "notifying competent authorities where required by law",
                   ],
                 },
-                { text: "We are not required to monitor every private message or verify all user-submitted information." },
+                { text: "We are not required to monitor all content or verify all user-submitted information." },
               ]}
             />
 
             <LegalSection
-              title="11. Intellectual property"
+              title="9. Intellectual property"
               paragraphs={[
                 {
                   text: `DiveBubble, its software, design, branding and other materials provided by ${COMPANY.legalName} are owned by ${COMPANY.legalName} or its licensors.`,
@@ -257,7 +195,7 @@ export default function TermsPage() {
             />
 
             <LegalSection
-              title="12. Availability and changes to the service"
+              title="10. Availability and changes to the service"
               paragraphs={[
                 {
                   text: "We aim to provide a reliable service but do not guarantee that DiveBubble will always be available, uninterrupted or error-free.",
@@ -270,7 +208,7 @@ export default function TermsPage() {
             />
 
             <LegalSection
-              title="13. Suspension, termination and account deletion"
+              title="11. Suspension, termination and account deletion"
               paragraphs={[
                 { text: "You may stop using DiveBubble at any time. Deleting the app does not delete your account." },
                 {
@@ -290,19 +228,19 @@ export default function TermsPage() {
             />
 
             <LegalSection
-              title="14. Liability"
+              title="12. Liability"
               paragraphs={[
                 {
-                  text: `DiveBubble provides tools for discovery and coordination. ${COMPANY.legalName} does not organise or operate trips unless expressly stated otherwise.`,
+                  text: `DiveBubble is a tool for keeping a dive log. ${COMPANY.legalName} does not organise, supervise or operate dives.`,
                 },
                 { text: `To the extent permitted by law, ${COMPANY.legalName} is not responsible for:` },
                 {
                   items: [
-                    "the acts or omissions of users, organisers or dive centers",
-                    "the safety, quality or cancellation of a trip",
-                    "external bookings, payments or refunds",
-                    "transport arrangements between users",
+                    "the acts or omissions of other users",
+                    "decisions made on the basis of dive data shown in DiveBubble",
+                    "dive data that is incomplete or inaccurate after transfer from a dive computer or file",
                     "inaccurate user-submitted information",
+                    "loss of dives kept only on your phone without an account",
                     "indirect or consequential losses that were not reasonably foreseeable",
                   ],
                 },
@@ -314,7 +252,7 @@ export default function TermsPage() {
             />
 
             <LegalSection
-              title="15. Changes to these Terms"
+              title="13. Changes to these Terms"
               paragraphs={[
                 { text: "We may update these Terms to reflect changes to DiveBubble, our business or applicable law." },
                 {
@@ -325,7 +263,7 @@ export default function TermsPage() {
             />
 
             <LegalSection
-              title="16. Governing law and disputes"
+              title="14. Governing law and disputes"
               paragraphs={[
                 { text: "These Terms are governed by Danish law." },
                 {
@@ -338,14 +276,14 @@ export default function TermsPage() {
             />
 
             <LegalSection
-              title="17. Severability"
+              title="15. Severability"
               paragraphs={[
                 { text: "If any provision of these Terms is found invalid or unenforceable, the remaining provisions remain in effect." },
               ]}
             />
 
             <div>
-              <h2 className="font-serif text-xl font-semibold">18. Contact</h2>
+              <h2 className="font-serif text-xl font-semibold">16. Contact</h2>
               <p className="mt-2 text-sm text-brand-blue/70">
                 For questions concerning these Terms, contact{" "}
                 <a href={`mailto:${SUPPORT_EMAIL}`} className="underline underline-offset-2">
