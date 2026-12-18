@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../domain/certification_level.dart';
 import '../../../../domain/dive_links.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../profile/view_models/profile_view_model.dart';
@@ -59,7 +60,7 @@ class ShareProfilePage extends StatelessWidget {
                                     Text(
                                       [
                                         l10n.diveCountShort(viewModel.totalDiveCount),
-                                        if (level?.isNotEmpty ?? false) level!,
+                                        if (level?.isNotEmpty ?? false) certificationLevelAbbreviation(level),
                                       ].join(' · '),
                                       style: theme.textTheme.bodySmall?.copyWith(
                                         fontSize: 13,

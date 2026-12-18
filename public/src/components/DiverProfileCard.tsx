@@ -19,9 +19,19 @@ type WebProfile = {
   lastDiveAt?: string;
 };
 
-function Metric({ value, label, wide }: { value: string; label: string; wide?: boolean }) {
+// Same short names as the app; the list of certifications below keeps the full ones.
+const LEVEL_SHORT: Record<string, string> = {
+  "Open Water": "OWD",
+  "Advanced Open Water": "AOWD",
+  "Rescue Diver": "Rescue",
+  "Master Scuba Diver": "MSD",
+  Divemaster: "Dive Master",
+  Instructor: "Instructor",
+};
+
+function Metric({ value, label }: { value: string; label: string }) {
   return (
-    <div className={wide ? "col-span-2" : undefined}>
+    <div>
       <p className="font-serif text-2xl font-semibold leading-tight">{value}</p>
       <p className="text-sm text-[#536985]">{label}</p>
     </div>
@@ -80,8 +90,8 @@ export function DiverProfileCard({ id, onName }: { id: string; onName?: (name: s
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-4 rounded-2xl bg-white p-5 text-[#0C1F3F] shadow-lg">
-        {profile.certificationLevel && <Metric value={profile.certificationLevel} label="Level" wide />}
         <Metric value={String(profile.diveCount ?? 0)} label="Dives" />
+        {profile.certificationLevel && <Metric value={LEVEL_SHORT[profile.certificationLevel] ?? profile.certificationLevel} label="Level" />}
         {profile.maxDepthM != null && <Metric value={`${Math.round(profile.maxDepthM)} m`} label="Max depth" />}
         {lastDive && <Metric value={lastDive} label="Last dive" />}
       </div>

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../domain/certification_level.dart';
 import '../../../../domain/entities/profile.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'buddy_chip.dart';
@@ -79,7 +80,8 @@ class DiverSummaryCard extends StatelessWidget {
           Row(
             children: [
               Expanded(child: DiveMetric('$diveCount', l10n.divesLabel)),
-              if (level?.isNotEmpty ?? false) Expanded(flex: 2, child: DiveMetric(level!, l10n.level)),
+              if (level?.isNotEmpty ?? false)
+                Expanded(flex: 2, child: DiveMetric(certificationLevelAbbreviation(level), l10n.level)),
             ],
           ),
           if (text.isNotEmpty) ...[
