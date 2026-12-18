@@ -152,8 +152,10 @@ phone's setting; dark tokens (`AppColorsDark`) come from the dive log mockups. U
   One photo, gas and buddy names per dive. Offline-first: `DiveLogRepository` saves to the
   phone (`LocalStore`) and syncs later; the app picks the dive id, so resending is safe.
 - **Shearwater over Bluetooth**: `app/packages/dive_computer` (unmodified libdivecomputer, LGPL 2.1,
-  a C bridge and `universal_ble`). Reads only dives newer than the last load, completes entries typed
-  in by hand, and never stores the same dive twice (`computer_dive_id`). `lib/testing.dart` there has
+  a C bridge and `universal_ble`). The bridge reads the computer's dive list itself (libdivecomputer's internal
+  Shearwater calls, the library stays unmodified), the diver ticks dives, then only those are read. Completes entries
+  typed in by hand and never stores the same dive twice (`computer_dive_id`, or a start within 3 min, or within
+  20 min with matching length and depth from another computer: `SameDive` on the server, `isSameDive` in the app). `lib/testing.dart` there has
   a fake Peregrine with generated dives; never commit anyone's real dive data, this repo is public.
 - **Dived together (QR and buddies)**: a dive's QR is `divebubble.io/d/{entryId}#{data}` with the dive in
   the fragment, so scanning works offline; entries of one dive share a `group_id` the app makes up.
@@ -173,6 +175,10 @@ phone's setting; dark tokens (`AppColorsDark`) come from the dive log mockups. U
   reason on the sign-in sheet). On sign-in the next refresh moves them into the account, skipping dives it already
   has (same `computer_dive_id` or start time). "Which computer do you have?" on the load screen posts to
   `POST /computer-requests` (`computer_requests`, guests too) to pick the next Bluetooth computers.
+- **Site suggestions**: country comes first; `GET /dive-places` (no auth) lists countries, or with `?country=` the
+  sites in one, only those logged by at least 2 divers so nobody's private spot leaks.
+- **Live refresh**: the server publishes to Centrifugo's user-limited `diver:#{userId}` channel when a buddy links,
+  suggests or answers, and the app reloads the log (`RootShell._watchDiver`).
 - **Strings**: every new string goes into all seven ARB files (en, ru, es, de, da, sv, fr); the dive log
   strings were translated on 2026-12-18.
 
