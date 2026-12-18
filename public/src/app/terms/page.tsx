@@ -63,7 +63,7 @@ export default function TermsPage() {
               title="3. Eligibility and accounts"
               paragraphs={[
                 {
-                  text: "You must be at least 18 years old to create or use a DiveBubble account. By creating an account, you confirm that you meet this requirement.",
+                  text: "You must be at least 13 years old to create a DiveBubble account. If you are under 18, or under the age at which you can consent to online services in your country, a parent or guardian must agree to these Terms for you. By creating an account, you confirm that you meet these requirements.",
                 },
                 {
                   text: "You may sign in with Google, Apple or an email code. You are responsible for keeping access to your sign-in method and for activity in your DiveBubble account.",

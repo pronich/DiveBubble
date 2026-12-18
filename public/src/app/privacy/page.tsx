@@ -246,11 +246,16 @@ export default function PrivacyPage() {
             />
 
             <LegalSection
-              title="10. Age requirement"
+              title="10. Children and teenagers"
               paragraphs={[
-                { text: "DiveBubble accounts are available only to people aged 18 or older." },
                 {
-                  text: `We do not knowingly allow minors to create accounts. If you believe that a minor has created an account or given us personal data, contact ${SUPPORT_EMAIL}.`,
+                  text: "Many young people dive, so DiveBubble is open to anyone aged 13 or older. If you are younger than the age at which you can consent to online services in your country (between 13 and 16 in the EU, 13 in Denmark), you need permission from a parent or guardian to create an account.",
+                },
+                {
+                  text: "We do not knowingly allow children under 13 to create accounts. A diver under 13 can keep a log on the phone without an account, which sends nothing to us.",
+                },
+                {
+                  text: `If you believe that a child under 13, or a teenager without the required permission, has created an account or given us personal data, contact ${SUPPORT_EMAIL} and we will delete it. A parent or guardian can also exercise these rights on a minor's behalf.`,
                 },
               ]}
             />
