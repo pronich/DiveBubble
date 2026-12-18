@@ -3492,12 +3492,6 @@ abstract class AppLocalizations {
   /// **'{name} is in your buddies'**
   String buddyAdded(String name);
 
-  /// Title of the profile QR screen.
-  ///
-  /// In en, this message translates to:
-  /// **'My buddy code'**
-  String get myBuddyCodeTitle;
-
   /// Under the profile QR.
   ///
   /// In en, this message translates to:
@@ -3545,12 +3539,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The dive stays in your log, but it won\'t be linked to your buddies\' entries any more.'**
   String get leaveDiveConfirm;
-
-  /// Shows whose QR a dive came from.
-  ///
-  /// In en, this message translates to:
-  /// **'From {name}'**
-  String sharedByLabel(String name);
 
   /// Picker section of buddy accounts.
   ///

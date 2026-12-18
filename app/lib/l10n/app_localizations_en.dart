@@ -2043,9 +2043,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get myBuddyCodeTitle => 'My buddy code';
-
-  @override
   String get buddyCodeHint =>
       'Buddies add you with this QR.\nYou confirm every request.';
 
@@ -2076,11 +2073,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get leaveDiveConfirm =>
       'The dive stays in your log, but it won\'t be linked to your buddies\' entries any more.';
-
-  @override
-  String sharedByLabel(String name) {
-    return 'From $name';
-  }
 
   @override
   String get yourBuddiesLabel => 'Your buddies';

@@ -2618,10 +2618,6 @@
       }
     }
   },
-  "myBuddyCodeTitle": "My buddy code",
-  "@myBuddyCodeTitle": {
-    "description": "Title of the profile QR screen."
-  },
   "buddyCodeHint": "Buddies add you with this QR.\nYou confirm every request.",
   "@buddyCodeHint": {
     "description": "Under the profile QR."
@@ -2668,15 +2664,6 @@
   "leaveDiveConfirm": "The dive stays in your log, but it won't be linked to your buddies' entries any more.",
   "@leaveDiveConfirm": {
     "description": "Confirmation."
-  },
-  "sharedByLabel": "From {name}",
-  "@sharedByLabel": {
-    "description": "Shows whose QR a dive came from.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
   },
   "yourBuddiesLabel": "Your buddies",
   "@yourBuddiesLabel": {

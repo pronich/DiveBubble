@@ -13,7 +13,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get introSubtitle =>
-      'Crea viajes de buceo, conoce a tus buddies y organiza la logística juntos.';
+      'Una bitácora de buceo sencilla. Carga inmersiones desde tu ordenador y vincúlalas con tus buddies.';
 
   @override
   String get diveIn => 'Entrar';
@@ -768,7 +768,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get computerDataLockedNotice =>
-      'Depth, time and temperature came from your dive computer and can\'t be changed here.';
+      'La profundidad, el tiempo y la temperatura vienen de tu ordenador de buceo y no se pueden cambiar aquí.';
 
   @override
   String get dateLabel => 'Fecha';
@@ -960,7 +960,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get importFormatsSubtitle =>
-      'UDDF, CSV o una exportación de Diving Log 6';
+      'Garmin (FIT), UDDF, CSV o una exportación de Diving Log 6';
 
   @override
   String get csvColumnFormatTitle => 'Formato de columnas CSV';
@@ -1016,7 +1016,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get temperatureLabel => 'Temperatura';
 
   @override
-  String get dragToInspectHint => 'Desliza por el gráfico';
+  String get dragToInspectHint => 'Desliza sobre el perfil';
 
   @override
   String get done => 'Listo';
@@ -1544,32 +1544,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String newDiveTitle(int number) {
-    return 'New dive #$number';
+    return 'Nueva inmersión n.º $number';
   }
 
   @override
-  String get startTimeLabel => 'Start';
+  String get startTimeLabel => 'Inicio';
 
   @override
-  String get siteLabel => 'Site';
+  String get siteLabel => 'Punto de buceo';
 
   @override
-  String get recentSitesLabel => 'Recent sites';
+  String get recentSitesLabel => 'Puntos recientes';
 
   @override
-  String get depthMetersLabel => 'Depth, m';
+  String get depthMetersLabel => 'Profundidad, m';
 
   @override
-  String get diveTimeMinutesLabel => 'Time, min';
+  String get diveTimeMinutesLabel => 'Tiempo, min';
 
   @override
-  String get minTempFieldLabel => 'Min. temp, °C';
+  String get minTempFieldLabel => 'Temp. mín., °C';
 
   @override
-  String get gasOther => 'Other';
+  String get gasOther => 'Otro';
 
   @override
-  String get addPhotoAction => 'Photo';
+  String get addPhotoAction => 'Foto';
 
   @override
   String get addBuddyAction => 'Buddy';
@@ -1578,41 +1578,41 @@ class AppLocalizationsEs extends AppLocalizations {
   String get buddiesTitle => 'Buddies';
 
   @override
-  String get checkNumberError => 'Check this number';
+  String get checkNumberError => 'Revisa este número';
 
   @override
-  String get waitingToUpload => 'Saved on this phone, waiting to upload';
+  String get waitingToUpload => 'Guardada en el teléfono, pendiente de subir';
 
   @override
   String diveNotUploaded(String reason) {
-    return 'Not uploaded: $reason';
+    return 'No subida: $reason';
   }
 
   @override
   String get offlineNotice =>
-      'You\'re offline. New dives are saved on this phone.';
+      'No tienes conexión. Las nuevas inmersiones se guardan en el teléfono.';
 
   @override
-  String get chooseFromLibrary => 'Choose from library';
+  String get chooseFromLibrary => 'Elegir de la galería';
 
   @override
-  String get takeAPhoto => 'Take a photo';
+  String get takeAPhoto => 'Hacer una foto';
 
   @override
-  String get recentBuddiesLabel => 'Recent dives';
+  String get recentBuddiesLabel => 'Inmersiones recientes';
 
   @override
-  String get frequentBuddiesLabel => 'Most often';
+  String get frequentBuddiesLabel => 'Más frecuentes';
 
   @override
-  String get otherBuddiesLabel => 'Everyone else';
+  String get otherBuddiesLabel => 'Todos los demás';
 
   @override
-  String get searchOrAddBuddyHint => 'Search or add a name';
+  String get searchOrAddBuddyHint => 'Busca o añade un nombre';
 
   @override
   String addBuddyNamed(String name) {
-    return 'Add \"$name\"';
+    return 'Añadir «$name»';
   }
 
   @override
@@ -1620,142 +1620,144 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dives',
-      one: '$count dive',
+      other: '$count inmersiones',
+      one: '$count inmersión',
     );
     return '$_temp0';
   }
 
   @override
-  String get loadDivesTitle => 'Load dives';
+  String get loadDivesTitle => 'Cargar inmersiones';
 
   @override
-  String get searchingComputerTitle => 'Looking for your computer';
+  String get searchingComputerTitle => 'Buscando tu ordenador';
 
   @override
   String get searchingComputerBody =>
-      'Turn on Bluetooth on your Shearwater and keep it next to the phone';
+      'Activa el Bluetooth de tu Shearwater y mantenlo cerca del teléfono';
 
   @override
-  String get foundNearbyLabel => 'Found nearby';
+  String get foundNearbyLabel => 'Encontrado cerca';
 
   @override
-  String get tapToLoad => 'Tap to load dives';
+  String get tapToLoad => 'Toca para cargar inmersiones';
 
   @override
   String lastLoadedOn(String date) {
-    return 'Last loaded $date';
+    return 'Última carga: $date';
   }
 
   @override
-  String get anotherComputerTitle => 'Another computer';
+  String get anotherComputerTitle => 'Otro ordenador';
 
   @override
-  String get importFileAction => 'Import a file';
+  String get importFileAction => 'Importar un archivo';
 
   @override
-  String get computerNotFoundAction => 'It doesn\'t find my Shearwater';
+  String get computerNotFoundAction => 'No encuentra mi Shearwater';
 
   @override
-  String get whatToCheck => 'What to check';
+  String get whatToCheck => 'Qué revisar';
 
   @override
-  String get cantSeeComputerTitle => 'Can\'t see your Shearwater';
+  String get cantSeeComputerTitle => 'No se ve tu Shearwater';
 
   @override
-  String get couldNotConnectComputerTitle => 'Couldn\'t connect';
+  String get couldNotConnectComputerTitle => 'No se pudo conectar';
 
   @override
-  String get computerConnectionLostTitle => 'The connection was lost';
+  String get computerConnectionLostTitle => 'Se perdió la conexión';
 
   @override
-  String get bluetoothOffTitle => 'Bluetooth is off on this phone';
+  String get bluetoothOffTitle =>
+      'El Bluetooth está desactivado en este teléfono';
 
   @override
-  String get bluetoothNotAllowedTitle => 'Bluetooth is not allowed';
+  String get bluetoothNotAllowedTitle => 'El Bluetooth no está permitido';
 
   @override
   String get bluetoothNotSupportedTitle =>
-      'This phone has no Bluetooth for dive computers';
+      'Este teléfono no tiene Bluetooth para ordenadores de buceo';
 
   @override
-  String get oneOfThreeHelps => 'One of these three usually helps';
+  String get oneOfThreeHelps => 'Normalmente ayuda una de estas tres cosas';
 
   @override
-  String get tipTurnOnTitle => 'Turn on Bluetooth in the computer\'s menu';
+  String get tipTurnOnTitle => 'Activa el Bluetooth en el menú del ordenador';
 
   @override
-  String get tipTurnOnBody => 'It switches off by itself after a while';
+  String get tipTurnOnBody => 'Se apaga solo al cabo de un rato';
 
   @override
-  String get tipCloseAppsTitle => 'Close other dive apps';
+  String get tipCloseAppsTitle => 'Cierra otras apps de buceo';
 
   @override
-  String get tipCloseAppsBody => 'The computer talks to one app at a time';
+  String get tipCloseAppsBody => 'El ordenador solo habla con una app a la vez';
 
   @override
-  String get tipAllowTitle => 'Check Bluetooth on the phone';
+  String get tipAllowTitle => 'Revisa el Bluetooth del teléfono';
 
   @override
   String get tipAllowBody =>
-      'It should be on and allowed for DiveBubble in the phone settings';
+      'Debe estar activado y permitido para DiveBubble en los ajustes del teléfono';
 
   @override
-  String get openSettingsAction => 'Open settings';
+  String get openSettingsAction => 'Abrir ajustes';
 
   @override
-  String get stillStuckTitle => 'Didn\'t work?';
+  String get stillStuckTitle => '¿No ha funcionado?';
 
   @override
-  String get fromComputersAppBody => 'From your computer\'s own app';
+  String get fromComputersAppBody => 'Desde la app de tu ordenador';
 
   @override
-  String get recordByHandAction => 'Record by hand';
+  String get recordByHandAction => 'Anotar a mano';
 
   @override
-  String get computerDataLaterBody => 'The computer\'s data can be added later';
+  String get computerDataLaterBody =>
+      'Los datos del ordenador se pueden añadir después';
 
   @override
-  String get searchAgainAction => 'Search again';
+  String get searchAgainAction => 'Buscar de nuevo';
 
   @override
   String connectingTo(String name) {
-    return 'Connecting to $name';
+    return 'Conectando con $name';
   }
 
   @override
-  String get readingDivesTitle => 'Reading dives';
+  String get readingDivesTitle => 'Leyendo inmersiones';
 
   @override
   String divesReadCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dives read',
-      one: '$count dive read',
+      other: '$count inmersiones leídas',
+      one: '$count inmersión leída',
     );
     return '$_temp0';
   }
 
   @override
   String get keepComputerNear =>
-      'Keep the computer next to the phone. It takes about 10 seconds a dive.';
+      'Mantén el ordenador cerca del teléfono. Tarda unos 10 segundos por inmersión.';
 
   @override
   String get firstLoadHint =>
-      'Newest dives come first, so you can stop at any time.';
+      'Primero llegan las más recientes, así que puedes parar cuando quieras.';
 
   @override
-  String get stopReadingAction => 'Stop';
+  String get stopReadingAction => 'Parar';
 
   @override
   String newDivesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count new dives',
-      one: '$count new dive',
-      zero: 'No new dives',
+      other: '$count inmersiones nuevas',
+      one: '$count inmersión nueva',
+      zero: 'No hay inmersiones nuevas',
     );
     return '$_temp0';
   }
@@ -1765,131 +1767,132 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dives to complete',
-      one: '$count dive to complete',
+      other: '$count inmersiones por completar',
+      one: '$count inmersión por completar',
     );
     return '$_temp0';
   }
 
   @override
   String get restAlreadyInLog =>
-      'The rest are already in your log, so we skip them';
+      'Las demás ya están en tu bitácora, así que las saltamos';
 
   @override
   String get allDivesInLog =>
-      'Everything on this computer is already in your log';
+      'Todo lo de este ordenador ya está en tu bitácora';
 
   @override
   String get readingStoppedNotice =>
-      'You stopped before the end. This is what was read.';
+      'Paraste antes del final. Esto es lo que se leyó.';
 
   @override
   String get connectionLostNotice =>
-      'The connection was lost. This is what was read, load again to get the rest.';
+      'Se perdió la conexión. Esto es lo que se leyó, vuelve a cargar para obtener el resto.';
 
   @override
-  String get inLogWithoutChart => 'In your log, but without a chart';
+  String get inLogWithoutChart => 'En tu bitácora, pero sin perfil';
 
   @override
   String completesYourDive(int number) {
-    return 'Adds to your dive No. $number';
+    return 'Completa tu inmersión n.º $number';
   }
 
   @override
   String get completeDiveNote =>
-      'We\'ll add the chart and the computer\'s data. Place, photo, buddies and notes stay yours.';
+      'Añadiremos el perfil y los datos del ordenador. El lugar, la foto, los buddies y las notas siguen siendo tuyos.';
 
   @override
   String saveCount(int count) {
-    return 'Save: $count';
+    return 'Guardar: $count';
   }
 
   @override
-  String get checkAllDivesAction => 'Check all dives on the computer';
+  String get checkAllDivesAction =>
+      'Revisar todas las inmersiones del ordenador';
 
   @override
-  String get divesSavedTitle => 'Dives saved';
+  String get divesSavedTitle => 'Inmersiones guardadas';
 
   @override
   String get whereDidYouDive =>
-      'Where did you dive? You can also fill this in later.';
+      '¿Dónde buceaste? También puedes rellenarlo después.';
 
   @override
-  String get siteNameHint => 'Name';
+  String get siteNameHint => 'Nombre';
 
   @override
-  String get qrPageTitle => 'Dived together';
+  String get qrPageTitle => 'Buceamos juntos';
 
   @override
-  String get qrShowTab => 'Show QR';
+  String get qrShowTab => 'Mostrar QR';
 
   @override
-  String get qrScanTab => 'Scan';
+  String get qrScanTab => 'Escanear';
 
   @override
-  String get qrOtherDive => 'Other';
+  String get qrOtherDive => 'Otra';
 
   @override
   String get qrHint =>
-      'One code for the whole group.\nWorks without internet too.';
+      'Un código para todo el grupo.\nFunciona también sin internet.';
 
   @override
-  String get qrAlreadyInDive => 'Already in this dive';
+  String get qrAlreadyInDive => 'Ya en esta inmersión';
 
   @override
-  String get sendLinkAction => 'Send link';
+  String get sendLinkAction => 'Enviar enlace';
 
   @override
   String get qrNoDivesYet =>
-      'Log a dive first, then show its QR to your buddies.';
+      'Registra primero una inmersión y luego muestra su QR a tus buddies.';
 
   @override
-  String get qrScanPrompt => 'Point the camera at your buddy\'s QR';
+  String get qrScanPrompt => 'Apunta la cámara al QR de tu buddy';
 
   @override
-  String get qrScanSubtitle => 'A dive or a profile QR works';
+  String get qrScanSubtitle => 'Sirve un QR de inmersión o de perfil';
 
   @override
-  String get qrNotOurs => 'This QR isn\'t from DiveBubble';
+  String get qrNotOurs => 'Este QR no es de DiveBubble';
 
   @override
   String get qrCameraUnavailable =>
-      'Allow camera access in Settings to scan a QR.';
+      'Permite el acceso a la cámara en Ajustes para escanear un QR.';
 
   @override
-  String get chooseDiveTitle => 'Choose a dive';
+  String get chooseDiveTitle => 'Elige una inmersión';
 
   @override
-  String get diveFromBuddyTitle => 'Dive from a buddy';
+  String get diveFromBuddyTitle => 'Inmersión de un buddy';
 
   @override
   String sharesDiveWithYou(String name) {
-    return '$name shares a dive with you';
+    return '$name comparte una inmersión contigo';
   }
 
   @override
-  String get looksLikeSameDive => 'Looks like the same dive';
+  String get looksLikeSameDive => 'Parece la misma inmersión';
 
   @override
   String willBecomeDiveNumber(int number) {
-    return 'Will become your dive #$number';
+    return 'Será tu inmersión n.º $number';
   }
 
   @override
   String get sharedDiveEditHint =>
-      'You can adjust depth and time later: every diver has their own.';
+      'Puedes ajustar la profundidad y el tiempo después: cada buceador tiene los suyos.';
 
   @override
   String get sharedDivePrivacy =>
-      'People on the dive will see your profile and this dive: place, date, depth, time, chart and photo. Only you see your notes.';
+      'Quienes estuvieron en la inmersión verán tu perfil y esta inmersión: lugar, fecha, profundidad, tiempo, perfil y foto. Tus notas solo las ves tú.';
 
   @override
   String linkDivesBody(String name) {
-    return 'Your data won\'t change. $name will appear in your buddies, and you in theirs.';
+    return 'Tus datos no cambian. Tú y $name apareceréis en los buddies del otro.';
   }
 
   @override
-  String get compareYours => 'Yours';
+  String get compareYours => 'La tuya';
 
   @override
   String compareTheirs(String name) {
@@ -1897,61 +1900,62 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get compareStart => 'Start';
+  String get compareStart => 'Inicio';
 
   @override
-  String get compareDepth => 'Depth';
+  String get compareDepth => 'Profundidad';
 
   @override
-  String get compareTime => 'Time';
+  String get compareTime => 'Tiempo';
 
   @override
-  String get linkDivesAction => 'Link dives';
+  String get linkDivesAction => 'Vincular inmersiones';
 
   @override
-  String get differentDiveAction => 'It\'s a different dive';
+  String get differentDiveAction => 'Es otra inmersión';
 
   @override
-  String get addToMyLogAction => 'Add to my log';
+  String get addToMyLogAction => 'Añadir a mi bitácora';
 
   @override
-  String get declineAction => 'Decline';
+  String get declineAction => 'Rechazar';
 
   @override
-  String get ownDiveScanned => 'That\'s your own dive.';
+  String get ownDiveScanned => 'Es tu propia inmersión.';
 
   @override
-  String get ownProfileScanned => 'That\'s your own code.';
+  String get ownProfileScanned => 'Es tu propio código.';
 
   @override
-  String get diveAlreadyInLog => 'This dive is already linked in your log.';
+  String get diveAlreadyInLog =>
+      'Esta inmersión ya está vinculada en tu bitácora.';
 
   @override
   String couldNotOpenDive(String error) {
-    return 'Couldn\'t open the dive: $error';
+    return 'No se pudo abrir la inmersión: $error';
   }
 
   @override
-  String get diveAddedFromBuddy => 'Dive added to your log';
+  String get diveAddedFromBuddy => 'Inmersión añadida a tu bitácora';
 
   @override
-  String get divesLinked => 'Dives linked';
+  String get divesLinked => 'Inmersiones vinculadas';
 
   @override
   String buddyTaggedYou(String name) {
-    return '$name tagged you on a dive';
+    return '$name te ha etiquetado en una inmersión';
   }
 
   @override
-  String get viewAction => 'View';
+  String get viewAction => 'Ver';
 
   @override
   String buddyRequestsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count buddy requests',
-      one: '1 buddy request',
+      other: '$count solicitudes de buddy',
+      one: '1 solicitud de buddy',
     );
     return '$_temp0';
   }
@@ -1960,144 +1964,136 @@ class AppLocalizationsEs extends AppLocalizations {
   String get buddiesPageTitle => 'Buddies';
 
   @override
-  String get addToListAction => 'Add';
+  String get addToListAction => 'Añadir';
 
   @override
   String wantsToBeBuddy(String name) {
-    return '$name wants to add you as a buddy';
+    return '$name quiere añadirte como buddy';
   }
 
   @override
   String buddyRequestSentOn(String date) {
-    return 'Request from $date';
+    return 'Solicitud del $date';
   }
 
   @override
-  String get acceptBuddyAction => 'Add';
+  String get acceptBuddyAction => 'Añadir';
 
   @override
-  String get divedTogetherSection => 'Dived together';
+  String get divedTogetherSection => 'Buceamos juntos';
 
   @override
-  String get notDivedYetSection => 'Haven\'t dived together yet';
+  String get notDivedYetSection => 'Aún no habéis buceado juntos';
 
   @override
-  String get namedBuddiesSection => 'Added by name';
+  String get namedBuddiesSection => 'Añadidos por nombre';
 
   @override
   String divesTogether(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dives together',
-      one: '1 dive together',
+      other: '$count inmersiones juntos',
+      one: '1 inmersión juntos',
     );
     return '$_temp0';
   }
 
   @override
-  String get inviteAction => 'Invite';
+  String get inviteAction => 'Invitar';
 
   @override
   String inviteMessage(String link) {
-    return 'Let\'s keep our dive logs in DiveBubble and link our dives. Add me as a buddy: $link';
+    return 'Llevemos nuestras bitácoras en DiveBubble y vinculemos nuestras inmersiones. Añádeme como buddy: $link';
   }
 
   @override
-  String get noBuddiesYet => 'No buddies yet';
+  String get noBuddiesYet => 'Aún no tienes buddies';
 
   @override
   String get noBuddiesBody =>
-      'After a dive, show its QR to your buddies, or share your buddy code.';
+      'Después de una inmersión, muestra su QR a tus buddies o comparte tu código de buddy.';
 
   @override
-  String get diverProfileTitle => 'Diver profile';
+  String get diverProfileTitle => 'Perfil de buceador';
 
   @override
-  String get notDivedTogetherYet => 'You haven\'t dived together yet';
+  String get notDivedTogetherYet => 'Aún no habéis buceado juntos';
 
   @override
-  String get addBuddyStep1Title => 'You send a request';
+  String get addBuddyStep1Title => 'Envías una solicitud';
 
   @override
   String addBuddyStep1Body(String name) {
-    return '$name gets a notification';
+    return '$name recibe una notificación';
   }
 
   @override
   String addBuddyStep2Title(String name) {
-    return '$name confirms';
+    return '$name confirma';
   }
 
   @override
-  String get addBuddyStep2Body => 'Then you see each other\'s profiles';
+  String get addBuddyStep2Body => 'Entonces veis vuestros perfiles';
 
   @override
-  String get addBuddyStep3Title => 'Dive and tag each other';
+  String get addBuddyStep3Title => 'Bucead y etiquetaos';
 
   @override
-  String get addBuddyStep3Body => 'Pick from your list, no QR needed';
+  String get addBuddyStep3Body => 'Elige de tu lista, sin QR';
 
   @override
   String get logStaysClosed =>
-      'Your log stays closed until each of you opens it.';
+      'Tu bitácora sigue cerrada hasta que cada uno la abra.';
 
   @override
-  String get addToBuddiesAction => 'Add to buddies';
+  String get addToBuddiesAction => 'Añadir a buddies';
 
   @override
-  String get buddyRequestSent => 'Request sent';
+  String get buddyRequestSent => 'Solicitud enviada';
 
   @override
   String buddyAdded(String name) {
-    return '$name is in your buddies';
+    return '$name ya está en tus buddies';
   }
 
   @override
-  String get myBuddyCodeTitle => 'My buddy code';
-
-  @override
   String get buddyCodeHint =>
-      'Buddies add you with this QR.\nYou confirm every request.';
+      'Tus buddies te añaden con este QR.\nTú confirmas cada solicitud.';
 
   @override
-  String get scanBuddyQrAction => 'Scan a buddy\'s QR';
+  String get scanBuddyQrAction => 'Escanear el QR de un buddy';
 
   @override
   String buddyCodeShareText(String link) {
-    return 'Add me as a buddy on DiveBubble: $link';
+    return 'Añádeme como buddy en DiveBubble: $link';
   }
 
   @override
   String diveShareText(String link) {
-    return 'Our dive in DiveBubble: $link';
+    return 'Nuestra inmersión en DiveBubble: $link';
   }
 
   @override
-  String get removeBuddyAction => 'Remove from buddies';
+  String get removeBuddyAction => 'Quitar de buddies';
 
   @override
   String removeBuddyConfirm(String name) {
-    return 'Remove $name from your buddies? Dives you linked stay linked.';
+    return '¿Quitar a $name de tus buddies? Las inmersiones vinculadas siguen vinculadas.';
   }
 
   @override
-  String get leaveDiveAction => 'Leave this dive';
+  String get leaveDiveAction => 'Salir de esta inmersión';
 
   @override
   String get leaveDiveConfirm =>
-      'The dive stays in your log, but it won\'t be linked to your buddies\' entries any more.';
+      'La inmersión sigue en tu bitácora, pero ya no estará vinculada a las de tus buddies.';
 
   @override
-  String sharedByLabel(String name) {
-    return 'From $name';
-  }
+  String get yourBuddiesLabel => 'Tus buddies';
 
   @override
-  String get yourBuddiesLabel => 'Your buddies';
-
-  @override
-  String get getsDiveSuggested => 'Gets the dive suggested';
+  String get getsDiveSuggested => 'Recibirá la inmersión como sugerencia';
 
   @override
   String get qrAction => 'QR';
@@ -2107,9 +2103,9 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
-      zero: 'Nobody yet',
+      other: '$count personas',
+      one: '1 persona',
+      zero: 'Nadie todavía',
     );
     return '$_temp0';
   }
@@ -2119,8 +2115,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count requests',
-      one: '1 request',
+      other: '$count solicitudes',
+      one: '1 solicitud',
     );
     return '$_temp0';
   }
@@ -2132,147 +2128,150 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String showAllCount(int count) {
-    return 'Show all $count';
+    return 'Ver las $count';
   }
 
   @override
-  String get suggestedLabel => 'Suggested';
+  String get suggestedLabel => 'Sugerido';
 
   @override
-  String get showProfileAction => 'Show profile';
+  String get showProfileAction => 'Mostrar perfil';
 
   @override
-  String get addLevelRow => 'Add your level';
+  String get addLevelRow => 'Añade tu nivel';
 
   @override
   String gearItemsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
-      zero: 'Nothing added yet',
+      other: '$count elementos',
+      one: '1 elemento',
+      zero: 'Nada todavía',
     );
     return '$_temp0';
   }
 
   @override
-  String get privacyTitle => 'Who sees what';
+  String get privacyTitle => 'Quién ve qué';
 
   @override
-  String get privacyRowSubtitle => 'Profile, log and name in links';
+  String get privacyRowSubtitle => 'Perfil, bitácora y nombre en enlaces';
 
   @override
-  String get settingsTitle => 'Settings';
+  String get settingsTitle => 'Ajustes';
 
   @override
-  String get settingsRowSubtitle => 'Language, notifications, account';
+  String get settingsRowSubtitle => 'Idioma, notificaciones, cuenta';
 
   @override
-  String get privacyProfileSection => 'My profile';
+  String get privacyProfileSection => 'Mi perfil';
 
   @override
   String get privacyBuddiesOption => 'Buddies';
 
   @override
-  String get privacyProfileBuddiesHint => 'Everyone in your buddy list';
+  String get privacyProfileBuddiesHint => 'Todos en tu lista de buddies';
 
   @override
-  String get privacyAnyoneWithLink => 'Anyone with the link';
+  String get privacyAnyoneWithLink => 'Cualquiera con el enlace';
 
   @override
-  String get privacyAnyoneWithLinkHint => 'Handy for showing a dive center';
+  String get privacyAnyoneWithLinkHint =>
+      'Útil para enseñarlo en un centro de buceo';
 
   @override
-  String get privacyLogSection => 'My log';
+  String get privacyLogSection => 'Mi bitácora';
 
   @override
-  String get privacyOnlyMe => 'Only me';
+  String get privacyOnlyMe => 'Solo yo';
 
   @override
-  String get privacyOnlyMeHint => 'Buddies see only the dives you did together';
+  String get privacyOnlyMeHint =>
+      'Los buddies solo ven las inmersiones que hicisteis juntos';
 
   @override
-  String get privacyLogBuddiesHint => 'All my dives, without notes';
+  String get privacyLogBuddiesHint => 'Todas mis inmersiones, sin notas';
 
   @override
-  String get linkNameLabel => 'Name in links';
+  String get linkNameLabel => 'Nombre en enlaces';
 
   @override
   String get linkNameHint =>
-      'People you give a link or a QR see it in a browser. A nickname works too.';
+      'Quien recibe tu enlace o QR lo ve en el navegador. También vale un apodo.';
 
   @override
   String get couldNotSave =>
-      'Couldn\'t save. Check the connection and try again.';
+      'No se pudo guardar. Revisa la conexión e inténtalo de nuevo.';
 
   @override
-  String get openInBrowserTitle => 'Open in a browser';
+  String get openInBrowserTitle => 'Abrir en el navegador';
 
   @override
-  String get openInBrowserSubtitle => 'To show your profile to a dive center';
+  String get openInBrowserSubtitle =>
+      'Para enseñar tu perfil en un centro de buceo';
 
   @override
-  String get browserShowsTitle => 'What a browser shows';
+  String get browserShowsTitle => 'Qué muestra el navegador';
 
   @override
   String get browserShowsProfile =>
-      'Name from links, city, languages, level, certifications, dive count, max depth and last dive date. Your log and certificate numbers stay hidden.';
+      'Nombre de los enlaces, ciudad, idiomas, nivel, certificaciones, número de inmersiones, profundidad máxima y fecha de la última. Tu bitácora y los números de certificación quedan ocultos.';
 
   @override
   String get browserShowsName =>
-      'Only the name from links and an invitation to install the app.';
+      'Solo el nombre de los enlaces y una invitación a instalar la app.';
 
   @override
-  String get seeHowItLooks => 'See how it looks';
+  String get seeHowItLooks => 'Ver cómo queda';
 
   @override
   String buddyLogSection(String name) {
-    return '$name\'s log';
+    return 'Bitácora de $name';
   }
 
   @override
-  String get shareDiveTitle => 'Share dive';
+  String get shareDiveTitle => 'Compartir inmersión';
 
   @override
-  String get shareCardPhoto => 'Photo';
+  String get shareCardPhoto => 'Foto';
 
   @override
-  String get shareCardChart => 'Chart';
+  String get shareCardChart => 'Perfil';
 
   @override
-  String get buddyNamesOnCard => 'Buddy names on the card';
+  String get buddyNamesOnCard => 'Nombres de buddies en la tarjeta';
 
   @override
-  String get hiddenByDefault => 'Hidden by default';
+  String get hiddenByDefault => 'Ocultos por defecto';
 
   @override
-  String get shareImageAction => 'Share image';
+  String get shareImageAction => 'Compartir imagen';
 
   @override
-  String get divedTogetherShowQr => 'Dived together? Show QR';
+  String get divedTogetherShowQr => '¿Buceasteis juntos? Mostrar QR';
 
   @override
-  String get cardDepthLabel => 'depth';
+  String get cardDepthLabel => 'profundidad';
 
   @override
-  String get cardTimeLabel => 'time';
+  String get cardTimeLabel => 'tiempo';
 
   @override
-  String get cardWaterLabel => 'water';
+  String get cardWaterLabel => 'agua';
 
   @override
   String cardTogether(String names) {
-    return 'Together: $names';
+    return 'Juntos: $names';
   }
 
   @override
-  String get garminImportTitle => 'Dives from a Garmin watch';
+  String get garminImportTitle => 'Inmersiones de un reloj Garmin';
 
   @override
   String get garminImportBody =>
-      'Open the dive on connect.garmin.com in a browser, click the gear icon and choose Export Original. Then import the downloaded file here, or share it to DiveBubble from your phone.';
+      'Abre la inmersión en connect.garmin.com en el navegador, pulsa el engranaje y elige Exportar original. Luego importa el archivo aquí o compártelo con DiveBubble desde el teléfono.';
 
   @override
-  String get openSourceLicenses => 'Open source licenses';
+  String get openSourceLicenses => 'Licencias de código abierto';
 }
