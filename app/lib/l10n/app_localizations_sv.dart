@@ -16,7 +16,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'En enkel dyklogg. Hämta dyk från din dator och koppla ihop dem med dina buddies.';
 
   @override
-  String get diveIn => 'Kom igång';
+  String get diveIn => 'Logga in';
 
   @override
   String get skipForNow => 'Hoppa över';

@@ -16,7 +16,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein einfaches Logbuch. Lade Tauchgänge vom Computer und verknüpfe sie mit deinen Buddys.';
 
   @override
-  String get diveIn => 'Loslegen';
+  String get diveIn => 'Anmelden';
 
   @override
   String get skipForNow => 'Später';

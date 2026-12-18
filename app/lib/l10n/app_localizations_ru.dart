@@ -16,7 +16,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Простой дайв-лог. Загружайте дайвы с компьютера и связывайте их с бадди.';
 
   @override
-  String get diveIn => 'Погнали';
+  String get diveIn => 'Войти';
 
   @override
   String get skipForNow => 'Пропустить';

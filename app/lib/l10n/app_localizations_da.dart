@@ -16,7 +16,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'En enkel dykkerlog. Hent dyk fra din computer, og forbind dem med dine buddies.';
 
   @override
-  String get diveIn => 'Kom i gang';
+  String get diveIn => 'Log ind';
 
   @override
   String get skipForNow => 'Spring over';

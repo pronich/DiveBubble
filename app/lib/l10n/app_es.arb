@@ -2,7 +2,7 @@
   "@@locale": "es",
   "appTitle": "DiveBubble",
   "introSubtitle": "Una bitácora de buceo sencilla. Carga inmersiones desde tu ordenador y vincúlalas con tus buddies.",
-  "diveIn": "Entrar",
+  "diveIn": "Iniciar sesión",
   "skipForNow": "Omitir por ahora",
   "signIn": "Iniciar sesión",
   "enterYourEmail": "Introduce tu correo",

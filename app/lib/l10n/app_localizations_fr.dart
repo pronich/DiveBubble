@@ -16,7 +16,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un carnet de plongée simple. Charge tes plongées depuis ton ordinateur et lie-les à tes buddies.';
 
   @override
-  String get diveIn => 'C\'est parti';
+  String get diveIn => 'Connexion';
 
   @override
   String get skipForNow => 'Plus tard';

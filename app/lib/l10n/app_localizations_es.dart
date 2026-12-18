@@ -16,7 +16,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Una bitácora de buceo sencilla. Carga inmersiones desde tu ordenador y vincúlalas con tus buddies.';
 
   @override
-  String get diveIn => 'Entrar';
+  String get diveIn => 'Iniciar sesión';
 
   @override
   String get skipForNow => 'Omitir por ahora';
