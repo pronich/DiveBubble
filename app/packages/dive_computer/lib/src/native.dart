@@ -296,8 +296,7 @@ ComputerDive parseDive(String id, int model, Uint8List raw) {
             seconds: s.time.round(),
             depth: s.depth,
             temperature: s.temperature.isNaN ? null : s.temperature,
-            // dc_deco_type_t: 0 is NDL, 2 is a deco stop; the others are optional stops.
-            // The first point says 0 min left before the computer has worked it out.
+            // Deco type 0 is NDL and 2 a deco stop; the first point's 0 min is not worked out yet.
             ndl: s.decoType == 0 && !(i == 0 && s.decoTime == 0) ? s.decoTime : null,
             stop: s.decoType == 2 ? s.decoDepth : null,
           ),

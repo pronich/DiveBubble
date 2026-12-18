@@ -54,8 +54,7 @@ List<NewComputerDive> newComputerDives(List<ComputerDive> dives, int serial, Lis
   ];
 }
 
-/// A dive the log already has with a chart: nearly the same start, or a start a little apart with a matching
-/// length and depth (from another computer on the same dive). Mirrors the server's SameDive.
+/// A dive the log already has with a chart, from this or another computer; mirrors the server's SameDive.
 bool isSameDive(ComputerDive dive, DiveLogEntry entry) => _same(dive.start, dive.seconds, dive.maxDepth, entry);
 
 /// A dive in the computer's list that the log already has, so it isn't offered for loading.

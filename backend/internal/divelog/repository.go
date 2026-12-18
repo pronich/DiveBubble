@@ -111,16 +111,15 @@ func (r *Repository) Create(ctx context.Context, e Entry, onConflictSkip bool) (
 	return out, true, nil
 }
 
-// NearbyDives lists this diver's dives starting within window of wallClock, compared as wall clocks (the time on the
-// diver's wrist), since files and computers often know no time zone.
-func (r *Repository) NearbyDives(ctx context.Context, userID uuid.UUID, wallClock time.Time, window time.Duration) ([]DiveShape, error) {
+// NearbyDives compares wall clocks; a dive saved without a zone is read in the file's own offset, as an instant.
+func (r *Repository) NearbyDives(ctx context.Context, userID uuid.UUID, wallClock time.Time, offsetMinutes int, window time.Duration) ([]DiveShape, error) {
 	rows, err := r.DB.QueryContext(ctx, `
-		SELECT id, dived_at + make_interval(mins => COALESCE(utc_offset_minutes, 0)), max_depth_m, duration_minutes,
+		SELECT id, dived_at + make_interval(mins => COALESCE(utc_offset_minutes, $4)), max_depth_m, duration_minutes,
 			jsonb_array_length(COALESCE(profile_samples, '[]'::jsonb)) > 0, utc_offset_minutes
 		FROM dive_log_entries
 		WHERE user_id = $1
-		  AND dived_at + make_interval(mins => COALESCE(utc_offset_minutes, 0)) BETWEEN $2 AND $3
-	`, userID, wallClock.Add(-window), wallClock.Add(window))
+		  AND dived_at + make_interval(mins => COALESCE(utc_offset_minutes, $4)) BETWEEN $2 AND $3
+	`, userID, wallClock.Add(-window), wallClock.Add(window), offsetMinutes)
 	if err != nil {
 		return nil, err
 	}
@@ -165,8 +164,7 @@ func (r *Repository) Update(ctx context.Context, id uuid.UUID, e Entry) (Entry, 
 	return out, nil
 }
 
-// AddChart gives a dive logged without a chart the one a file brought, with what the computer measured. The diver's
-// own words (site, country, notes, buddies) stay; empty ones are filled from the file.
+// AddChart puts a file's chart and measurements on a chartless dive, keeping the diver's own site, notes and buddies.
 func (r *Repository) AddChart(ctx context.Context, id uuid.UUID, e Entry) (bool, error) {
 	samplesJSON, err := nullableJSON(e.ProfileSamples)
 	if err != nil {

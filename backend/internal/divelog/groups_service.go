@@ -8,15 +8,19 @@ import (
 	"github.com/google/uuid"
 )
 
-// afterSave links the diver with everyone in the dive's group and suggests the dive to buddies tagged on it.
-func (s *Service) afterSave(ctx context.Context, e Entry) (Entry, error) {
+// afterSave links the diver with a group they just [joined] and suggests the dive to buddies tagged on it.
+func (s *Service) afterSave(ctx context.Context, e Entry, joined bool) (Entry, error) {
 	var inGroup []uuid.UUID
 	if e.GroupID.Valid {
 		others, err := s.Repo.groupUserIDs(ctx, e.GroupID.UUID, e.UserID)
 		if err != nil {
 			return Entry{}, err
 		}
-		for _, other := range others {
+		inGroup = others
+	}
+	// Only on joining: a later edit must not bring back a buddy someone removed.
+	if joined && len(inGroup) > 0 {
+		for _, other := range inGroup {
 			if err := s.Repo.linkBuddies(ctx, e.UserID, other); err != nil {
 				return Entry{}, err
 			}
@@ -24,8 +28,7 @@ func (s *Service) afterSave(ctx context.Context, e Entry) (Entry, error) {
 		if err := s.Repo.dropProposalsInGroup(ctx, e.UserID, e.GroupID.UUID); err != nil {
 			return Entry{}, err
 		}
-		inGroup = others
-		s.changed(ctx, others...)
+		s.changed(ctx, inGroup...)
 	}
 
 	var tagged []uuid.UUID

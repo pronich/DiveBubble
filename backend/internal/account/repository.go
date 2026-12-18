@@ -47,6 +47,9 @@ func (r *Repository) DeleteAccount(ctx context.Context, userID uuid.UUID) error 
 			certification_photo_url = NULL,
 			certification_verified = false,
 			languages = '',
+			link_name = NULL,
+			profile_visibility = DEFAULT,
+			log_visibility = DEFAULT,
 			deleted_at = now()
 		WHERE id = $1
 	`, userID); err != nil {
@@ -70,6 +73,10 @@ func (r *Repository) DeleteAccount(ctx context.Context, userID uuid.UUID) error 
 	}
 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM dive_proposals WHERE to_user_id = $1`, userID); err != nil {
+		return err
+	}
+
+	if _, err := tx.ExecContext(ctx, `DELETE FROM push_tokens WHERE user_id = $1`, userID); err != nil {
 		return err
 	}
 

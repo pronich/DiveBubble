@@ -34,6 +34,13 @@ func (r *Repository) Get(ctx context.Context, userID uuid.UUID) (Profile, error)
 	return scanProfile(row)
 }
 
+// IsActive is false for an unknown or deleted account.
+func (r *Repository) IsActive(ctx context.Context, userID uuid.UUID) (bool, error) {
+	var active bool
+	err := r.DB.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM users WHERE id = $1 AND deleted_at IS NULL)`, userID).Scan(&active)
+	return active, err
+}
+
 // UpdateParams uses pointers so a nil field is left unchanged rather than cleared.
 type UpdateParams struct {
 	DisplayName           *string

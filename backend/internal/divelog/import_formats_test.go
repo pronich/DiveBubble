@@ -213,3 +213,54 @@ func TestSameDive(t *testing.T) {
 		t.Error("two 10 min dives 12 min apart don't overlap, so they are two dives")
 	}
 }
+
+// divingLogFile builds a made-up Diving Log 6 export; [full] adds gas columns and a Place table with coordinates.
+func divingLogFile(t *testing.T, full bool) []byte {
+	path := filepath.Join(t.TempDir(), "divinglog.sql")
+	db, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	extra := ""
+	if full {
+		extra = ", O2 REAL, He REAL, PlaceID INTEGER"
+	}
+	queries := []string{`CREATE TABLE Logbook (Divedate TEXT, Entrytime TEXT, Country TEXT, Place TEXT, Divetime REAL, Depth REAL,
+		DepthAvg REAL, Watertemp REAL, Profile TEXT, Profile2 TEXT, ProfileInt INTEGER` + extra + `)`}
+	if full {
+		queries = append(queries,
+			`CREATE TABLE Place (ID INTEGER, Lat TEXT, Lon TEXT)`,
+			`INSERT INTO Place VALUES (1, '27°15''0.0"N', '33°49''48"E')`,
+			`INSERT INTO Logbook VALUES ('2026-05-01', '10:15', 'Egypt', 'Blue Hole', 42, 28.6, 14, 24, NULL, NULL, NULL, 32, 0, 1)`)
+	} else {
+		queries = append(queries, `INSERT INTO Logbook VALUES ('2026-05-01', '10:15', 'Egypt', 'Blue Hole', 42, 28.6, 14, 24, NULL, NULL, NULL)`)
+	}
+	for _, q := range queries {
+		if _, err := db.Exec(q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	db.Close()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+func TestParseDivingLogSQLite(t *testing.T) {
+	for _, full := range []bool{true, false} {
+		entries, err := parseImportFile(divingLogFile(t, full))
+		if err != nil {
+			t.Fatalf("full=%v: %v", full, err)
+		}
+		e := entries[0]
+		if !e.DivedAt.Equal(time.Date(2026, 5, 1, 10, 15, 0, 0, time.UTC)) || *e.SiteName != "Blue Hole" || *e.MaxDepthM != 28.6 {
+			t.Errorf("full=%v: start, site, depth = %v %v %v", full, e.DivedAt, *e.SiteName, *e.MaxDepthM)
+		}
+		hasExtras := len(e.Gases) == 1 && e.Latitude != nil
+		if hasExtras != full {
+			t.Errorf("full=%v: gases %v, latitude %v", full, e.Gases, e.Latitude)
+		}
+	}
+}

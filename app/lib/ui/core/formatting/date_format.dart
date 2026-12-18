@@ -51,8 +51,7 @@ String formatDateRange(DateTime start, DateTime? end) {
   return '${formatShortDate(start)} – ${formatShortDate(end)}';
 }
 
-/// Takes a wall-clock time (see DiveLogEntry.localTime), so nothing is shifted here.
-/// e.g. "14 нояб. 2026" or "Nov 14, 2026" in the app's language; Russian's trailing "г." is dropped as noise in a list.
+/// A wall-clock date like "14 нояб. 2026" or "Nov 14, 2026", without Russian's trailing "г.".
 String formatDiveDate(DateTime dateTime, String locale) =>
     _withoutYearMark(DateFormat.yMMMd(locale).format(dateTime));
 

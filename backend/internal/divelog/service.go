@@ -3,6 +3,7 @@ package divelog
 import (
 	"context"
 	"errors"
+	"log"
 	"math"
 	"regexp"
 	"slices"
@@ -172,7 +173,17 @@ func (s *Service) CreateManual(ctx context.Context, userID uuid.UUID, input Crea
 	if err != nil {
 		return Entry{}, err
 	}
-	return s.afterSave(ctx, created)
+	return s.afterSaved(ctx, created, created.GroupID.Valid), nil
+}
+
+// afterSaved never fails a save that is already stored: a retry would only hit the dive's own time.
+func (s *Service) afterSaved(ctx context.Context, e Entry, joined bool) Entry {
+	out, err := s.afterSave(ctx, e, joined)
+	if err != nil {
+		log.Printf("dive log: after saving %s: %v", e.ID, err)
+		return e
+	}
+	return out
 }
 
 func groupChange(id *uuid.UUID) *uuid.NullUUID {
@@ -229,8 +240,7 @@ const (
 	otherComputerWindow = 20 * time.Minute
 )
 
-// SameDive is true for two records of one dive: nearly the same start, or a start a little apart with a matching
-// length and depth (a diver can't be on two dives at once).
+// SameDive: nearly the same start, or a close start with matching length and depth (two computers, one dive).
 func SameDive(a, b DiveShape) bool {
 	gap := a.Start.Sub(b.Start).Abs()
 	if gap <= sameClockWindow {
@@ -267,7 +277,11 @@ func (s *Service) Import(ctx context.Context, userID uuid.UUID, data []byte) (Im
 		e.Country = cleanText(e.Country)
 
 		mine := DiveShape{Start: wallClock(e), MaxDepthM: e.MaxDepthM, DurationMinutes: e.DurationMinutes}
-		nearby, err := s.Repo.NearbyDives(ctx, userID, mine.Start, otherComputerWindow)
+		offset := 0
+		if e.UTCOffsetMinutes != nil {
+			offset = *e.UTCOffsetMinutes
+		}
+		nearby, err := s.Repo.NearbyDives(ctx, userID, mine.Start, offset, otherComputerWindow)
 		if err != nil {
 			return result, err
 		}
@@ -345,6 +359,7 @@ func (s *Service) Update(ctx context.Context, id, callerUserID uuid.UUID, input 
 	if input.Buddies != nil {
 		existing.Buddies = cleanBuddies(*input.Buddies)
 	}
+	before := existing.GroupID
 	if input.Group != nil {
 		existing.GroupID = *input.Group
 	}
@@ -355,7 +370,7 @@ func (s *Service) Update(ctx context.Context, id, callerUserID uuid.UUID, input 
 	if err != nil {
 		return Entry{}, err
 	}
-	return s.afterSave(ctx, updated)
+	return s.afterSaved(ctx, updated, updated.GroupID.Valid && updated.GroupID != before), nil
 }
 
 // Delete is owner-only, since a dive log is personal with no "any participant" concept to extend it to, unlike a trip expense.

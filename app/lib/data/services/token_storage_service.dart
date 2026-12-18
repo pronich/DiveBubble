@@ -63,8 +63,7 @@ class TokenStorageService {
 
   static const _kInstalled = 'app_installed';
 
-  /// The keychain outlives deleting the app, so a fresh install would wake up signed in with no dives on the phone.
-  /// Preferences go with the app, and an update keeps them: an empty set means a fresh install.
+  /// The keychain outlives the app but preferences don't, so empty preferences mean a fresh install: sign out.
   Future<void> forgetPreviousInstall() async {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getBool(_kInstalled) == true) return;

@@ -2,8 +2,7 @@ import 'entities/dive_log_entry.dart';
 
 typedef DiveSite = ({String name, String? country});
 
-/// Sites from the diver's own log, latest first, then [shared] ones other divers logged; [query] narrows them while
-/// typing. With a [country] only its sites are offered.
+/// Own sites latest first, then [shared] ones, only in [country] when given; [query] narrows them while typing.
 List<DiveSite> suggestSites(
   List<DiveLogEntry> newestFirst,
   String query, {

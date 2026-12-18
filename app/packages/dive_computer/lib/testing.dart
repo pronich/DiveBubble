@@ -48,9 +48,7 @@ class FakeDiveComputerReader implements DiveComputerReader {
   );
 }
 
-/// A dive in Shearwater's own format with a generated profile.
-///
-/// [start] is read as a wall clock. With [decoStop] the dive needs a 3 m stop near the end.
+/// A generated Shearwater dive starting at the wall clock [start]; [decoStop] adds a 3 m stop.
 Uint8List buildPeregrineDive({
   required DateTime start,
   required int minutes,

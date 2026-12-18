@@ -14,9 +14,7 @@ import (
 	"time"
 )
 
-// Shearwater Cloud keeps each dive twice: a summary in dive_details and the computer's own log in log_data.
-// The log is gzip after a 4-byte length: "sw-pnf" is the computer's 32-byte records (libdivecomputer's
-// shearwater_predator_parser reads the same), "sw-clouddb" is JSON with the samples in data_bytes_2.
+// Shearwater Cloud: summary in dive_details, gzipped log in log_data ("sw-pnf" computer records or "sw-clouddb" JSON).
 
 const (
 	pnfRecordSize   = 32
@@ -231,8 +229,7 @@ func shearwaterCloudSamples(header, records []byte) ([]ProfileSample, []Gas, boo
 	var samples []ProfileSample
 	var gases []Gas
 	for _, row := range rows {
-		// Rows at time 0 are header and event records mixed in with the samples; their slots also inflate
-		// currentTime, so the time is counted from the samples themselves.
+		// Rows at time 0 are headers and events that also inflate currentTime, so time counts real samples.
 		if row.CurrentTime <= 0 {
 			continue
 		}

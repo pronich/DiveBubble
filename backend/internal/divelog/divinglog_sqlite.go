@@ -47,12 +47,19 @@ func parseSQLite(data []byte) ([]Entry, error) {
 
 // parseDivingLogSQLite reads a Diving Log 6 export, which is an actual SQLite database despite some versions naming it ".sql" (see parseImportFile's magic-byte sniff).
 func parseDivingLogSQLite(db *sql.DB) ([]Entry, error) {
-
 	rows, err := db.Query(`
 		SELECT l.Divedate, l.Entrytime, l.Country, l.Place, l.Divetime, l.Depth, l.DepthAvg, l.Watertemp,
 			l.Profile, l.Profile2, l.ProfileInt, l.O2, l.He, p.Lat, p.Lon
 		FROM Logbook l LEFT JOIN Place p ON p.ID = l.PlaceID
 	`)
+	if err != nil {
+		// Exports without gas columns or a Place table still have the dives themselves.
+		rows, err = db.Query(`
+			SELECT Divedate, Entrytime, Country, Place, Divetime, Depth, DepthAvg, Watertemp,
+				Profile, Profile2, ProfileInt, NULL, NULL, NULL, NULL
+			FROM Logbook
+		`)
+	}
 	if err != nil {
 		return nil, ErrInvalidSQLite
 	}

@@ -342,8 +342,7 @@ static int is_chosen(dp_session *s, uint32_t dive)
 	return 0;
 }
 
-// The same steps as libdivecomputer's shearwater_petrel_device_foreach, with a pause to pick dives between the list
-// and the dives themselves.
+// libdivecomputer's shearwater_petrel_device_foreach, with a pause to pick dives after the list.
 #define MANIFEST_ADDR 0xE0000000
 #define MANIFEST_SIZE 0x600
 #define DIVE_SIZE 0xFFFFFF

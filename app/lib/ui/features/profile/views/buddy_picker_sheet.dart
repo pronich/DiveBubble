@@ -6,8 +6,7 @@ import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'buddy_chip.dart';
 
-/// Ticks any number of buddies at once; returns the new list, or null when dismissed.
-/// People from the buddy list ([accounts]) get the dive suggested; typed names are only names.
+/// Ticks buddies and returns the new list, or null when dismissed; [accounts] get the dive suggested.
 Future<List<DiveBuddy>?> showBuddyPicker(
   BuildContext context, {
   required BuddyGroups groups,

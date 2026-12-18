@@ -227,7 +227,7 @@ func handleGetWebProfile(svc *profile.Service) http.HandlerFunc {
 			return
 		}
 		p, err := svc.Get(r.Context(), id)
-		if err != nil {
+		if active, activeErr := svc.Repo.IsActive(r.Context(), id); err != nil || activeErr != nil || !active {
 			writeError(w, http.StatusNotFound, ErrCodeUserNotFound)
 			return
 		}
