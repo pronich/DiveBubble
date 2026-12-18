@@ -48,6 +48,16 @@ class _AboutPageState extends State<AboutPage> {
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
+            const SizedBox(height: 16),
+            TextButton(
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              onPressed: () => showLicensePage(
+                context: context,
+                applicationName: 'DiveBubble',
+                applicationVersion: _version,
+              ),
+              child: Text(l10n.openSourceLicenses),
+            ),
           ],
         ),
       ),

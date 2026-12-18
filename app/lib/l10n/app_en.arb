@@ -4,9 +4,9 @@
   "@appTitle": {
     "description": "The application's name, shown as the OS task-switcher/home-screen label. Not user-visible in-app UI — kept here mainly to prove the gen-l10n pipeline end to end before the real string-extraction pass (see the translations plan)."
   },
-  "introSubtitle": "Create dive trips, meet your buddies, and plan the logistics together.",
+  "introSubtitle": "A simple dive log. Load dives from your computer and link them with your buddies.",
   "@introSubtitle": {
-    "description": "Subtitle under the DiveBubble wordmark on the animated first-run intro screen."
+    "description": "Tagline on the intro screen and the About page."
   },
   "diveIn": "Dive in",
   "@diveIn": {
@@ -1032,9 +1032,9 @@
   "@addDiveTitle": {
     "description": "Page title and submit button when adding a new dive log entry."
   },
-  "importedDiveLockedNotice": "This dive was imported from your dive computer — only the country, dive site, and notes can be edited.",
-  "@importedDiveLockedNotice": {
-    "description": "Notice shown when editing an imported (read-only measurements) dive log entry."
+  "computerDataLockedNotice": "Depth, time and temperature came from your dive computer and can't be changed here.",
+  "@computerDataLockedNotice": {
+    "description": "Note on top of the edit screen of an imported dive."
   },
   "dateLabel": "Date",
   "@dateLabel": {
@@ -1289,7 +1289,7 @@
   "@importADiveLogFile": {
     "description": "Add-dive choice sheet option."
   },
-  "importFormatsSubtitle": "UDDF, CSV, or a Diving Log 6 export",
+  "importFormatsSubtitle": "Shearwater Cloud, Garmin (FIT), UDDF, CSV or a Diving Log 6 export",
   "@importFormatsSubtitle": {
     "description": "Add-dive choice sheet option subtitle."
   },
@@ -1355,7 +1355,7 @@
   "@temperatureLabel": {
     "description": "Dive profile chart section label."
   },
-  "dragToInspectHint": "Drag along the chart to inspect a point",
+  "dragToInspectHint": "Drag over the chart",
   "@dragToInspectHint": {
     "description": "Dive profile chart hint shown before the diver touches it."
   },
@@ -1944,5 +1944,1015 @@
   "chooseYourLanguageBody": "You can always change this later in Profile settings.",
   "@chooseYourLanguageBody": {
     "description": "Onboarding language-selection step body copy."
+  },
+  "loadDivesAction": "Load",
+  "@loadDivesAction": {
+    "description": "Quick action on the Dive Log home: bring dives in from a file or dive computer."
+  },
+  "recordDiveAction": "Record",
+  "@recordDiveAction": {
+    "description": "Quick action on the Dive Log home: add a dive by hand."
+  },
+  "recentDivesTitle": "Recent dives",
+  "@recentDivesTitle": {
+    "description": "Heading above the latest dives on the Dive Log home."
+  },
+  "seeAllAction": "All",
+  "@seeAllAction": {
+    "description": "Opens the full dive list from the Dive Log home."
+  },
+  "allDivesTitle": "All dives",
+  "@allDivesTitle": {
+    "description": "Title of the full dive list."
+  },
+  "diveWordPlural": "{count, plural, one{dive} other{dives}}",
+  "@diveWordPlural": {
+    "description": "Word shown next to the big dive count; the number itself is drawn separately.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countryWordPlural": "{count, plural, one{country} other{countries}}",
+  "@countryWordPlural": {
+    "description": "Label under the number of countries on the Dive Log home.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "underWaterLabel": "under water",
+  "@underWaterLabel": {
+    "description": "Label under the total dive time on the Dive Log home."
+  },
+  "deepestLabel": "max depth",
+  "@deepestLabel": {
+    "description": "Label under the deepest dive on the Dive Log home."
+  },
+  "hoursShort": "{count} h",
+  "@hoursShort": {
+    "description": "Total dive time in hours.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesShort": "{count} min",
+  "@minutesShort": {
+    "description": "Dive time in minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "retry": "Try again",
+  "@retry": {
+    "description": "Button that reloads after an error."
+  },
+  "diveNumberTitle": "Dive #{number}",
+  "@diveNumberTitle": {
+    "description": "Caption above the dive site on the dive screen.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "metersShort": "{value} m",
+  "@metersShort": {
+    "description": "Depth with the number already formatted.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "metersPerMinute": "{value} m/min",
+  "@metersPerMinute": {
+    "description": "Ascent or descent speed under the finger on the chart.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "avgDepthShort": "Average",
+  "@avgDepthShort": {
+    "description": "Metric label on the dive screen, next to max depth."
+  },
+  "diveTimeLabel": "Time",
+  "@diveTimeLabel": {
+    "description": "Metric label for dive duration."
+  },
+  "gasLabel": "Gas",
+  "@gasLabel": {
+    "description": "Metric label for the breathing gas."
+  },
+  "gasAir": "Air",
+  "@gasAir": {
+    "description": "Breathing gas with 21% oxygen."
+  },
+  "decoLabel": "Deco",
+  "@decoLabel": {
+    "description": "Metric and chart label for decompression."
+  },
+  "decoNone": "No",
+  "@decoNone": {
+    "description": "Deco metric when the computer reported none."
+  },
+  "ndlDecoTab": "NDL / Deco",
+  "@ndlDecoTab": {
+    "description": "Chart tab with no-deco time left and deco."
+  },
+  "ndlReadout": "NDL {minutes} min",
+  "@ndlReadout": {
+    "description": "No-deco time left under the finger on the chart.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "decoReadout": "deco {depth}",
+  "@decoReadout": {
+    "description": "Current deco stop under the finger on the chart; depth includes its unit.",
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "newDiveTitle": "New dive #{number}",
+  "@newDiveTitle": {
+    "description": "Title of the screen for adding a dive by hand.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "startTimeLabel": "Start",
+  "@startTimeLabel": {
+    "description": "Field label: the time the dive started."
+  },
+  "siteLabel": "Site",
+  "@siteLabel": {
+    "description": "Field label: name of the dive site."
+  },
+  "recentSitesLabel": "Recent sites",
+  "@recentSitesLabel": {
+    "description": "Heading above site suggestions taken from the diver's own log."
+  },
+  "depthMetersLabel": "Depth, m",
+  "@depthMetersLabel": {
+    "description": "Field label: maximum depth in metres."
+  },
+  "diveTimeMinutesLabel": "Time, min",
+  "@diveTimeMinutesLabel": {
+    "description": "Field label: dive duration in minutes."
+  },
+  "minTempFieldLabel": "Min. temp, °C",
+  "@minTempFieldLabel": {
+    "description": "Field label: lowest water temperature."
+  },
+  "gasOther": "Other",
+  "@gasOther": {
+    "description": "Button that opens a list of other breathing gases."
+  },
+  "addPhotoAction": "Photo",
+  "@addPhotoAction": {
+    "description": "Button that adds a photo to a dive."
+  },
+  "addBuddyAction": "Buddy",
+  "@addBuddyAction": {
+    "description": "Button that adds a dive buddy by name."
+  },
+  "buddiesTitle": "Buddies",
+  "@buddiesTitle": {
+    "description": "Heading above the people who were on the dive."
+  },
+  "checkNumberError": "Check this number",
+  "@checkNumberError": {
+    "description": "Error under a depth, time or temperature field."
+  },
+  "waitingToUpload": "Saved on this phone, waiting to upload",
+  "@waitingToUpload": {
+    "description": "Shown on a dive that the server does not have yet."
+  },
+  "diveNotUploaded": "Not uploaded: {reason}",
+  "@diveNotUploaded": {
+    "description": "Shown on a dive the server refused; reason is an error message.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineNotice": "You're offline. New dives are saved on this phone.",
+  "@offlineNotice": {
+    "description": "Strip on the dive log home without a connection."
+  },
+  "chooseFromLibrary": "Choose from library",
+  "@chooseFromLibrary": {
+    "description": "Photo source option."
+  },
+  "takeAPhoto": "Take a photo",
+  "@takeAPhoto": {
+    "description": "Photo source option."
+  },
+  "recentBuddiesLabel": "Recent dives",
+  "@recentBuddiesLabel": {
+    "description": "Heading above buddies from dives around the same date."
+  },
+  "frequentBuddiesLabel": "Most often",
+  "@frequentBuddiesLabel": {
+    "description": "Heading above the buddies who appear in the log most."
+  },
+  "otherBuddiesLabel": "Everyone else",
+  "@otherBuddiesLabel": {
+    "description": "Heading above the remaining buddies, sorted by name."
+  },
+  "searchOrAddBuddyHint": "Search or add a name",
+  "@searchOrAddBuddyHint": {
+    "description": "Placeholder of the search field in the buddy picker."
+  },
+  "addBuddyNamed": "Add \"{name}\"",
+  "@addBuddyNamed": {
+    "description": "Row that adds a typed name that is not in the list yet.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "diveCountShort": "{count, plural, one{{count} dive} other{{count} dives}}",
+  "@diveCountShort": {
+    "description": "How many logged dives were made with this buddy.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loadDivesTitle": "Load dives",
+  "searchingComputerTitle": "Looking for your computer",
+  "searchingComputerBody": "Turn on Bluetooth on your Shearwater and keep it next to the phone",
+  "foundNearbyLabel": "Found nearby",
+  "tapToLoad": "Tap to load dives",
+  "lastLoadedOn": "Last loaded {date}",
+  "@lastLoadedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "anotherComputerTitle": "Another computer",
+  "importFileAction": "Import a file",
+  "computerNotFoundAction": "It doesn't find my Shearwater",
+  "whatToCheck": "What to check",
+  "cantSeeComputerTitle": "Can't see your Shearwater",
+  "couldNotConnectComputerTitle": "Couldn't connect",
+  "computerConnectionLostTitle": "The connection was lost",
+  "bluetoothOffTitle": "Bluetooth is off on this phone",
+  "bluetoothNotAllowedTitle": "Bluetooth is not allowed",
+  "bluetoothNotSupportedTitle": "This phone has no Bluetooth for dive computers",
+  "oneOfThreeHelps": "One of these three usually helps",
+  "tipTurnOnTitle": "Turn on Bluetooth in the computer's menu",
+  "tipTurnOnBody": "It switches off by itself after a while",
+  "tipCloseAppsTitle": "Close other dive apps",
+  "tipCloseAppsBody": "The computer talks to one app at a time",
+  "tipAllowTitle": "Check Bluetooth on the phone",
+  "tipAllowBody": "It should be on and allowed for DiveBubble in the phone settings",
+  "openSettingsAction": "Open settings",
+  "stillStuckTitle": "Didn't work?",
+  "fromComputersAppBody": "From your computer's own app",
+  "recordByHandAction": "Record by hand",
+  "computerDataLaterBody": "The computer's data can be added later",
+  "searchAgainAction": "Search again",
+  "connectingTo": "Connecting to {name}",
+  "@connectingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "readingDivesTitle": "Reading dives",
+  "divesReadCount": "{count, plural, one{{count} dive read} other{{count} dives read}}",
+  "@divesReadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keepComputerNear": "Keep the computer next to the phone. It takes about 10 seconds per dive.",
+  "firstLoadHint": "Newest dives come first, so you can stop at any time.",
+  "stopReadingAction": "Stop",
+  "newDivesCount": "{count, plural, =0{No new dives} one{{count} new dive} other{{count} new dives}}",
+  "@newDivesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "divesToCompleteCount": "{count, plural, one{{count} dive to complete} other{{count} dives to complete}}",
+  "@divesToCompleteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restAlreadyInLog": "The rest are already in your log, so we skip them",
+  "allDivesInLog": "Everything on this computer is already in your log",
+  "readingStoppedNotice": "You stopped before the end. This is what was read.",
+  "connectionLostNotice": "The connection was lost. This is what was read, load again to get the rest.",
+  "inLogWithoutChart": "In your log, but without a chart",
+  "completesYourDive": "Adds to your dive No. {number}",
+  "@completesYourDive": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "completeDiveNote": "We'll add the chart and the computer's data. Place, photo, buddies and notes stay yours.",
+  "saveCount": "Save: {count}",
+  "@saveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkAllDivesAction": "Check all dives on the computer",
+  "divesSavedTitle": "Dives saved",
+  "whereDidYouDive": "Where did you dive? You can also fill this in later.",
+  "siteNameHint": "Name",
+  "qrPageTitle": "Dived together",
+  "@qrPageTitle": {
+    "description": "Title of the QR screen for linking a dive with buddies."
+  },
+  "qrShowTab": "Show QR",
+  "@qrShowTab": {
+    "description": "Tab that shows the dive QR."
+  },
+  "qrScanTab": "Scan",
+  "@qrScanTab": {
+    "description": "Tab that opens the camera scanner."
+  },
+  "qrOtherDive": "Other",
+  "@qrOtherDive": {
+    "description": "Button to pick another dive for the QR."
+  },
+  "qrHint": "One code for the whole group.\nWorks without internet too.",
+  "@qrHint": {
+    "description": "Under the dive QR."
+  },
+  "qrAlreadyInDive": "Already in this dive",
+  "@qrAlreadyInDive": {
+    "description": "Heading over buddies linked to the dive."
+  },
+  "sendLinkAction": "Send link",
+  "@sendLinkAction": {
+    "description": "Shares the dive or profile link."
+  },
+  "qrNoDivesYet": "Log a dive first, then show its QR to your buddies.",
+  "@qrNoDivesYet": {
+    "description": "QR screen with an empty log."
+  },
+  "qrScanPrompt": "Point the camera at your buddy's QR",
+  "@qrScanPrompt": {
+    "description": "Scanner instruction."
+  },
+  "qrScanSubtitle": "A dive or a profile QR works",
+  "@qrScanSubtitle": {
+    "description": "Scanner hint."
+  },
+  "qrNotOurs": "This QR isn't from DiveBubble",
+  "@qrNotOurs": {
+    "description": "Scanned a foreign QR."
+  },
+  "qrCameraUnavailable": "Allow camera access in Settings to scan a QR.",
+  "@qrCameraUnavailable": {
+    "description": "Camera not available for the scanner."
+  },
+  "chooseDiveTitle": "Choose a dive",
+  "@chooseDiveTitle": {
+    "description": "Sheet title for picking the dive to show."
+  },
+  "diveFromBuddyTitle": "Dive from a buddy",
+  "@diveFromBuddyTitle": {
+    "description": "Title of the page for a scanned or suggested dive."
+  },
+  "sharesDiveWithYou": "{name} shares a dive with you",
+  "@sharesDiveWithYou": {
+    "description": "Header of a buddy dive not in the log yet.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "looksLikeSameDive": "Looks like the same dive",
+  "@looksLikeSameDive": {
+    "description": "Header when a scanned dive matches one in the log."
+  },
+  "willBecomeDiveNumber": "Will become your dive #{number}",
+  "@willBecomeDiveNumber": {
+    "description": "Caption over a buddy dive about to be added.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedDiveEditHint": "You can adjust depth and time later: every diver has their own.",
+  "@sharedDiveEditHint": {
+    "description": "Below a buddy dive about to be added."
+  },
+  "sharedDivePrivacy": "People on the dive will see your profile and this dive: place, date, depth, time, chart and photo. Only you see your notes.",
+  "@sharedDivePrivacy": {
+    "description": "Privacy note when joining a dive."
+  },
+  "linkDivesBody": "Your data won't change. {name} gets a buddy request, and once it's accepted you appear in each other's buddies.",
+  "@linkDivesBody": {
+    "description": "When linking two entries of one dive.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "compareYours": "Yours",
+  "@compareYours": {
+    "description": "Column header: the diver's own values."
+  },
+  "compareTheirs": "{name}",
+  "@compareTheirs": {
+    "description": "Column header: the buddy's values.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "compareStart": "Start",
+  "@compareStart": {
+    "description": "Row: start time."
+  },
+  "compareDepth": "Depth",
+  "@compareDepth": {
+    "description": "Row: max depth."
+  },
+  "compareTime": "Time",
+  "@compareTime": {
+    "description": "Row: dive time."
+  },
+  "linkDivesAction": "Link dives",
+  "@linkDivesAction": {
+    "description": "Joins the diver's entry to the buddy's dive."
+  },
+  "differentDiveAction": "It's a different dive",
+  "@differentDiveAction": {
+    "description": "Adds the buddy dive as a new entry instead."
+  },
+  "addToMyLogAction": "Add to my log",
+  "@addToMyLogAction": {
+    "description": "Adds a buddy dive as the diver's entry."
+  },
+  "declineAction": "Decline",
+  "@declineAction": {
+    "description": "Declines a request or suggestion."
+  },
+  "ownDiveScanned": "That's your own dive.",
+  "@ownDiveScanned": {
+    "description": "Scanned own dive QR."
+  },
+  "ownProfileScanned": "That's your own code.",
+  "@ownProfileScanned": {
+    "description": "Scanned own profile QR."
+  },
+  "diveAlreadyInLog": "This dive is already linked in your log.",
+  "@diveAlreadyInLog": {
+    "description": "Scanned a dive already linked."
+  },
+  "couldNotOpenDive": "Couldn't open the dive: {error}",
+  "@couldNotOpenDive": {
+    "description": "Fetching a shared dive failed.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "diveAddedFromBuddy": "Dive added to your log",
+  "@diveAddedFromBuddy": {
+    "description": "After taking a buddy dive."
+  },
+  "divesLinked": "Dives linked",
+  "@divesLinked": {
+    "description": "After linking entries."
+  },
+  "buddyTaggedYou": "{name} tagged you on a dive",
+  "@buddyTaggedYou": {
+    "description": "Home card for a suggested dive.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "viewAction": "View",
+  "@viewAction": {
+    "description": "Opens a suggested dive."
+  },
+  "buddyRequestsCount": "{count, plural, one{1 buddy request} other{{count} buddy requests}}",
+  "@buddyRequestsCount": {
+    "description": "Home row linking to requests.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "buddiesPageTitle": "Buddies",
+  "@buddiesPageTitle": {
+    "description": "Buddy list title."
+  },
+  "addToListAction": "Add",
+  "@addToListAction": {
+    "description": "Opens the buddy code to add someone."
+  },
+  "wantsToBeBuddy": "{name} wants to add you as a buddy",
+  "@wantsToBeBuddy": {
+    "description": "Incoming buddy request.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buddyRequestSentOn": "Request from {date}",
+  "@buddyRequestSentOn": {
+    "description": "Under an incoming request.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptBuddyAction": "Add",
+  "@acceptBuddyAction": {
+    "description": "Accepts a buddy request."
+  },
+  "divedTogetherSection": "Dived together",
+  "@divedTogetherSection": {
+    "description": "Buddy list section."
+  },
+  "notDivedYetSection": "Haven't dived together yet",
+  "@notDivedYetSection": {
+    "description": "Buddy list section."
+  },
+  "namedBuddiesSection": "Added by name",
+  "@namedBuddiesSection": {
+    "description": "Buddy list section of typed names."
+  },
+  "divesTogether": "{count, plural, one{1 dive together} other{{count} dives together}}",
+  "@divesTogether": {
+    "description": "Shared dive count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteAction": "Invite",
+  "@inviteAction": {
+    "description": "Shares the app with a buddy who has only a name."
+  },
+  "inviteMessage": "Let's keep our dive logs in DiveBubble and link our dives. Add me as a buddy: {link}",
+  "@inviteMessage": {
+    "description": "Invite text.",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "noBuddiesYet": "No buddies yet",
+  "@noBuddiesYet": {
+    "description": "Empty buddy list."
+  },
+  "noBuddiesBody": "After a dive, show its QR to your buddies, or share your buddy code.",
+  "@noBuddiesBody": {
+    "description": "Empty buddy list body."
+  },
+  "diverProfileTitle": "Diver profile",
+  "@diverProfileTitle": {
+    "description": "Title of a scanned profile."
+  },
+  "notDivedTogetherYet": "You haven't dived together yet",
+  "@notDivedTogetherYet": {
+    "description": "Under a scanned profile."
+  },
+  "addBuddyStep1Title": "You send a request",
+  "@addBuddyStep1Title": {
+    "description": "Step 1."
+  },
+  "addBuddyStep1Body": "{name} gets a notification",
+  "@addBuddyStep1Body": {
+    "description": "Step 1 body.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addBuddyStep2Title": "{name} confirms",
+  "@addBuddyStep2Title": {
+    "description": "Step 2.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addBuddyStep2Body": "Then you see each other's profiles",
+  "@addBuddyStep2Body": {
+    "description": "Step 2 body."
+  },
+  "addBuddyStep3Title": "Dive and tag each other",
+  "@addBuddyStep3Title": {
+    "description": "Step 3."
+  },
+  "addBuddyStep3Body": "Pick from your list, no QR needed",
+  "@addBuddyStep3Body": {
+    "description": "Step 3 body."
+  },
+  "logStaysClosed": "Your log stays closed until each of you opens it.",
+  "@logStaysClosed": {
+    "description": "Privacy note on adding a buddy."
+  },
+  "addToBuddiesAction": "Add to buddies",
+  "@addToBuddiesAction": {
+    "description": "Sends a buddy request."
+  },
+  "buddyRequestSent": "Request sent",
+  "@buddyRequestSent": {
+    "description": "After a buddy request."
+  },
+  "buddyAdded": "{name} is in your buddies",
+  "@buddyAdded": {
+    "description": "After becoming buddies.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buddyCodeHint": "Buddies add you with this QR.\nYou confirm every request.",
+  "@buddyCodeHint": {
+    "description": "Under the profile QR."
+  },
+  "scanBuddyQrAction": "Scan a buddy's QR",
+  "@scanBuddyQrAction": {
+    "description": "Opens the scanner."
+  },
+  "buddyCodeShareText": "Add me as a buddy on DiveBubble: {link}",
+  "@buddyCodeShareText": {
+    "description": "Shared with the profile link.",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "diveShareText": "Our dive in DiveBubble: {link}",
+  "@diveShareText": {
+    "description": "Shared with the dive link.",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "removeBuddyAction": "Remove from buddies",
+  "@removeBuddyAction": {
+    "description": "Buddy page menu."
+  },
+  "removeBuddyConfirm": "Remove {name} from your buddies? Dives you linked stay linked.",
+  "@removeBuddyConfirm": {
+    "description": "Confirmation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveDiveAction": "Leave this dive",
+  "@leaveDiveAction": {
+    "description": "Unlinks the entry from buddies."
+  },
+  "leaveDiveConfirm": "The dive stays in your log, but it won't be linked to your buddies' entries any more.",
+  "@leaveDiveConfirm": {
+    "description": "Confirmation."
+  },
+  "yourBuddiesLabel": "Your buddies",
+  "@yourBuddiesLabel": {
+    "description": "Picker section of buddy accounts."
+  },
+  "getsDiveSuggested": "Gets the dive suggested",
+  "@getsDiveSuggested": {
+    "description": "Subtitle for a buddy account in the picker."
+  },
+  "qrAction": "QR",
+  "@qrAction": {
+    "description": "Home quick action."
+  },
+  "peopleCount": "{count, plural, =0{Nobody yet} one{1 person} other{{count} people}}",
+  "@peopleCount": {
+    "description": "Buddy count on the profile.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestsCount": "{count, plural, one{1 request} other{{count} requests}}",
+  "@requestsCount": {
+    "description": "Request count on the profile.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "buddyHoursTogether": "{dives} · {hours} h",
+  "@buddyHoursTogether": {
+    "description": "Shared dives and hours on a buddy page.",
+    "placeholders": {
+      "dives": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "showAllCount": "Show all {count}",
+  "@showAllCount": {
+    "description": "Expands a list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "suggestedLabel": "Suggested",
+  "@suggestedLabel": {
+    "description": "Chip note for a buddy who has not taken the dive yet."
+  },
+  "showProfileAction": "Show profile",
+  "@showProfileAction": {
+    "description": "Button on the profile that opens the profile QR and link."
+  },
+  "addLevelRow": "Add your level",
+  "@addLevelRow": {
+    "description": "Certifications row when no level is set."
+  },
+  "gearItemsCount": "{count, plural, =0{Nothing added yet} =1{1 item} other{{count} items}}",
+  "@gearItemsCount": {
+    "description": "Subtitle of the Gear row on the profile.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "privacyTitle": "Who sees what",
+  "@privacyTitle": {
+    "description": "Title of the privacy page and its row on the profile."
+  },
+  "privacyRowSubtitle": "Profile, log and name in links",
+  "@privacyRowSubtitle": {
+    "description": "Subtitle of the privacy row."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings page and its row on the profile."
+  },
+  "settingsRowSubtitle": "Language, notifications, account",
+  "@settingsRowSubtitle": {
+    "description": "Subtitle of the settings row."
+  },
+  "privacyProfileSection": "My profile by link",
+  "@privacyProfileSection": {
+    "description": "Privacy section about the profile."
+  },
+  "privacyBuddiesOption": "Buddies",
+  "@privacyBuddiesOption": {
+    "description": "Privacy option: buddies."
+  },
+  "privacyProfileBuddiesHint": "The page shows only your name; buddies see your profile in the app",
+  "@privacyProfileBuddiesHint": {
+    "description": "Under the Buddies option for the profile."
+  },
+  "privacyAnyoneWithLink": "Anyone with the link",
+  "@privacyAnyoneWithLink": {
+    "description": "Privacy option: anyone with the profile link, also in a browser."
+  },
+  "privacyAnyoneWithLinkHint": "Your profile and dive stats on the page. Handy for showing a dive center",
+  "@privacyAnyoneWithLinkHint": {
+    "description": "Under the Anyone with the link option."
+  },
+  "privacyLogSection": "My log",
+  "@privacyLogSection": {
+    "description": "Privacy section about the dive log."
+  },
+  "privacyOnlyMe": "Only me",
+  "@privacyOnlyMe": {
+    "description": "Privacy option: only the diver."
+  },
+  "privacyOnlyMeHint": "Buddies see only the dives you did together",
+  "@privacyOnlyMeHint": {
+    "description": "Under Only me for the log."
+  },
+  "privacyLogBuddiesHint": "All my dives, without notes",
+  "@privacyLogBuddiesHint": {
+    "description": "Under Buddies for the log."
+  },
+  "linkNameLabel": "Name in links",
+  "@linkNameLabel": {
+    "description": "Label of the name shown on links and web pages."
+  },
+  "linkNameHint": "People you give a link or a QR see it in a browser. A nickname works too.",
+  "@linkNameHint": {
+    "description": "Hint under the name in links."
+  },
+  "couldNotSave": "Couldn't save. Check the connection and try again.",
+  "@couldNotSave": {
+    "description": "A setting failed to save."
+  },
+  "openInBrowserTitle": "Open in a browser",
+  "@openInBrowserTitle": {
+    "description": "Switch on Show profile: the profile link opens in a browser."
+  },
+  "openInBrowserSubtitle": "To show your profile to a dive center",
+  "@openInBrowserSubtitle": {
+    "description": "Under Open in a browser."
+  },
+  "browserShowsTitle": "What a browser shows",
+  "@browserShowsTitle": {
+    "description": "Heading on Show profile."
+  },
+  "browserShowsProfile": "Name from links, city, languages, level, certifications, dive count, max depth and last dive date. Your log and certificate numbers stay hidden.",
+  "@browserShowsProfile": {
+    "description": "What the web profile shows when open."
+  },
+  "browserShowsName": "Only the name from links and an invitation to install the app.",
+  "@browserShowsName": {
+    "description": "What the web profile shows when closed."
+  },
+  "seeHowItLooks": "See how it looks",
+  "@seeHowItLooks": {
+    "description": "Opens the profile link in a browser."
+  },
+  "buddyLogSection": "{name}'s log",
+  "@buddyLogSection": {
+    "description": "Heading over a buddy's open log on their page.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareDiveTitle": "Share dive",
+  "@shareDiveTitle": {
+    "description": "Title of the share card page and tooltip of its button."
+  },
+  "shareCardPhoto": "Photo",
+  "@shareCardPhoto": {
+    "description": "Share card style: over the photo."
+  },
+  "shareCardChart": "Chart",
+  "@shareCardChart": {
+    "description": "Share card style: over the depth chart."
+  },
+  "buddyNamesOnCard": "Buddy names on the card",
+  "@buddyNamesOnCard": {
+    "description": "Switch on the share card page."
+  },
+  "hiddenByDefault": "Hidden by default",
+  "@hiddenByDefault": {
+    "description": "Under the buddy names switch."
+  },
+  "shareImageAction": "Share image",
+  "@shareImageAction": {
+    "description": "Shares the dive card picture."
+  },
+  "divedTogetherShowQr": "Dived together? Show QR",
+  "@divedTogetherShowQr": {
+    "description": "Link from the share card page to the dive QR."
+  },
+  "cardDepthLabel": "depth",
+  "@cardDepthLabel": {
+    "description": "Label under max depth on the share card."
+  },
+  "cardTimeLabel": "time",
+  "@cardTimeLabel": {
+    "description": "Label under dive time on the share card."
+  },
+  "cardWaterLabel": "water",
+  "@cardWaterLabel": {
+    "description": "Label under water temperature on the share card."
+  },
+  "cardTogether": "Together: {names}",
+  "@cardTogether": {
+    "description": "Buddy names on the share card.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "garminImportTitle": "Dives from a Garmin watch",
+  "@garminImportTitle": {
+    "description": "Import sheet row and dialog title about Garmin dives."
+  },
+  "garminImportBody": "Open the dive on connect.garmin.com in a browser, click the gear icon and choose Export Original. Then import the downloaded file here, or share it to DiveBubble from your phone.",
+  "@garminImportBody": {
+    "description": "How to get a Garmin dive file."
+  },
+  "openSourceLicenses": "Open source licenses",
+  "@openSourceLicenses": {
+    "description": "About page link to the licenses of libraries the app uses."
+  },
+  "storedOnThisPhoneNotice": "Stored only on this phone",
+  "signInToKeepReason": "It's free. Dives on this phone move into your account.",
+  "signInToLinkReason": "Linking dives with buddies needs an account. It's free, and dives on this phone move into it.",
+  "signInToImportReason": "Importing a file needs an account. It's free, and dives on this phone move into it.",
+  "savedOnThisPhoneTitle": "Saved on this phone",
+  "savedOnThisPhoneBody": "Without an account your dives stay only here: they won't move to a new phone and are gone if you delete the app. Sign in to keep them in your account, it's free.",
+  "continueWithoutAccount": "Continue without an account",
+  "anotherComputerBody": "Bluetooth works with Shearwater for now. Tell us yours, so we know which to add next",
+  "tellComputerTitle": "Which computer do you have?",
+  "tellComputerHint": "e.g. Suunto D5",
+  "tellComputerThanks": "Thanks! It helps us choose which computers to add next.",
+  "sendAction": "Send",
+  "guestDivesOnPhone": "{count, plural, one{1 dive is only on this phone} other{{count} dives are only on this phone}}",
+  "@guestDivesOnPhone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guestLogOnPhone": "Your log stays on this phone",
+  "guestAccountBody": "A free account keeps them safe when you change phones, and lets you link dives with buddies, show your QR and share your profile.",
+  "importNeedsConnection": "No connection. Files are read on our server, so import needs the internet. Try again when you're online.",
+  "sitesInCountryLabel": "Sites in {country}",
+  "@sitesInCountryLabel": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseDivesToLoadTitle": "Which dives to load?",
+  "chooseDivesToLoadBody": "New dives since the last load are ticked. Dives already in your log are marked.",
+  "inLogLabel": "In log",
+  "pickAllAction": "Select all",
+  "pickNoneAction": "Clear",
+  "loadPickedCount": "{count, plural, =0{Choose dives} one{Load {count} dive} other{Load {count} dives}}",
+  "@loadPickedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "otherNitroxAction": "Other nitrox…",
+  "trimixAction": "Trimix…",
+  "nitroxTitle": "Nitrox",
+  "trimixTitle": "Trimix",
+  "oxygenLabel": "Oxygen",
+  "heliumLabel": "Helium",
+  "nitroxRule": "From 21 to 100%",
+  "trimixRule": "Oxygen from 5%, helium from 1%, together up to 100%",
+  "chartsAddedCount": "{count, plural, one{A chart was added to {count} dive already in your log} other{Charts were added to {count} dives already in your log}}",
+  "@chartsAddedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

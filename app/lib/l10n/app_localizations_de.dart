@@ -13,10 +13,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get introSubtitle =>
-      'Erstelle Tauchtrips, triff deine Buddys und plant die Logistik gemeinsam.';
+      'Ein einfaches Logbuch. Lade Tauchgänge vom Computer und verknüpfe sie mit deinen Buddys.';
 
   @override
-  String get diveIn => 'Loslegen';
+  String get diveIn => 'Anmelden';
 
   @override
   String get skipForNow => 'Später';
@@ -767,8 +767,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addDiveTitle => 'Tauchgang hinzufügen';
 
   @override
-  String get importedDiveLockedNotice =>
-      'Dieser Tauchgang wurde von deinem Tauchcomputer importiert — nur Land, Tauchplatz und Notizen können bearbeitet werden.';
+  String get computerDataLockedNotice =>
+      'Tiefe, Zeit und Temperatur stammen von deinem Tauchcomputer und lassen sich hier nicht ändern.';
 
   @override
   String get dateLabel => 'Datum';
@@ -959,7 +959,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importADiveLogFile => 'Logbuchdatei importieren';
 
   @override
-  String get importFormatsSubtitle => 'UDDF, CSV oder ein Diving-Log-6-Export';
+  String get importFormatsSubtitle =>
+      'Shearwater Cloud, Garmin (FIT), UDDF, CSV oder ein Diving-Log-6-Export';
 
   @override
   String get csvColumnFormatTitle => 'CSV-Spaltenformat';
@@ -1015,8 +1016,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get temperatureLabel => 'Temperatur';
 
   @override
-  String get dragToInspectHint =>
-      'Über die Grafik ziehen, um einen Punkt zu untersuchen';
+  String get dragToInspectHint => 'Über das Profil ziehen';
 
   @override
   String get done => 'Fertig';
@@ -1439,4 +1439,971 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get chooseYourLanguageBody =>
       'Das kannst du später jederzeit in den Profileinstellungen ändern.';
+
+  @override
+  String get loadDivesAction => 'Laden';
+
+  @override
+  String get recordDiveAction => 'Eintragen';
+
+  @override
+  String get recentDivesTitle => 'Letzte Tauchgänge';
+
+  @override
+  String get seeAllAction => 'Alle';
+
+  @override
+  String get allDivesTitle => 'Alle Tauchgänge';
+
+  @override
+  String diveWordPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tauchgänge',
+      one: 'Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countryWordPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Länder',
+      one: 'Land',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get underWaterLabel => 'unter Wasser';
+
+  @override
+  String get deepestLabel => 'max. Tiefe';
+
+  @override
+  String hoursShort(int count) {
+    return '$count Std.';
+  }
+
+  @override
+  String minutesShort(int count) {
+    return '$count Min.';
+  }
+
+  @override
+  String get retry => 'Erneut versuchen';
+
+  @override
+  String diveNumberTitle(int number) {
+    return 'Tauchgang Nr. $number';
+  }
+
+  @override
+  String metersShort(String value) {
+    return '$value m';
+  }
+
+  @override
+  String metersPerMinute(String value) {
+    return '$value m/min';
+  }
+
+  @override
+  String get avgDepthShort => 'Durchschnitt';
+
+  @override
+  String get diveTimeLabel => 'Zeit';
+
+  @override
+  String get gasLabel => 'Gas';
+
+  @override
+  String get gasAir => 'Luft';
+
+  @override
+  String get decoLabel => 'Deko';
+
+  @override
+  String get decoNone => 'Nein';
+
+  @override
+  String get ndlDecoTab => 'NDL / Deko';
+
+  @override
+  String ndlReadout(int minutes) {
+    return 'NDL $minutes Min.';
+  }
+
+  @override
+  String decoReadout(String depth) {
+    return 'Deko $depth';
+  }
+
+  @override
+  String newDiveTitle(int number) {
+    return 'Neuer Tauchgang Nr. $number';
+  }
+
+  @override
+  String get startTimeLabel => 'Beginn';
+
+  @override
+  String get siteLabel => 'Tauchplatz';
+
+  @override
+  String get recentSitesLabel => 'Letzte Tauchplätze';
+
+  @override
+  String get depthMetersLabel => 'Tiefe, m';
+
+  @override
+  String get diveTimeMinutesLabel => 'Zeit, Min.';
+
+  @override
+  String get minTempFieldLabel => 'Min. Temp., °C';
+
+  @override
+  String get gasOther => 'Andere';
+
+  @override
+  String get addPhotoAction => 'Foto';
+
+  @override
+  String get addBuddyAction => 'Buddy';
+
+  @override
+  String get buddiesTitle => 'Buddys';
+
+  @override
+  String get checkNumberError => 'Prüfe diese Zahl';
+
+  @override
+  String get waitingToUpload => 'Auf dem Handy gespeichert, wartet auf Upload';
+
+  @override
+  String diveNotUploaded(String reason) {
+    return 'Nicht hochgeladen: $reason';
+  }
+
+  @override
+  String get offlineNotice =>
+      'Du bist offline. Neue Tauchgänge werden auf dem Handy gespeichert.';
+
+  @override
+  String get chooseFromLibrary => 'Aus Mediathek wählen';
+
+  @override
+  String get takeAPhoto => 'Foto aufnehmen';
+
+  @override
+  String get recentBuddiesLabel => 'Letzte Tauchgänge';
+
+  @override
+  String get frequentBuddiesLabel => 'Am häufigsten';
+
+  @override
+  String get otherBuddiesLabel => 'Alle anderen';
+
+  @override
+  String get searchOrAddBuddyHint => 'Namen suchen oder hinzufügen';
+
+  @override
+  String addBuddyNamed(String name) {
+    return '„$name“ hinzufügen';
+  }
+
+  @override
+  String diveCountShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge',
+      one: '$count Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loadDivesTitle => 'Tauchgänge laden';
+
+  @override
+  String get searchingComputerTitle => 'Suche nach deinem Computer';
+
+  @override
+  String get searchingComputerBody =>
+      'Schalte Bluetooth an deinem Shearwater ein und halte ihn neben das Handy';
+
+  @override
+  String get foundNearbyLabel => 'In der Nähe gefunden';
+
+  @override
+  String get tapToLoad => 'Tippen, um Tauchgänge zu laden';
+
+  @override
+  String lastLoadedOn(String date) {
+    return 'Zuletzt geladen am $date';
+  }
+
+  @override
+  String get anotherComputerTitle => 'Anderer Computer';
+
+  @override
+  String get importFileAction => 'Datei importieren';
+
+  @override
+  String get computerNotFoundAction => 'Mein Shearwater wird nicht gefunden';
+
+  @override
+  String get whatToCheck => 'Was du prüfen kannst';
+
+  @override
+  String get cantSeeComputerTitle => 'Shearwater nicht sichtbar';
+
+  @override
+  String get couldNotConnectComputerTitle => 'Verbindung fehlgeschlagen';
+
+  @override
+  String get computerConnectionLostTitle => 'Die Verbindung wurde unterbrochen';
+
+  @override
+  String get bluetoothOffTitle => 'Bluetooth ist auf diesem Handy aus';
+
+  @override
+  String get bluetoothNotAllowedTitle => 'Bluetooth ist nicht erlaubt';
+
+  @override
+  String get bluetoothNotSupportedTitle =>
+      'Dieses Handy hat kein Bluetooth für Tauchcomputer';
+
+  @override
+  String get oneOfThreeHelps => 'Meist hilft eins von diesen drei';
+
+  @override
+  String get tipTurnOnTitle => 'Bluetooth im Menü des Computers einschalten';
+
+  @override
+  String get tipTurnOnBody =>
+      'Es schaltet sich nach einer Weile von selbst aus';
+
+  @override
+  String get tipCloseAppsTitle => 'Andere Tauch-Apps schließen';
+
+  @override
+  String get tipCloseAppsBody =>
+      'Der Computer spricht nur mit einer App gleichzeitig';
+
+  @override
+  String get tipAllowTitle => 'Bluetooth am Handy prüfen';
+
+  @override
+  String get tipAllowBody =>
+      'Es muss an sein und in den Einstellungen für DiveBubble erlaubt';
+
+  @override
+  String get openSettingsAction => 'Einstellungen öffnen';
+
+  @override
+  String get stillStuckTitle => 'Hat nicht geklappt?';
+
+  @override
+  String get fromComputersAppBody => 'Aus der App deines Computers';
+
+  @override
+  String get recordByHandAction => 'Von Hand eintragen';
+
+  @override
+  String get computerDataLaterBody =>
+      'Die Daten des Computers kannst du später ergänzen';
+
+  @override
+  String get searchAgainAction => 'Erneut suchen';
+
+  @override
+  String connectingTo(String name) {
+    return 'Verbinde mit $name';
+  }
+
+  @override
+  String get readingDivesTitle => 'Tauchgänge werden gelesen';
+
+  @override
+  String divesReadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge gelesen',
+      one: '$count Tauchgang gelesen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keepComputerNear =>
+      'Halte den Computer neben das Handy. Etwa 10 Sekunden pro Tauchgang.';
+
+  @override
+  String get firstLoadHint =>
+      'Die neuesten Tauchgänge kommen zuerst, du kannst jederzeit aufhören.';
+
+  @override
+  String get stopReadingAction => 'Stopp';
+
+  @override
+  String newDivesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count neue Tauchgänge',
+      one: '$count neuer Tauchgang',
+      zero: 'Keine neuen Tauchgänge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String divesToCompleteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge zum Ergänzen',
+      one: '$count Tauchgang zum Ergänzen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restAlreadyInLog =>
+      'Die übrigen sind schon im Logbuch, die überspringen wir';
+
+  @override
+  String get allDivesInLog =>
+      'Alles auf diesem Computer ist schon in deinem Logbuch';
+
+  @override
+  String get readingStoppedNotice =>
+      'Du hast vor dem Ende aufgehört. Das wurde gelesen.';
+
+  @override
+  String get connectionLostNotice =>
+      'Die Verbindung wurde unterbrochen. Das wurde gelesen, lade erneut für den Rest.';
+
+  @override
+  String get inLogWithoutChart => 'Im Logbuch, aber ohne Profil';
+
+  @override
+  String completesYourDive(int number) {
+    return 'Ergänzt deinen Tauchgang Nr. $number';
+  }
+
+  @override
+  String get completeDiveNote =>
+      'Wir fügen Profil und Computerdaten hinzu. Ort, Foto, Buddys und Notizen bleiben deine.';
+
+  @override
+  String saveCount(int count) {
+    return 'Speichern: $count';
+  }
+
+  @override
+  String get checkAllDivesAction => 'Alle Tauchgänge auf dem Computer prüfen';
+
+  @override
+  String get divesSavedTitle => 'Tauchgänge gespeichert';
+
+  @override
+  String get whereDidYouDive =>
+      'Wo warst du tauchen? Das kannst du auch später ausfüllen.';
+
+  @override
+  String get siteNameHint => 'Name';
+
+  @override
+  String get qrPageTitle => 'Zusammen getaucht';
+
+  @override
+  String get qrShowTab => 'QR zeigen';
+
+  @override
+  String get qrScanTab => 'Scannen';
+
+  @override
+  String get qrOtherDive => 'Anderer';
+
+  @override
+  String get qrHint =>
+      'Ein Code für die ganze Gruppe.\nFunktioniert auch ohne Internet.';
+
+  @override
+  String get qrAlreadyInDive => 'Schon in diesem Tauchgang';
+
+  @override
+  String get sendLinkAction => 'Link senden';
+
+  @override
+  String get qrNoDivesYet =>
+      'Trag zuerst einen Tauchgang ein und zeig dann seinen QR deinen Buddys.';
+
+  @override
+  String get qrScanPrompt => 'Richte die Kamera auf den QR deines Buddys';
+
+  @override
+  String get qrScanSubtitle => 'QR eines Tauchgangs oder Profils';
+
+  @override
+  String get qrNotOurs => 'Dieser QR ist nicht von DiveBubble';
+
+  @override
+  String get qrCameraUnavailable =>
+      'Erlaube den Kamerazugriff in den Einstellungen, um einen QR zu scannen.';
+
+  @override
+  String get chooseDiveTitle => 'Tauchgang wählen';
+
+  @override
+  String get diveFromBuddyTitle => 'Tauchgang von einem Buddy';
+
+  @override
+  String sharesDiveWithYou(String name) {
+    return '$name teilt einen Tauchgang mit dir';
+  }
+
+  @override
+  String get looksLikeSameDive => 'Sieht nach demselben Tauchgang aus';
+
+  @override
+  String willBecomeDiveNumber(int number) {
+    return 'Wird dein Tauchgang Nr. $number';
+  }
+
+  @override
+  String get sharedDiveEditHint =>
+      'Tiefe und Zeit kannst du später anpassen: jeder Taucher hat seine eigenen.';
+
+  @override
+  String get sharedDivePrivacy =>
+      'Wer mit dir getaucht ist, sieht dein Profil und diesen Tauchgang: Ort, Datum, Tiefe, Zeit, Profil und Foto. Deine Notizen siehst nur du.';
+
+  @override
+  String linkDivesBody(String name) {
+    return 'Deine Daten bleiben gleich. $name bekommt eine Buddy-Anfrage, und sobald sie angenommen ist, seid ihr gegenseitig Buddys.';
+  }
+
+  @override
+  String get compareYours => 'Deiner';
+
+  @override
+  String compareTheirs(String name) {
+    return '$name';
+  }
+
+  @override
+  String get compareStart => 'Beginn';
+
+  @override
+  String get compareDepth => 'Tiefe';
+
+  @override
+  String get compareTime => 'Zeit';
+
+  @override
+  String get linkDivesAction => 'Tauchgänge verknüpfen';
+
+  @override
+  String get differentDiveAction => 'Das ist ein anderer Tauchgang';
+
+  @override
+  String get addToMyLogAction => 'In mein Logbuch';
+
+  @override
+  String get declineAction => 'Ablehnen';
+
+  @override
+  String get ownDiveScanned => 'Das ist dein eigener Tauchgang.';
+
+  @override
+  String get ownProfileScanned => 'Das ist dein eigener Code.';
+
+  @override
+  String get diveAlreadyInLog =>
+      'Dieser Tauchgang ist in deinem Logbuch schon verknüpft.';
+
+  @override
+  String couldNotOpenDive(String error) {
+    return 'Tauchgang konnte nicht geöffnet werden: $error';
+  }
+
+  @override
+  String get diveAddedFromBuddy => 'Tauchgang zum Logbuch hinzugefügt';
+
+  @override
+  String get divesLinked => 'Tauchgänge verknüpft';
+
+  @override
+  String buddyTaggedYou(String name) {
+    return '$name hat dich bei einem Tauchgang markiert';
+  }
+
+  @override
+  String get viewAction => 'Ansehen';
+
+  @override
+  String buddyRequestsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Buddy-Anfragen',
+      one: '1 Buddy-Anfrage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get buddiesPageTitle => 'Buddys';
+
+  @override
+  String get addToListAction => 'Hinzufügen';
+
+  @override
+  String wantsToBeBuddy(String name) {
+    return '$name möchte dich als Buddy hinzufügen';
+  }
+
+  @override
+  String buddyRequestSentOn(String date) {
+    return 'Anfrage vom $date';
+  }
+
+  @override
+  String get acceptBuddyAction => 'Hinzufügen';
+
+  @override
+  String get divedTogetherSection => 'Zusammen getaucht';
+
+  @override
+  String get notDivedYetSection => 'Noch nicht zusammen getaucht';
+
+  @override
+  String get namedBuddiesSection => 'Per Name hinzugefügt';
+
+  @override
+  String divesTogether(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge zusammen',
+      one: '1 Tauchgang zusammen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteAction => 'Einladen';
+
+  @override
+  String inviteMessage(String link) {
+    return 'Lass uns unsere Logbücher in DiveBubble führen und unsere Tauchgänge verknüpfen. Füg mich als Buddy hinzu: $link';
+  }
+
+  @override
+  String get noBuddiesYet => 'Noch keine Buddys';
+
+  @override
+  String get noBuddiesBody =>
+      'Zeig nach einem Tauchgang seinen QR deinen Buddys oder teile deinen Buddy-Code.';
+
+  @override
+  String get diverProfileTitle => 'Taucherprofil';
+
+  @override
+  String get notDivedTogetherYet => 'Ihr seid noch nicht zusammen getaucht';
+
+  @override
+  String get addBuddyStep1Title => 'Du sendest eine Anfrage';
+
+  @override
+  String addBuddyStep1Body(String name) {
+    return '$name bekommt eine Benachrichtigung';
+  }
+
+  @override
+  String addBuddyStep2Title(String name) {
+    return '$name bestätigt';
+  }
+
+  @override
+  String get addBuddyStep2Body => 'Dann seht ihr gegenseitig eure Profile';
+
+  @override
+  String get addBuddyStep3Title => 'Taucht und markiert euch';
+
+  @override
+  String get addBuddyStep3Body => 'Aus deiner Liste, ohne QR';
+
+  @override
+  String get logStaysClosed =>
+      'Dein Logbuch bleibt geschlossen, bis jeder von euch es selbst öffnet.';
+
+  @override
+  String get addToBuddiesAction => 'Zu Buddys hinzufügen';
+
+  @override
+  String get buddyRequestSent => 'Anfrage gesendet';
+
+  @override
+  String buddyAdded(String name) {
+    return '$name ist jetzt bei deinen Buddys';
+  }
+
+  @override
+  String get buddyCodeHint =>
+      'Mit diesem QR fügen dich Buddys hinzu.\nJede Anfrage bestätigst du selbst.';
+
+  @override
+  String get scanBuddyQrAction => 'QR eines Buddys scannen';
+
+  @override
+  String buddyCodeShareText(String link) {
+    return 'Füg mich als Buddy bei DiveBubble hinzu: $link';
+  }
+
+  @override
+  String diveShareText(String link) {
+    return 'Unser Tauchgang in DiveBubble: $link';
+  }
+
+  @override
+  String get removeBuddyAction => 'Aus Buddys entfernen';
+
+  @override
+  String removeBuddyConfirm(String name) {
+    return '$name aus deinen Buddys entfernen? Verknüpfte Tauchgänge bleiben verknüpft.';
+  }
+
+  @override
+  String get leaveDiveAction => 'Tauchgang verlassen';
+
+  @override
+  String get leaveDiveConfirm =>
+      'Der Tauchgang bleibt in deinem Logbuch, ist aber nicht mehr mit den Einträgen deiner Buddys verknüpft.';
+
+  @override
+  String get yourBuddiesLabel => 'Deine Buddys';
+
+  @override
+  String get getsDiveSuggested => 'Bekommt den Tauchgang vorgeschlagen';
+
+  @override
+  String get qrAction => 'QR';
+
+  @override
+  String peopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen',
+      one: '1 Person',
+      zero: 'Noch niemand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String requestsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Anfragen',
+      one: '1 Anfrage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String buddyHoursTogether(String dives, String hours) {
+    return '$dives · $hours Std.';
+  }
+
+  @override
+  String showAllCount(int count) {
+    return 'Alle $count zeigen';
+  }
+
+  @override
+  String get suggestedLabel => 'Vorgeschlagen';
+
+  @override
+  String get showProfileAction => 'Profil zeigen';
+
+  @override
+  String get addLevelRow => 'Level hinzufügen';
+
+  @override
+  String gearItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Teile',
+      one: '1 Teil',
+      zero: 'Noch nichts',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get privacyTitle => 'Wer was sieht';
+
+  @override
+  String get privacyRowSubtitle => 'Profil, Logbuch und Name in Links';
+
+  @override
+  String get settingsTitle => 'Einstellungen';
+
+  @override
+  String get settingsRowSubtitle => 'Sprache, Benachrichtigungen, Konto';
+
+  @override
+  String get privacyProfileSection => 'Mein Profil per Link';
+
+  @override
+  String get privacyBuddiesOption => 'Buddys';
+
+  @override
+  String get privacyProfileBuddiesHint =>
+      'Die Seite zeigt nur deinen Namen; Buddys sehen dein Profil in der App';
+
+  @override
+  String get privacyAnyoneWithLink => 'Alle mit dem Link';
+
+  @override
+  String get privacyAnyoneWithLinkHint =>
+      'Profil und Tauchstatistik auf der Seite. Praktisch, um es einem Tauchcenter zu zeigen';
+
+  @override
+  String get privacyLogSection => 'Mein Logbuch';
+
+  @override
+  String get privacyOnlyMe => 'Nur ich';
+
+  @override
+  String get privacyOnlyMeHint => 'Buddys sehen nur gemeinsame Tauchgänge';
+
+  @override
+  String get privacyLogBuddiesHint => 'Alle meine Tauchgänge, ohne Notizen';
+
+  @override
+  String get linkNameLabel => 'Name in Links';
+
+  @override
+  String get linkNameHint =>
+      'Wer von dir einen Link oder QR bekommt, sieht ihn im Browser. Ein Spitzname geht auch.';
+
+  @override
+  String get couldNotSave =>
+      'Speichern fehlgeschlagen. Prüfe die Verbindung und versuch es erneut.';
+
+  @override
+  String get openInBrowserTitle => 'Im Browser öffnen';
+
+  @override
+  String get openInBrowserSubtitle =>
+      'Um dein Profil einem Tauchcenter zu zeigen';
+
+  @override
+  String get browserShowsTitle => 'Was der Browser zeigt';
+
+  @override
+  String get browserShowsProfile =>
+      'Name aus Links, Stadt, Sprachen, Level, Zertifizierungen, Anzahl Tauchgänge, maximale Tiefe und letzter Tauchgang. Logbuch und Zertifikatsnummern bleiben verborgen.';
+
+  @override
+  String get browserShowsName =>
+      'Nur den Namen aus Links und eine Einladung, die App zu installieren.';
+
+  @override
+  String get seeHowItLooks => 'Ansehen, wie es aussieht';
+
+  @override
+  String buddyLogSection(String name) {
+    return 'Logbuch von $name';
+  }
+
+  @override
+  String get shareDiveTitle => 'Tauchgang teilen';
+
+  @override
+  String get shareCardPhoto => 'Foto';
+
+  @override
+  String get shareCardChart => 'Profil';
+
+  @override
+  String get buddyNamesOnCard => 'Buddy-Namen auf der Karte';
+
+  @override
+  String get hiddenByDefault => 'Standardmäßig ausgeblendet';
+
+  @override
+  String get shareImageAction => 'Bild teilen';
+
+  @override
+  String get divedTogetherShowQr => 'Zusammen getaucht? QR zeigen';
+
+  @override
+  String get cardDepthLabel => 'Tiefe';
+
+  @override
+  String get cardTimeLabel => 'Zeit';
+
+  @override
+  String get cardWaterLabel => 'Wasser';
+
+  @override
+  String cardTogether(String names) {
+    return 'Zusammen: $names';
+  }
+
+  @override
+  String get garminImportTitle => 'Tauchgänge von einer Garmin-Uhr';
+
+  @override
+  String get garminImportBody =>
+      'Öffne den Tauchgang auf connect.garmin.com im Browser, klicke auf das Zahnrad und wähle „Original exportieren“. Importiere die Datei dann hier oder teile sie vom Handy aus mit DiveBubble.';
+
+  @override
+  String get openSourceLicenses => 'Open-Source-Lizenzen';
+
+  @override
+  String get storedOnThisPhoneNotice => 'Nur auf diesem Handy gespeichert';
+
+  @override
+  String get signInToKeepReason =>
+      'Kostenlos. Die Tauchgänge auf diesem Handy wandern in dein Konto.';
+
+  @override
+  String get signInToLinkReason =>
+      'Zum Verknüpfen mit Buddys brauchst du ein Konto. Es ist kostenlos, und die Tauchgänge auf dem Handy wandern mit.';
+
+  @override
+  String get signInToImportReason =>
+      'Zum Importieren einer Datei brauchst du ein Konto. Es ist kostenlos, und die Tauchgänge auf dem Handy wandern mit.';
+
+  @override
+  String get savedOnThisPhoneTitle => 'Auf diesem Handy gespeichert';
+
+  @override
+  String get savedOnThisPhoneBody =>
+      'Ohne Konto bleiben deine Tauchgänge nur hier: Sie kommen nicht auf ein neues Handy mit und sind weg, wenn du die App löschst. Melde dich an, um sie in deinem Konto zu behalten, es ist kostenlos.';
+
+  @override
+  String get continueWithoutAccount => 'Ohne Konto weiter';
+
+  @override
+  String get anotherComputerBody =>
+      'Per Bluetooth geht vorerst nur Shearwater. Sag uns, welchen du hast, damit wir wissen, was als Nächstes kommt';
+
+  @override
+  String get tellComputerTitle => 'Welchen Computer hast du?';
+
+  @override
+  String get tellComputerHint => 'z. B. Suunto D5';
+
+  @override
+  String get tellComputerThanks =>
+      'Danke! Das hilft uns zu entscheiden, welche Computer als Nächstes kommen.';
+
+  @override
+  String get sendAction => 'Senden';
+
+  @override
+  String guestDivesOnPhone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge sind nur auf diesem Handy',
+      one: '1 Tauchgang ist nur auf diesem Handy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guestLogOnPhone => 'Dein Logbuch bleibt auf diesem Handy';
+
+  @override
+  String get guestAccountBody =>
+      'Ein kostenloses Konto bewahrt sie beim Handywechsel auf und lässt dich Tauchgänge mit Buddys verknüpfen, deinen QR zeigen und dein Profil teilen.';
+
+  @override
+  String get importNeedsConnection =>
+      'Keine Verbindung. Dateien werden auf unserem Server gelesen, daher braucht der Import Internet. Versuch es wieder, wenn du online bist.';
+
+  @override
+  String sitesInCountryLabel(String country) {
+    return 'Tauchplätze in $country';
+  }
+
+  @override
+  String get chooseDivesToLoadTitle => 'Welche Tauchgänge laden?';
+
+  @override
+  String get chooseDivesToLoadBody =>
+      'Neue Tauchgänge seit dem letzten Laden sind angehakt. Tauchgänge, die schon im Logbuch sind, sind markiert.';
+
+  @override
+  String get inLogLabel => 'Im Logbuch';
+
+  @override
+  String get pickAllAction => 'Alle auswählen';
+
+  @override
+  String get pickNoneAction => 'Alle abwählen';
+
+  @override
+  String loadPickedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge laden',
+      one: '$count Tauchgang laden',
+      zero: 'Tauchgänge wählen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get otherNitroxAction => 'Anderes Nitrox…';
+
+  @override
+  String get trimixAction => 'Trimix…';
+
+  @override
+  String get nitroxTitle => 'Nitrox';
+
+  @override
+  String get trimixTitle => 'Trimix';
+
+  @override
+  String get oxygenLabel => 'Sauerstoff';
+
+  @override
+  String get heliumLabel => 'Helium';
+
+  @override
+  String get nitroxRule => 'Von 21 bis 100%';
+
+  @override
+  String get trimixRule => 'Sauerstoff ab 5%, Helium ab 1%, zusammen bis 100%';
+
+  @override
+  String chartsAddedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge im Logbuch haben ein Profil bekommen',
+      one: '$count Tauchgang im Logbuch hat ein Profil bekommen',
+    );
+    return '$_temp0';
+  }
 }

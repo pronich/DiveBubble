@@ -1,36 +1,25 @@
 import 'package:flutter/material.dart';
 
 import '../../../../data/repositories/auth_repository.dart';
-import '../../../../data/repositories/chat_repository.dart';
 import '../../../../data/repositories/profile_repository.dart';
 import '../../../../data/repositories/push_repository.dart';
-import '../../../../data/repositories/trip_repository.dart';
-import '../../../../data/services/error_codes.dart';
 import '../../../../data/services/locale_controller.dart';
 import '../../../../data/services/location_service.dart';
-import '../../../../domain/certification_level.dart';
 import '../../../../domain/entities/profile.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/widgets/dashed_divider.dart';
 import '../../../core/widgets/pick_image.dart';
+import '../../buddies/views/buddy_actions.dart';
 import '../../onboarding/views/login_sheet.dart';
 import '../view_models/profile_view_model.dart';
 import 'about_page.dart';
-import 'add_specialty_sheet.dart';
-import 'blocked_users_page.dart';
-import 'dive_log_deck.dart';
-import 'dive_log_list_page.dart';
+import 'certifications_page.dart';
+import 'diver_summary.dart';
 import 'edit_profile_page.dart';
 import 'gear_locker_page.dart';
-import 'gear_summary_card.dart';
 import 'language_settings_page.dart';
 import 'legal_page.dart';
-import 'level_card.dart';
-import 'notifications_settings_page.dart';
-import 'profile_overview_card.dart';
-import 'specialties_section.dart';
-import 'storage_settings_page.dart';
-import 'update_level_sheet.dart';
+import 'privacy_page.dart';
+import 'settings_page.dart';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({
@@ -38,8 +27,6 @@ class ProfileView extends StatefulWidget {
     required this.authRepository,
     required this.profileRepository,
     required this.viewModel,
-    required this.tripRepository,
-    required this.chatRepository,
     required this.pushRepository,
     required this.localeController,
     required this.isActive,
@@ -49,8 +36,6 @@ class ProfileView extends StatefulWidget {
   final ProfileRepository profileRepository;
   // Shared with the DiveLog tab, not built here, so a dive logged from either tab shows up in both without a second fetch.
   final ProfileViewModel viewModel;
-  final TripRepository tripRepository;
-  final ChatRepository chatRepository;
   final PushRepository pushRepository;
   final LocaleController localeController;
 
@@ -66,8 +51,6 @@ class _ProfileViewState extends State<ProfileView> {
   final _locationService = LocationService();
   bool _signedIn = false;
   String? _guestLocation;
-  final _certificationsKey = GlobalKey();
-  bool _specialtiesExpanded = false;
 
   // Re-checks on app resume too — the session may have expired/been revoked while backgrounded.
   late final _lifecycleListener = AppLifecycleListener(onResume: _refresh);
@@ -80,19 +63,16 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   @override
-  void didUpdateWidget(ProfileView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Leaving the tab collapses the specialties stack, so it doesn't stay expanded (state survives IndexedStack) when the user returns later.
-    if (oldWidget.isActive && !widget.isActive && _specialtiesExpanded) {
-      setState(() => _specialtiesExpanded = false);
-    }
-  }
-
-  @override
   void dispose() {
     widget.authRepository.removeListener(_refresh);
     _lifecycleListener.dispose();
     super.dispose();
+  }
+
+  Future<void> _deleteAccount() async {
+    final userId = await widget.authRepository.currentUserId();
+    await widget.authRepository.deleteAccount();
+    if (userId != null) await widget.viewModel.eraseLocalData(userId);
   }
 
   Future<void> _refresh() async {
@@ -114,21 +94,28 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
-  void _scrollToCertifications() {
-    final ctx = _certificationsKey.currentContext;
-    if (ctx != null) {
-      Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).profileTabTitle, style: Theme.of(context).textTheme.headlineSmall),
+        actions: [
+          if (_signedIn)
+            ListenableBuilder(
+              listenable: _viewModel,
+              builder: (context, _) => _viewModel.profile == null
+                  ? const SizedBox.shrink()
+                  : IconButton(
+                      tooltip: AppLocalizations.of(context).editProfileTitle,
+                      icon: const Icon(Icons.edit_outlined),
+                      onPressed: () => _openEditProfile(context, _viewModel.profile!),
+                    ),
+            ),
+        ],
       ),
       body: !_signedIn
           ? _GuestBody(
+              viewModel: _viewModel,
               location: _guestLocation,
               localeController: widget.localeController,
               onDiveIn: () async {
@@ -162,17 +149,10 @@ class _ProfileViewState extends State<ProfileView> {
                 return _SignedInBody(
                   profile: profile,
                   viewModel: _viewModel,
-                  certificationsKey: _certificationsKey,
-                  onEdit: () => _openEditProfile(context, profile),
-                  onLevelStatTap: _scrollToCertifications,
                   onDiveOut: widget.authRepository.signOut,
-                  onDeleteAccount: widget.authRepository.deleteAccount,
-                  specialtiesExpanded: _specialtiesExpanded,
-                  onToggleSpecialtiesExpanded: (v) => setState(() => _specialtiesExpanded = v),
+                  onDeleteAccount: _deleteAccount,
                   pushRepository: widget.pushRepository,
                   profileRepository: widget.profileRepository,
-                  tripRepository: widget.tripRepository,
-                  chatRepository: widget.chatRepository,
                   localeController: widget.localeController,
                 );
               },
@@ -182,8 +162,9 @@ class _ProfileViewState extends State<ProfileView> {
 }
 
 class _GuestBody extends StatelessWidget {
-  const _GuestBody({required this.location, required this.localeController, required this.onDiveIn});
+  const _GuestBody({required this.viewModel, required this.location, required this.localeController, required this.onDiveIn});
 
+  final ProfileViewModel viewModel;
   final String? location;
   final LocaleController localeController;
   final VoidCallback onDiveIn;
@@ -239,18 +220,61 @@ class _GuestBody extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(onPressed: onDiveIn, child: Text(l10n.diveIn)),
               ),
+              const SizedBox(height: 16),
+              ListenableBuilder(
+                listenable: viewModel,
+                builder: (context, _) => _GuestAccountNote(diveCount: viewModel.diveLog.length),
+              ),
             ],
           ),
         ),
-        const _SettingsDivider(),
-        _SettingsRow(
+        const SettingsDivider(),
+        SettingsRow(
           icon: Icons.language,
           label: l10n.languageSettingsTitle,
           page: LanguageSettingsPage(localeController: localeController),
         ),
-        _SettingsRow(icon: Icons.info_outline, label: l10n.about, page: const AboutPage()),
-        _SettingsRow(icon: Icons.description_outlined, label: l10n.legalTitle, page: const LegalPage()),
+        SettingsRow(icon: Icons.info_outline, label: l10n.about, page: const AboutPage()),
+        SettingsRow(icon: Icons.description_outlined, label: l10n.legalTitle, page: const LegalPage()),
       ],
+    );
+  }
+}
+
+/// What a guest keeps only on this phone, and what an account adds.
+class _GuestAccountNote extends StatelessWidget {
+  const _GuestAccountNote({required this.diveCount});
+
+  final int diveCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: theme.colorScheme.surface, borderRadius: BorderRadius.circular(14)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Icon(Icons.smartphone_outlined, color: muted),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Text(
+                  diveCount > 0 ? l10n.guestDivesOnPhone(diveCount) : l10n.guestLogOnPhone,
+                  style: theme.textTheme.titleSmall,
+                ),
+                Text(l10n.guestAccountBody, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -259,82 +283,43 @@ class _SignedInBody extends StatelessWidget {
   const _SignedInBody({
     required this.profile,
     required this.viewModel,
-    required this.certificationsKey,
-    required this.onEdit,
-    required this.onLevelStatTap,
     required this.onDiveOut,
     required this.onDeleteAccount,
-    required this.specialtiesExpanded,
-    required this.onToggleSpecialtiesExpanded,
     required this.pushRepository,
     required this.profileRepository,
-    required this.tripRepository,
-    required this.chatRepository,
     required this.localeController,
   });
 
   final Profile profile;
   final ProfileViewModel viewModel;
-  final GlobalKey certificationsKey;
-  final VoidCallback onEdit;
-  final VoidCallback onLevelStatTap;
   final Future<void> Function() onDiveOut;
   final Future<void> Function() onDeleteAccount;
-  final bool specialtiesExpanded;
-  final ValueChanged<bool> onToggleSpecialtiesExpanded;
   final PushRepository pushRepository;
   final ProfileRepository profileRepository;
-  final TripRepository tripRepository;
-  final ChatRepository chatRepository;
   final LocaleController localeController;
 
-  bool get _hasLevel => profile.certificationLevel?.isNotEmpty ?? false;
-
-  void _openUpdateLevelSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => UpdateLevelSheet(
-        viewModel: viewModel,
-        initialLevel: profile.certificationLevel,
-        initialAgency: profile.certificationAgency,
-        initialNumber: profile.certificationNumber,
-      ),
-    );
-  }
-
-  void _openAddSpecialtySheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => AddSpecialtySheet(viewModel: viewModel),
-    );
-  }
+  void _push(BuildContext context, Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
 
   Future<void> _pickAndUploadAvatar(BuildContext context) async {
     final filePath = await pickImage(context);
     if (filePath == null || !context.mounted) return;
-
     final ok = await viewModel.uploadAvatar(filePath);
-    if (!context.mounted) return;
-    if (!ok) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(viewModel.error ?? AppLocalizations.of(context).couldNotUploadPhoto)));
-    }
+    if (!context.mounted || ok) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(viewModel.error ?? AppLocalizations.of(context).couldNotUploadPhoto)));
   }
 
   Future<void> _removeAvatar(BuildContext context) async {
     final ok = await viewModel.removeAvatar();
-    if (!context.mounted) return;
-    if (!ok) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(viewModel.error ?? AppLocalizations.of(context).couldNotRemovePhoto)));
-    }
+    if (!context.mounted || ok) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(viewModel.error ?? AppLocalizations.of(context).couldNotRemovePhoto)));
   }
 
-  // "Look at it vs change it" separation, same precedent CardPhotoPicker uses, rather than jumping straight into the image picker on tap.
+  // "Look at it vs change it" separation, rather than jumping straight into the image picker on tap.
   Future<void> _showAvatarOptions(BuildContext context) async {
     final hasAvatar = profile.avatarUrl?.isNotEmpty ?? false;
     final l10n = AppLocalizations.of(context);
@@ -367,277 +352,102 @@ class _SignedInBody extends StatelessWidget {
     );
   }
 
-  Future<void> _pickAndUploadCertificationPhoto(BuildContext context) async {
-    final filePath = await pickImage(context);
-    if (filePath == null || !context.mounted) return;
-
-    final ok = await viewModel.uploadCertificationPhoto(filePath);
-    if (!context.mounted) return;
-    if (!ok) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(viewModel.error ?? AppLocalizations.of(context).couldNotUploadPhoto)));
-    }
-  }
-
-  Future<void> _pickAndUploadSpecialtyPhoto(BuildContext context, String id) async {
-    final filePath = await pickImage(context);
-    if (filePath == null || !context.mounted) return;
-
-    final ok = await viewModel.uploadSpecialtyPhoto(id, filePath);
-    if (!context.mounted) return;
-    if (!ok) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(viewModel.error ?? AppLocalizations.of(context).couldNotUploadPhoto)));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final level = profile.certificationLevel;
+    final hasLevel = level?.isNotEmpty ?? false;
+    final buddies = viewModel.buddies;
+    final certifications = CertificationsPage(viewModel: viewModel);
 
     return ListView(
+      padding: const EdgeInsets.only(top: 8, bottom: 24),
       children: [
+        DiverHeader(
+          name: profile.displayName ?? '',
+          profile: profile,
+          onAvatarTap: () => _showAvatarOptions(context),
+          uploading: viewModel.isUploadingPhoto,
+        ),
+        DiverSummaryCard(
+          profile: profile,
+          diveCount: viewModel.totalDiveCount,
+          onAddLevel: () => openUpdateLevel(context, viewModel),
+        ),
         Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              ProfileOverviewCard(
-                profile: profile,
-                onEditProfile: onEdit,
-                onLevelStatTap: onLevelStatTap,
-                onAvatarTap: () => _showAvatarOptions(context),
-                isUploadingAvatar: viewModel.isUploadingPhoto,
-                diveCountOverride: viewModel.totalDiveCount,
-              ),
-              const SizedBox(height: 24),
-              DashedDivider(key: certificationsKey),
-              const SizedBox(height: 16),
-              Text(l10n.certificationsSectionTitle, style: theme.textTheme.titleMedium),
-              const SizedBox(height: 16),
-              _SubHeader(
-                title: l10n.level,
-                trailing: _hasLevel
-                    ? TextButton(onPressed: () => _openUpdateLevelSheet(context), child: Text(l10n.update))
-                    : null,
-              ),
-              _hasLevel
-                  ? LevelCard(
-                      level: certificationLevelAbbreviation(profile.certificationLevel),
-                      agency: profile.certificationAgency,
-                      number: profile.certificationNumber,
-                      verified: profile.certificationVerified,
-                      photoUrl: profile.certificationPhotoUrl,
-                      onPhotoTap: () => _pickAndUploadCertificationPhoto(context),
-                      isUploadingPhoto: viewModel.isUploadingPhoto,
-                    )
-                  : AddLevelCard(onTap: () => _openUpdateLevelSheet(context)),
-              const SizedBox(height: 20),
-              _SubHeader(
-                title: l10n.specialtiesSectionTitle,
-                trailing: viewModel.specialties.isNotEmpty
-                    ? IconButton(
-                        onPressed: () => _openAddSpecialtySheet(context),
-                        icon: const Icon(Icons.add_circle_outline),
-                        visualDensity: VisualDensity.compact,
-                      )
-                    : null,
-              ),
-              SpecialtiesSection(
-                specialties: viewModel.specialties,
-                expanded: specialtiesExpanded,
-                onToggle: onToggleSpecialtiesExpanded,
-                onAdd: () => _openAddSpecialtySheet(context),
-                onRemove: viewModel.removeSpecialty,
-                onPhotoTap: (id) => _pickAndUploadSpecialtyPhoto(context, id),
-                uploadingPhotoId: viewModel.uploadingSpecialtyId,
-              ),
-              const SizedBox(height: 24),
-              const DashedDivider(),
-              const SizedBox(height: 16),
-              Text(l10n.diveLogTabTitle, style: theme.textTheme.titleMedium),
-              const SizedBox(height: 16),
-              DiveLogDeck(
-                entries: viewModel.diveLog,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => DiveLogListPage(
-                      viewModel: viewModel,
-                      tripRepository: tripRepository,
-                      chatRepository: chatRepository,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              const DashedDivider(),
-              const SizedBox(height: 16),
-              Text(l10n.gearSectionTitle, style: theme.textTheme.titleMedium),
-              const SizedBox(height: 16),
-              GearSummaryCard(
-                gear: viewModel.gear,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => GearLockerPage(viewModel: viewModel)),
-                ),
-              ),
-            ],
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: SizedBox(
+            height: 52,
+            child: ElevatedButton.icon(
+              icon: const Icon(Icons.qr_code_2),
+              label: Text(l10n.showProfileAction),
+              style: ElevatedButton.styleFrom(textStyle: theme.textTheme.titleMedium?.copyWith(fontSize: 16)),
+              onPressed: () => openMyBuddyCode(context, viewModel),
+            ),
           ),
         ),
-        const _SettingsDivider(),
-        _SettingsRow(
-          icon: Icons.notifications_outlined,
-          label: l10n.notificationsTitle,
-          page: NotificationsSettingsPage(pushRepository: pushRepository),
+        ProfileSection(
+          title: l10n.certificationsSectionTitle,
+          action: TextButton(
+            onPressed: () => hasLevel ? openAddSpecialty(context, viewModel) : openUpdateLevel(context, viewModel),
+            child: Text(l10n.add),
+          ),
+          children: [
+            if (hasLevel)
+              ProfileRow(
+                title: level!,
+                subtitle: profile.certificationAgency,
+                onTap: () => _push(context, certifications),
+              )
+            else
+              ProfileRow(title: l10n.addLevelRow, onTap: () => openUpdateLevel(context, viewModel)),
+            for (final s in viewModel.specialties)
+              ProfileRow(title: specialtyName(s), subtitle: s.agency, onTap: () => _push(context, certifications)),
+          ],
         ),
-        _SettingsRow(icon: Icons.block, label: l10n.blockedUsersTitle, page: BlockedUsersPage(profileRepository: profileRepository)),
-        _SettingsRow(icon: Icons.storage_outlined, label: l10n.storageTitle, page: const StorageSettingsPage()),
-        _SettingsRow(
-          icon: Icons.language,
-          label: l10n.languageSettingsTitle,
-          page: LanguageSettingsPage(localeController: localeController),
+        const SizedBox(height: 20),
+        ProfileSection(
+          children: [
+            ProfileRow(
+              icon: Icons.people_outline,
+              title: l10n.buddiesPageTitle,
+              subtitle: [
+                l10n.peopleCount(buddies?.buddies.length ?? 0),
+                if (buddies?.requests.isNotEmpty ?? false) l10n.requestsCount(buddies!.requests.length),
+              ].join(' · '),
+              onTap: () => openBuddies(context, viewModel),
+            ),
+            ProfileRow(
+              icon: Icons.scuba_diving_outlined,
+              title: l10n.gearSectionTitle,
+              subtitle: l10n.gearItemsCount(viewModel.gear.length),
+              onTap: () => _push(context, GearLockerPage(viewModel: viewModel)),
+            ),
+            ProfileRow(
+              icon: Icons.visibility_outlined,
+              title: l10n.privacyTitle,
+              subtitle: l10n.privacyRowSubtitle,
+              onTap: () => _push(context, PrivacyPage(viewModel: viewModel)),
+            ),
+            ProfileRow(
+              icon: Icons.tune,
+              title: l10n.settingsTitle,
+              subtitle: l10n.settingsRowSubtitle,
+              onTap: () => _push(
+                context,
+                SettingsPage(
+                  pushRepository: pushRepository,
+                  profileRepository: profileRepository,
+                  localeController: localeController,
+                  onDiveOut: onDiveOut,
+                  onDeleteAccount: onDeleteAccount,
+                ),
+              ),
+            ),
+          ],
         ),
-        _SettingsRow(icon: Icons.info_outline, label: l10n.about, page: const AboutPage()),
-        _SettingsRow(icon: Icons.description_outlined, label: l10n.legalTitle, page: const LegalPage()),
-        const Divider(height: 32),
-        _DiveOutRow(onDiveOut: onDiveOut),
-        _DeleteAccountRow(onDeleteAccount: onDeleteAccount),
-        const SizedBox(height: 16),
       ],
     );
   }
 }
-
-/// Wider gap plus a full-width divider, rather than just another spaced-out card.
-class _SettingsDivider extends StatelessWidget {
-  const _SettingsDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Column(
-      children: [
-        SizedBox(height: 16),
-        DashedDivider(),
-        SizedBox(height: 8),
-      ],
-    );
-  }
-}
-
-class _SettingsRow extends StatelessWidget {
-  const _SettingsRow({required this.icon, required this.label, required this.page});
-
-  final IconData icon;
-  final String label;
-  final Widget page;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ListTile(
-      leading: Icon(icon, color: theme.colorScheme.onSurfaceVariant),
-      title: Text(label),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => page)),
-    );
-  }
-}
-
-/// Deliberately plain/unobtrusive — signing out isn't a destructive action.
-class _DiveOutRow extends StatelessWidget {
-  const _DiveOutRow({required this.onDiveOut});
-
-  final Future<void> Function() onDiveOut;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ListTile(
-      leading: Icon(Icons.logout, color: theme.colorScheme.onSurfaceVariant),
-      title: Text(AppLocalizations.of(context).diveOut, style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
-      onTap: onDiveOut,
-    );
-  }
-}
-
-/// Destructive styling, unlike _DiveOutRow: this is permanent and affects trips the diver organized.
-class _DeleteAccountRow extends StatefulWidget {
-  const _DeleteAccountRow({required this.onDeleteAccount});
-
-  final Future<void> Function() onDeleteAccount;
-
-  @override
-  State<_DeleteAccountRow> createState() => _DeleteAccountRowState();
-}
-
-class _DeleteAccountRowState extends State<_DeleteAccountRow> {
-  bool _isDeleting = false;
-
-  Future<void> _confirmAndDelete() async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.deleteAccountTitle),
-        content: Text(l10n.deleteAccountBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.delete, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-
-    setState(() => _isDeleting = true);
-    try {
-      await widget.onDeleteAccount();
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.couldNotDeleteAccount(friendlyError(e)))));
-    } finally {
-      if (mounted) setState(() => _isDeleting = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ListTile(
-      leading: _isDeleting
-          ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
-          : Icon(Icons.delete_outline, color: theme.colorScheme.error),
-      title: Text(AppLocalizations.of(context).deleteAccountRow, style: TextStyle(color: theme.colorScheme.error)),
-      onTap: _isDeleting ? null : _confirmAndDelete,
-    );
-  }
-}
-
-/// An optional trailing action ("Update" text button or "+" icon).
-class _SubHeader extends StatelessWidget {
-  const _SubHeader({required this.title, this.trailing});
-
-  final String title;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(title, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          if (trailing != null) trailing!,
-        ],
-      ),
-    );
-  }
-}
-

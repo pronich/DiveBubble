@@ -114,10 +114,10 @@ abstract class AppLocalizations {
   /// **'DiveBubble'**
   String get appTitle;
 
-  /// Subtitle under the DiveBubble wordmark on the animated first-run intro screen.
+  /// Tagline on the intro screen and the About page.
   ///
   /// In en, this message translates to:
-  /// **'Create dive trips, meet your buddies, and plan the logistics together.'**
+  /// **'A simple dive log. Load dives from your computer and link them with your buddies.'**
   String get introSubtitle;
 
   /// Primary CTA button that opens the sign-in sheet — used on the intro screen and the guest Profile tab.
@@ -1452,11 +1452,11 @@ abstract class AppLocalizations {
   /// **'Add Dive'**
   String get addDiveTitle;
 
-  /// Notice shown when editing an imported (read-only measurements) dive log entry.
+  /// Note on top of the edit screen of an imported dive.
   ///
   /// In en, this message translates to:
-  /// **'This dive was imported from your dive computer — only the country, dive site, and notes can be edited.'**
-  String get importedDiveLockedNotice;
+  /// **'Depth, time and temperature came from your dive computer and can\'t be changed here.'**
+  String get computerDataLockedNotice;
 
   /// Dive log entry field label.
   ///
@@ -1779,7 +1779,7 @@ abstract class AppLocalizations {
   /// Add-dive choice sheet option subtitle.
   ///
   /// In en, this message translates to:
-  /// **'UDDF, CSV, or a Diving Log 6 export'**
+  /// **'Shearwater Cloud, Garmin (FIT), UDDF, CSV or a Diving Log 6 export'**
   String get importFormatsSubtitle;
 
   /// Add-dive choice sheet option and info dialog title.
@@ -1851,7 +1851,7 @@ abstract class AppLocalizations {
   /// Dive profile chart hint shown before the diver touches it.
   ///
   /// In en, this message translates to:
-  /// **'Drag along the chart to inspect a point'**
+  /// **'Drag over the chart'**
   String get dragToInspectHint;
 
   /// Confirm button on the language picker page.
@@ -2537,6 +2537,1488 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can always change this later in Profile settings.'**
   String get chooseYourLanguageBody;
+
+  /// Quick action on the Dive Log home: bring dives in from a file or dive computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get loadDivesAction;
+
+  /// Quick action on the Dive Log home: add a dive by hand.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get recordDiveAction;
+
+  /// Heading above the latest dives on the Dive Log home.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent dives'**
+  String get recentDivesTitle;
+
+  /// Opens the full dive list from the Dive Log home.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get seeAllAction;
+
+  /// Title of the full dive list.
+  ///
+  /// In en, this message translates to:
+  /// **'All dives'**
+  String get allDivesTitle;
+
+  /// Word shown next to the big dive count; the number itself is drawn separately.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{dive} other{dives}}'**
+  String diveWordPlural(int count);
+
+  /// Label under the number of countries on the Dive Log home.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{country} other{countries}}'**
+  String countryWordPlural(int count);
+
+  /// Label under the total dive time on the Dive Log home.
+  ///
+  /// In en, this message translates to:
+  /// **'under water'**
+  String get underWaterLabel;
+
+  /// Label under the deepest dive on the Dive Log home.
+  ///
+  /// In en, this message translates to:
+  /// **'max depth'**
+  String get deepestLabel;
+
+  /// Total dive time in hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String hoursShort(int count);
+
+  /// Dive time in minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String minutesShort(int count);
+
+  /// Button that reloads after an error.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// Caption above the dive site on the dive screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive #{number}'**
+  String diveNumberTitle(int number);
+
+  /// Depth with the number already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} m'**
+  String metersShort(String value);
+
+  /// Ascent or descent speed under the finger on the chart.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} m/min'**
+  String metersPerMinute(String value);
+
+  /// Metric label on the dive screen, next to max depth.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get avgDepthShort;
+
+  /// Metric label for dive duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get diveTimeLabel;
+
+  /// Metric label for the breathing gas.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas'**
+  String get gasLabel;
+
+  /// Breathing gas with 21% oxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'Air'**
+  String get gasAir;
+
+  /// Metric and chart label for decompression.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco'**
+  String get decoLabel;
+
+  /// Deco metric when the computer reported none.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get decoNone;
+
+  /// Chart tab with no-deco time left and deco.
+  ///
+  /// In en, this message translates to:
+  /// **'NDL / Deco'**
+  String get ndlDecoTab;
+
+  /// No-deco time left under the finger on the chart.
+  ///
+  /// In en, this message translates to:
+  /// **'NDL {minutes} min'**
+  String ndlReadout(int minutes);
+
+  /// Current deco stop under the finger on the chart; depth includes its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'deco {depth}'**
+  String decoReadout(String depth);
+
+  /// Title of the screen for adding a dive by hand.
+  ///
+  /// In en, this message translates to:
+  /// **'New dive #{number}'**
+  String newDiveTitle(int number);
+
+  /// Field label: the time the dive started.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get startTimeLabel;
+
+  /// Field label: name of the dive site.
+  ///
+  /// In en, this message translates to:
+  /// **'Site'**
+  String get siteLabel;
+
+  /// Heading above site suggestions taken from the diver's own log.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sites'**
+  String get recentSitesLabel;
+
+  /// Field label: maximum depth in metres.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth, m'**
+  String get depthMetersLabel;
+
+  /// Field label: dive duration in minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Time, min'**
+  String get diveTimeMinutesLabel;
+
+  /// Field label: lowest water temperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Min. temp, °C'**
+  String get minTempFieldLabel;
+
+  /// Button that opens a list of other breathing gases.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get gasOther;
+
+  /// Button that adds a photo to a dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get addPhotoAction;
+
+  /// Button that adds a dive buddy by name.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy'**
+  String get addBuddyAction;
+
+  /// Heading above the people who were on the dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies'**
+  String get buddiesTitle;
+
+  /// Error under a depth, time or temperature field.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this number'**
+  String get checkNumberError;
+
+  /// Shown on a dive that the server does not have yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone, waiting to upload'**
+  String get waitingToUpload;
+
+  /// Shown on a dive the server refused; reason is an error message.
+  ///
+  /// In en, this message translates to:
+  /// **'Not uploaded: {reason}'**
+  String diveNotUploaded(String reason);
+
+  /// Strip on the dive log home without a connection.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. New dives are saved on this phone.'**
+  String get offlineNotice;
+
+  /// Photo source option.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from library'**
+  String get chooseFromLibrary;
+
+  /// Photo source option.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get takeAPhoto;
+
+  /// Heading above buddies from dives around the same date.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent dives'**
+  String get recentBuddiesLabel;
+
+  /// Heading above the buddies who appear in the log most.
+  ///
+  /// In en, this message translates to:
+  /// **'Most often'**
+  String get frequentBuddiesLabel;
+
+  /// Heading above the remaining buddies, sorted by name.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone else'**
+  String get otherBuddiesLabel;
+
+  /// Placeholder of the search field in the buddy picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or add a name'**
+  String get searchOrAddBuddyHint;
+
+  /// Row that adds a typed name that is not in the list yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add \"{name}\"'**
+  String addBuddyNamed(String name);
+
+  /// How many logged dives were made with this buddy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive} other{{count} dives}}'**
+  String diveCountShort(int count);
+
+  /// No description provided for @loadDivesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Load dives'**
+  String get loadDivesTitle;
+
+  /// No description provided for @searchingComputerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for your computer'**
+  String get searchingComputerTitle;
+
+  /// No description provided for @searchingComputerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Bluetooth on your Shearwater and keep it next to the phone'**
+  String get searchingComputerBody;
+
+  /// No description provided for @foundNearbyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Found nearby'**
+  String get foundNearbyLabel;
+
+  /// No description provided for @tapToLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to load dives'**
+  String get tapToLoad;
+
+  /// No description provided for @lastLoadedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last loaded {date}'**
+  String lastLoadedOn(String date);
+
+  /// No description provided for @anotherComputerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Another computer'**
+  String get anotherComputerTitle;
+
+  /// No description provided for @importFileAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a file'**
+  String get importFileAction;
+
+  /// No description provided for @computerNotFoundAction.
+  ///
+  /// In en, this message translates to:
+  /// **'It doesn\'t find my Shearwater'**
+  String get computerNotFoundAction;
+
+  /// No description provided for @whatToCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'What to check'**
+  String get whatToCheck;
+
+  /// No description provided for @cantSeeComputerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t see your Shearwater'**
+  String get cantSeeComputerTitle;
+
+  /// No description provided for @couldNotConnectComputerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect'**
+  String get couldNotConnectComputerTitle;
+
+  /// No description provided for @computerConnectionLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost'**
+  String get computerConnectionLostTitle;
+
+  /// No description provided for @bluetoothOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is off on this phone'**
+  String get bluetoothOffTitle;
+
+  /// No description provided for @bluetoothNotAllowedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is not allowed'**
+  String get bluetoothNotAllowedTitle;
+
+  /// No description provided for @bluetoothNotSupportedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no Bluetooth for dive computers'**
+  String get bluetoothNotSupportedTitle;
+
+  /// No description provided for @oneOfThreeHelps.
+  ///
+  /// In en, this message translates to:
+  /// **'One of these three usually helps'**
+  String get oneOfThreeHelps;
+
+  /// No description provided for @tipTurnOnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Bluetooth in the computer\'s menu'**
+  String get tipTurnOnTitle;
+
+  /// No description provided for @tipTurnOnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It switches off by itself after a while'**
+  String get tipTurnOnBody;
+
+  /// No description provided for @tipCloseAppsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close other dive apps'**
+  String get tipCloseAppsTitle;
+
+  /// No description provided for @tipCloseAppsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer talks to one app at a time'**
+  String get tipCloseAppsBody;
+
+  /// No description provided for @tipAllowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Bluetooth on the phone'**
+  String get tipAllowTitle;
+
+  /// No description provided for @tipAllowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It should be on and allowed for DiveBubble in the phone settings'**
+  String get tipAllowBody;
+
+  /// No description provided for @openSettingsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettingsAction;
+
+  /// No description provided for @stillStuckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t work?'**
+  String get stillStuckTitle;
+
+  /// No description provided for @fromComputersAppBody.
+  ///
+  /// In en, this message translates to:
+  /// **'From your computer\'s own app'**
+  String get fromComputersAppBody;
+
+  /// No description provided for @recordByHandAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Record by hand'**
+  String get recordByHandAction;
+
+  /// No description provided for @computerDataLaterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer\'s data can be added later'**
+  String get computerDataLaterBody;
+
+  /// No description provided for @searchAgainAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Search again'**
+  String get searchAgainAction;
+
+  /// No description provided for @connectingTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to {name}'**
+  String connectingTo(String name);
+
+  /// No description provided for @readingDivesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading dives'**
+  String get readingDivesTitle;
+
+  /// No description provided for @divesReadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive read} other{{count} dives read}}'**
+  String divesReadCount(int count);
+
+  /// No description provided for @keepComputerNear.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the computer next to the phone. It takes about 10 seconds per dive.'**
+  String get keepComputerNear;
+
+  /// No description provided for @firstLoadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest dives come first, so you can stop at any time.'**
+  String get firstLoadHint;
+
+  /// No description provided for @stopReadingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopReadingAction;
+
+  /// No description provided for @newDivesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No new dives} one{{count} new dive} other{{count} new dives}}'**
+  String newDivesCount(int count);
+
+  /// No description provided for @divesToCompleteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive to complete} other{{count} dives to complete}}'**
+  String divesToCompleteCount(int count);
+
+  /// No description provided for @restAlreadyInLog.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest are already in your log, so we skip them'**
+  String get restAlreadyInLog;
+
+  /// No description provided for @allDivesInLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything on this computer is already in your log'**
+  String get allDivesInLog;
+
+  /// No description provided for @readingStoppedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You stopped before the end. This is what was read.'**
+  String get readingStoppedNotice;
+
+  /// No description provided for @connectionLostNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost. This is what was read, load again to get the rest.'**
+  String get connectionLostNotice;
+
+  /// No description provided for @inLogWithoutChart.
+  ///
+  /// In en, this message translates to:
+  /// **'In your log, but without a chart'**
+  String get inLogWithoutChart;
+
+  /// No description provided for @completesYourDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds to your dive No. {number}'**
+  String completesYourDive(int number);
+
+  /// No description provided for @completeDiveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll add the chart and the computer\'s data. Place, photo, buddies and notes stay yours.'**
+  String get completeDiveNote;
+
+  /// No description provided for @saveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save: {count}'**
+  String saveCount(int count);
+
+  /// No description provided for @checkAllDivesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check all dives on the computer'**
+  String get checkAllDivesAction;
+
+  /// No description provided for @divesSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives saved'**
+  String get divesSavedTitle;
+
+  /// No description provided for @whereDidYouDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Where did you dive? You can also fill this in later.'**
+  String get whereDidYouDive;
+
+  /// No description provided for @siteNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get siteNameHint;
+
+  /// Title of the QR screen for linking a dive with buddies.
+  ///
+  /// In en, this message translates to:
+  /// **'Dived together'**
+  String get qrPageTitle;
+
+  /// Tab that shows the dive QR.
+  ///
+  /// In en, this message translates to:
+  /// **'Show QR'**
+  String get qrShowTab;
+
+  /// Tab that opens the camera scanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get qrScanTab;
+
+  /// Button to pick another dive for the QR.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get qrOtherDive;
+
+  /// Under the dive QR.
+  ///
+  /// In en, this message translates to:
+  /// **'One code for the whole group.\nWorks without internet too.'**
+  String get qrHint;
+
+  /// Heading over buddies linked to the dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in this dive'**
+  String get qrAlreadyInDive;
+
+  /// Shares the dive or profile link.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get sendLinkAction;
+
+  /// QR screen with an empty log.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a dive first, then show its QR to your buddies.'**
+  String get qrNoDivesYet;
+
+  /// Scanner instruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at your buddy\'s QR'**
+  String get qrScanPrompt;
+
+  /// Scanner hint.
+  ///
+  /// In en, this message translates to:
+  /// **'A dive or a profile QR works'**
+  String get qrScanSubtitle;
+
+  /// Scanned a foreign QR.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR isn\'t from DiveBubble'**
+  String get qrNotOurs;
+
+  /// Camera not available for the scanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera access in Settings to scan a QR.'**
+  String get qrCameraUnavailable;
+
+  /// Sheet title for picking the dive to show.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a dive'**
+  String get chooseDiveTitle;
+
+  /// Title of the page for a scanned or suggested dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive from a buddy'**
+  String get diveFromBuddyTitle;
+
+  /// Header of a buddy dive not in the log yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} shares a dive with you'**
+  String sharesDiveWithYou(String name);
+
+  /// Header when a scanned dive matches one in the log.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like the same dive'**
+  String get looksLikeSameDive;
+
+  /// Caption over a buddy dive about to be added.
+  ///
+  /// In en, this message translates to:
+  /// **'Will become your dive #{number}'**
+  String willBecomeDiveNumber(int number);
+
+  /// Below a buddy dive about to be added.
+  ///
+  /// In en, this message translates to:
+  /// **'You can adjust depth and time later: every diver has their own.'**
+  String get sharedDiveEditHint;
+
+  /// Privacy note when joining a dive.
+  ///
+  /// In en, this message translates to:
+  /// **'People on the dive will see your profile and this dive: place, date, depth, time, chart and photo. Only you see your notes.'**
+  String get sharedDivePrivacy;
+
+  /// When linking two entries of one dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data won\'t change. {name} gets a buddy request, and once it\'s accepted you appear in each other\'s buddies.'**
+  String linkDivesBody(String name);
+
+  /// Column header: the diver's own values.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours'**
+  String get compareYours;
+
+  /// Column header: the buddy's values.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}'**
+  String compareTheirs(String name);
+
+  /// Row: start time.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get compareStart;
+
+  /// Row: max depth.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth'**
+  String get compareDepth;
+
+  /// Row: dive time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get compareTime;
+
+  /// Joins the diver's entry to the buddy's dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Link dives'**
+  String get linkDivesAction;
+
+  /// Adds the buddy dive as a new entry instead.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s a different dive'**
+  String get differentDiveAction;
+
+  /// Adds a buddy dive as the diver's entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my log'**
+  String get addToMyLogAction;
+
+  /// Declines a request or suggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get declineAction;
+
+  /// Scanned own dive QR.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s your own dive.'**
+  String get ownDiveScanned;
+
+  /// Scanned own profile QR.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s your own code.'**
+  String get ownProfileScanned;
+
+  /// Scanned a dive already linked.
+  ///
+  /// In en, this message translates to:
+  /// **'This dive is already linked in your log.'**
+  String get diveAlreadyInLog;
+
+  /// Fetching a shared dive failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the dive: {error}'**
+  String couldNotOpenDive(String error);
+
+  /// After taking a buddy dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive added to your log'**
+  String get diveAddedFromBuddy;
+
+  /// After linking entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives linked'**
+  String get divesLinked;
+
+  /// Home card for a suggested dive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} tagged you on a dive'**
+  String buddyTaggedYou(String name);
+
+  /// Opens a suggested dive.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewAction;
+
+  /// Home row linking to requests.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 buddy request} other{{count} buddy requests}}'**
+  String buddyRequestsCount(int count);
+
+  /// Buddy list title.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies'**
+  String get buddiesPageTitle;
+
+  /// Opens the buddy code to add someone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addToListAction;
+
+  /// Incoming buddy request.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to add you as a buddy'**
+  String wantsToBeBuddy(String name);
+
+  /// Under an incoming request.
+  ///
+  /// In en, this message translates to:
+  /// **'Request from {date}'**
+  String buddyRequestSentOn(String date);
+
+  /// Accepts a buddy request.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get acceptBuddyAction;
+
+  /// Buddy list section.
+  ///
+  /// In en, this message translates to:
+  /// **'Dived together'**
+  String get divedTogetherSection;
+
+  /// Buddy list section.
+  ///
+  /// In en, this message translates to:
+  /// **'Haven\'t dived together yet'**
+  String get notDivedYetSection;
+
+  /// Buddy list section of typed names.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by name'**
+  String get namedBuddiesSection;
+
+  /// Shared dive count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 dive together} other{{count} dives together}}'**
+  String divesTogether(int count);
+
+  /// Shares the app with a buddy who has only a name.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get inviteAction;
+
+  /// Invite text.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s keep our dive logs in DiveBubble and link our dives. Add me as a buddy: {link}'**
+  String inviteMessage(String link);
+
+  /// Empty buddy list.
+  ///
+  /// In en, this message translates to:
+  /// **'No buddies yet'**
+  String get noBuddiesYet;
+
+  /// Empty buddy list body.
+  ///
+  /// In en, this message translates to:
+  /// **'After a dive, show its QR to your buddies, or share your buddy code.'**
+  String get noBuddiesBody;
+
+  /// Title of a scanned profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver profile'**
+  String get diverProfileTitle;
+
+  /// Under a scanned profile.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t dived together yet'**
+  String get notDivedTogetherYet;
+
+  /// Step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'You send a request'**
+  String get addBuddyStep1Title;
+
+  /// Step 1 body.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} gets a notification'**
+  String addBuddyStep1Body(String name);
+
+  /// Step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} confirms'**
+  String addBuddyStep2Title(String name);
+
+  /// Step 2 body.
+  ///
+  /// In en, this message translates to:
+  /// **'Then you see each other\'s profiles'**
+  String get addBuddyStep2Body;
+
+  /// Step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive and tag each other'**
+  String get addBuddyStep3Title;
+
+  /// Step 3 body.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from your list, no QR needed'**
+  String get addBuddyStep3Body;
+
+  /// Privacy note on adding a buddy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your log stays closed until each of you opens it.'**
+  String get logStaysClosed;
+
+  /// Sends a buddy request.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to buddies'**
+  String get addToBuddiesAction;
+
+  /// After a buddy request.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get buddyRequestSent;
+
+  /// After becoming buddies.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is in your buddies'**
+  String buddyAdded(String name);
+
+  /// Under the profile QR.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies add you with this QR.\nYou confirm every request.'**
+  String get buddyCodeHint;
+
+  /// Opens the scanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a buddy\'s QR'**
+  String get scanBuddyQrAction;
+
+  /// Shared with the profile link.
+  ///
+  /// In en, this message translates to:
+  /// **'Add me as a buddy on DiveBubble: {link}'**
+  String buddyCodeShareText(String link);
+
+  /// Shared with the dive link.
+  ///
+  /// In en, this message translates to:
+  /// **'Our dive in DiveBubble: {link}'**
+  String diveShareText(String link);
+
+  /// Buddy page menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from buddies'**
+  String get removeBuddyAction;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from your buddies? Dives you linked stay linked.'**
+  String removeBuddyConfirm(String name);
+
+  /// Unlinks the entry from buddies.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this dive'**
+  String get leaveDiveAction;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'The dive stays in your log, but it won\'t be linked to your buddies\' entries any more.'**
+  String get leaveDiveConfirm;
+
+  /// Picker section of buddy accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your buddies'**
+  String get yourBuddiesLabel;
+
+  /// Subtitle for a buddy account in the picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Gets the dive suggested'**
+  String get getsDiveSuggested;
+
+  /// Home quick action.
+  ///
+  /// In en, this message translates to:
+  /// **'QR'**
+  String get qrAction;
+
+  /// Buddy count on the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nobody yet} one{1 person} other{{count} people}}'**
+  String peopleCount(int count);
+
+  /// Request count on the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 request} other{{count} requests}}'**
+  String requestsCount(int count);
+
+  /// Shared dives and hours on a buddy page.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives} · {hours} h'**
+  String buddyHoursTogether(String dives, String hours);
+
+  /// Expands a list.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String showAllCount(int count);
+
+  /// Chip note for a buddy who has not taken the dive yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get suggestedLabel;
+
+  /// Button on the profile that opens the profile QR and link.
+  ///
+  /// In en, this message translates to:
+  /// **'Show profile'**
+  String get showProfileAction;
+
+  /// Certifications row when no level is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your level'**
+  String get addLevelRow;
+
+  /// Subtitle of the Gear row on the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing added yet} =1{1 item} other{{count} items}}'**
+  String gearItemsCount(int count);
+
+  /// Title of the privacy page and its row on the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees what'**
+  String get privacyTitle;
+
+  /// Subtitle of the privacy row.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile, log and name in links'**
+  String get privacyRowSubtitle;
+
+  /// Title of the settings page and its row on the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Subtitle of the settings row.
+  ///
+  /// In en, this message translates to:
+  /// **'Language, notifications, account'**
+  String get settingsRowSubtitle;
+
+  /// Privacy section about the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile by link'**
+  String get privacyProfileSection;
+
+  /// Privacy option: buddies.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies'**
+  String get privacyBuddiesOption;
+
+  /// Under the Buddies option for the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'The page shows only your name; buddies see your profile in the app'**
+  String get privacyProfileBuddiesHint;
+
+  /// Privacy option: anyone with the profile link, also in a browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link'**
+  String get privacyAnyoneWithLink;
+
+  /// Under the Anyone with the link option.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile and dive stats on the page. Handy for showing a dive center'**
+  String get privacyAnyoneWithLinkHint;
+
+  /// Privacy section about the dive log.
+  ///
+  /// In en, this message translates to:
+  /// **'My log'**
+  String get privacyLogSection;
+
+  /// Privacy option: only the diver.
+  ///
+  /// In en, this message translates to:
+  /// **'Only me'**
+  String get privacyOnlyMe;
+
+  /// Under Only me for the log.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies see only the dives you did together'**
+  String get privacyOnlyMeHint;
+
+  /// Under Buddies for the log.
+  ///
+  /// In en, this message translates to:
+  /// **'All my dives, without notes'**
+  String get privacyLogBuddiesHint;
+
+  /// Label of the name shown on links and web pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in links'**
+  String get linkNameLabel;
+
+  /// Hint under the name in links.
+  ///
+  /// In en, this message translates to:
+  /// **'People you give a link or a QR see it in a browser. A nickname works too.'**
+  String get linkNameHint;
+
+  /// A setting failed to save.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Check the connection and try again.'**
+  String get couldNotSave;
+
+  /// Switch on Show profile: the profile link opens in a browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in a browser'**
+  String get openInBrowserTitle;
+
+  /// Under Open in a browser.
+  ///
+  /// In en, this message translates to:
+  /// **'To show your profile to a dive center'**
+  String get openInBrowserSubtitle;
+
+  /// Heading on Show profile.
+  ///
+  /// In en, this message translates to:
+  /// **'What a browser shows'**
+  String get browserShowsTitle;
+
+  /// What the web profile shows when open.
+  ///
+  /// In en, this message translates to:
+  /// **'Name from links, city, languages, level, certifications, dive count, max depth and last dive date. Your log and certificate numbers stay hidden.'**
+  String get browserShowsProfile;
+
+  /// What the web profile shows when closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the name from links and an invitation to install the app.'**
+  String get browserShowsName;
+
+  /// Opens the profile link in a browser.
+  ///
+  /// In en, this message translates to:
+  /// **'See how it looks'**
+  String get seeHowItLooks;
+
+  /// Heading over a buddy's open log on their page.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s log'**
+  String buddyLogSection(String name);
+
+  /// Title of the share card page and tooltip of its button.
+  ///
+  /// In en, this message translates to:
+  /// **'Share dive'**
+  String get shareDiveTitle;
+
+  /// Share card style: over the photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get shareCardPhoto;
+
+  /// Share card style: over the depth chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart'**
+  String get shareCardChart;
+
+  /// Switch on the share card page.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy names on the card'**
+  String get buddyNamesOnCard;
+
+  /// Under the buddy names switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden by default'**
+  String get hiddenByDefault;
+
+  /// Shares the dive card picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Share image'**
+  String get shareImageAction;
+
+  /// Link from the share card page to the dive QR.
+  ///
+  /// In en, this message translates to:
+  /// **'Dived together? Show QR'**
+  String get divedTogetherShowQr;
+
+  /// Label under max depth on the share card.
+  ///
+  /// In en, this message translates to:
+  /// **'depth'**
+  String get cardDepthLabel;
+
+  /// Label under dive time on the share card.
+  ///
+  /// In en, this message translates to:
+  /// **'time'**
+  String get cardTimeLabel;
+
+  /// Label under water temperature on the share card.
+  ///
+  /// In en, this message translates to:
+  /// **'water'**
+  String get cardWaterLabel;
+
+  /// Buddy names on the share card.
+  ///
+  /// In en, this message translates to:
+  /// **'Together: {names}'**
+  String cardTogether(String names);
+
+  /// Import sheet row and dialog title about Garmin dives.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives from a Garmin watch'**
+  String get garminImportTitle;
+
+  /// How to get a Garmin dive file.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the dive on connect.garmin.com in a browser, click the gear icon and choose Export Original. Then import the downloaded file here, or share it to DiveBubble from your phone.'**
+  String get garminImportBody;
+
+  /// About page link to the licenses of libraries the app uses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source licenses'**
+  String get openSourceLicenses;
+
+  /// No description provided for @storedOnThisPhoneNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored only on this phone'**
+  String get storedOnThisPhoneNotice;
+
+  /// No description provided for @signInToKeepReason.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s free. Dives on this phone move into your account.'**
+  String get signInToKeepReason;
+
+  /// No description provided for @signInToLinkReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Linking dives with buddies needs an account. It\'s free, and dives on this phone move into it.'**
+  String get signInToLinkReason;
+
+  /// No description provided for @signInToImportReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing a file needs an account. It\'s free, and dives on this phone move into it.'**
+  String get signInToImportReason;
+
+  /// No description provided for @savedOnThisPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone'**
+  String get savedOnThisPhoneTitle;
+
+  /// No description provided for @savedOnThisPhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Without an account your dives stay only here: they won\'t move to a new phone and are gone if you delete the app. Sign in to keep them in your account, it\'s free.'**
+  String get savedOnThisPhoneBody;
+
+  /// No description provided for @continueWithoutAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without an account'**
+  String get continueWithoutAccount;
+
+  /// No description provided for @anotherComputerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth works with Shearwater for now. Tell us yours, so we know which to add next'**
+  String get anotherComputerBody;
+
+  /// No description provided for @tellComputerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which computer do you have?'**
+  String get tellComputerTitle;
+
+  /// No description provided for @tellComputerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Suunto D5'**
+  String get tellComputerHint;
+
+  /// No description provided for @tellComputerThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks! It helps us choose which computers to add next.'**
+  String get tellComputerThanks;
+
+  /// No description provided for @sendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendAction;
+
+  /// No description provided for @guestDivesOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 dive is only on this phone} other{{count} dives are only on this phone}}'**
+  String guestDivesOnPhone(int count);
+
+  /// No description provided for @guestLogOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your log stays on this phone'**
+  String get guestLogOnPhone;
+
+  /// No description provided for @guestAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A free account keeps them safe when you change phones, and lets you link dives with buddies, show your QR and share your profile.'**
+  String get guestAccountBody;
+
+  /// No description provided for @importNeedsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Files are read on our server, so import needs the internet. Try again when you\'re online.'**
+  String get importNeedsConnection;
+
+  /// No description provided for @sitesInCountryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites in {country}'**
+  String sitesInCountryLabel(String country);
+
+  /// No description provided for @chooseDivesToLoadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which dives to load?'**
+  String get chooseDivesToLoadTitle;
+
+  /// No description provided for @chooseDivesToLoadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New dives since the last load are ticked. Dives already in your log are marked.'**
+  String get chooseDivesToLoadBody;
+
+  /// No description provided for @inLogLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'In log'**
+  String get inLogLabel;
+
+  /// No description provided for @pickAllAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get pickAllAction;
+
+  /// No description provided for @pickNoneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get pickNoneAction;
+
+  /// No description provided for @loadPickedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Choose dives} one{Load {count} dive} other{Load {count} dives}}'**
+  String loadPickedCount(int count);
+
+  /// No description provided for @otherNitroxAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Other nitrox…'**
+  String get otherNitroxAction;
+
+  /// No description provided for @trimixAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Trimix…'**
+  String get trimixAction;
+
+  /// No description provided for @nitroxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox'**
+  String get nitroxTitle;
+
+  /// No description provided for @trimixTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trimix'**
+  String get trimixTitle;
+
+  /// No description provided for @oxygenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Oxygen'**
+  String get oxygenLabel;
+
+  /// No description provided for @heliumLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Helium'**
+  String get heliumLabel;
+
+  /// No description provided for @nitroxRule.
+  ///
+  /// In en, this message translates to:
+  /// **'From 21 to 100%'**
+  String get nitroxRule;
+
+  /// No description provided for @trimixRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Oxygen from 5%, helium from 1%, together up to 100%'**
+  String get trimixRule;
+
+  /// No description provided for @chartsAddedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{A chart was added to {count} dive already in your log} other{Charts were added to {count} dives already in your log}}'**
+  String chartsAddedCount(int count);
 }
 
 class _AppLocalizationsDelegate

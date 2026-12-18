@@ -22,6 +22,10 @@ _ProfileApiModel _$ProfileApiModelFromJson(Map<String, dynamic> json) =>
       languages: json['languages'] as String? ?? '',
       memberSince: DateTime.parse(json['memberSince'] as String),
       isProductObserver: json['isProductObserver'] as bool? ?? false,
+      profileVisibility: json['profileVisibility'] as String? ?? 'buddies',
+      logVisibility: json['logVisibility'] as String? ?? 'private',
+      linkName: json['linkName'] as String?,
+      nameInLinks: json['nameInLinks'] as String? ?? '',
     );
 
 Map<String, dynamic> _$ProfileApiModelToJson(_ProfileApiModel instance) =>
@@ -40,4 +44,8 @@ Map<String, dynamic> _$ProfileApiModelToJson(_ProfileApiModel instance) =>
       'languages': instance.languages,
       'memberSince': instance.memberSince.toIso8601String(),
       'isProductObserver': instance.isProductObserver,
+      'profileVisibility': instance.profileVisibility,
+      'logVisibility': instance.logVisibility,
+      'linkName': instance.linkName,
+      'nameInLinks': instance.nameInLinks,
     };

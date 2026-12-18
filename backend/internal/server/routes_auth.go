@@ -299,6 +299,7 @@ func handleAuthEmailStart(cfg config.Config, emailCodes *auth.EmailCodeRepositor
 			sendErr = emailSvc.SendTemplate(r.Context(), normalizedEmail, email.TemplateOTP, map[string]string{email.VarOTPCode: rawCode})
 		}
 		if sendErr != nil {
+			log.Printf("auth email: could not send the %s: %v", kind, sendErr)
 			writeError(w, http.StatusInternalServerError, ErrCodeGeneric)
 			return
 		}

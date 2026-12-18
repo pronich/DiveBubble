@@ -4,7 +4,7 @@
     "details": [
       {
         "appID": "62M8M84S49.io.divebubble.app",
-        "paths": ["/join/*"]
+        "paths": ["/join/*", "/d/*", "/u/*"]
       }
     ]
   }

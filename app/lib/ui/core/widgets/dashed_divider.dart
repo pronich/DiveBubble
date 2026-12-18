@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
-
 /// Used to break Profile into Overview/Certifications/Gear sections without tabs.
 class DashedDivider extends StatelessWidget {
-  const DashedDivider({super.key, this.color = AppColors.buttonPrimary, this.thickness = 1});
+  const DashedDivider({super.key, this.color, this.thickness = 1});
 
-  final Color color;
+  final Color? color;
   final double thickness;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: thickness,
-      child: CustomPaint(painter: _DashedLinePainter(color: color, thickness: thickness), size: Size.infinite),
+      child: CustomPaint(painter: _DashedLinePainter(color: color ?? Theme.of(context).colorScheme.primary, thickness: thickness), size: Size.infinite),
     );
   }
 }

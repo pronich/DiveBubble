@@ -3,7 +3,10 @@ package divelog
 import (
 	"context"
 	"errors"
+	"log"
+	"math"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -15,6 +18,12 @@ var ErrForbidden = errors.New("not your dive log entry")
 
 type Service struct {
 	Repo *Repository
+	// OnProposed is told when buddies were newly suggested a diver's dive.
+	OnProposed func(ctx context.Context, from uuid.UUID, e Entry, to []uuid.UUID)
+	// OnBuddyRequested is told when a diver asks someone to be their buddy.
+	OnBuddyRequested func(ctx context.Context, from, to uuid.UUID)
+	// OnChanged is told whose dive log or buddies just changed because of someone else, so their open app can refresh.
+	OnChanged func(ctx context.Context, userIDs ...uuid.UUID)
 }
 
 func NewService(repo *Repository) *Service {
@@ -22,6 +31,8 @@ func NewService(repo *Repository) *Service {
 }
 
 type CreateManualInput struct {
+	// ID is chosen by the app for dives saved offline, so sending the same dive twice can't create two; nil lets the server pick.
+	ID              *uuid.UUID
 	DivedAt         time.Time
 	MaxDepthM       *float64
 	DurationMinutes *int
@@ -29,6 +40,58 @@ type CreateManualInput struct {
 	Country         *string
 	SiteName        *string
 	Notes           *string
+	// UTCOffsetMinutes is optional: app versions before it simply don't send one.
+	UTCOffsetMinutes *int
+	Gases            []Gas
+	Buddies          []Buddy
+	// Computer is nil for a dive typed in by hand.
+	Computer *ComputerData
+	// GroupID joins the dive to buddies' entries of the same dive.
+	GroupID *uuid.UUID
+	// SharedByUserID is whose QR or suggestion it came from.
+	SharedByUserID *uuid.UUID
+}
+
+// ComputerData is what the app read from a dive computer, beyond the fields a diver can edit.
+type ComputerData struct {
+	DiveID         string
+	AvgDepthM      *float64
+	ProfileSamples []ProfileSample
+}
+
+// maxSamples is far above a real dive: ten hours at one point every two seconds.
+const maxSamples = 18000
+
+func (c *ComputerData) valid() bool {
+	return c == nil || (c.DiveID != "" && len(c.DiveID) <= 100 && len(c.ProfileSamples) <= maxSamples)
+}
+
+// cleanBuddies drops blank and repeated names and people.
+func cleanBuddies(in []Buddy) []Buddy {
+	var out []Buddy
+	for _, b := range in {
+		name := strings.TrimSpace(b.Name)
+		same := func(o Buddy) bool {
+			if b.UserID != nil || o.UserID != nil {
+				return b.UserID != nil && o.UserID != nil && *o.UserID == *b.UserID
+			}
+			return strings.EqualFold(o.Name, name)
+		}
+		if name == "" || len(name) > 100 || slices.ContainsFunc(out, same) {
+			continue
+		}
+		out = append(out, Buddy{Name: name, UserID: b.UserID})
+	}
+	return out
+}
+
+func validGases(gases []Gas) bool {
+	for _, g := range gases {
+		if g.O2 < 1 || g.He < 0 || g.O2+g.He > 100 {
+			return false
+		}
+	}
+	return true
 }
 
 // cleanText trims whitespace and turns an empty result into nil, shared by Country/SiteName across create/update so an all-whitespace input is stored as "not set" rather than an empty string.
@@ -54,10 +117,25 @@ func looksLikeInternalID(s string) bool {
 	return internalIDPattern.MatchString(s) || uuidPattern.MatchString(s)
 }
 
-// CreateManual is the "no file, just numbers" add path with no profile_samples ever (gated by Source, see Entry.ProfileSamples), and a colliding re-typed timestamp surfaces as a genuine error (onConflictSkip=false) rather than silently vanishing like an import's dedup.
+// CreateManual adds one dive, typed in or read from a computer by the app; a colliding re-typed timestamp surfaces as a genuine error (onConflictSkip=false) rather than silently vanishing like an import's dedup.
 func (s *Service) CreateManual(ctx context.Context, userID uuid.UUID, input CreateManualInput) (Entry, error) {
-	if input.DivedAt.IsZero() {
+	if input.DivedAt.IsZero() || !validGases(input.Gases) || !input.Computer.valid() {
 		return Entry{}, ErrInvalidArgument
+	}
+	if input.ID != nil {
+		_, err := s.Repo.GetByID(ctx, *input.ID)
+		if err == nil {
+			// A resend after a lost reply: the latest values win.
+			return s.Update(ctx, *input.ID, userID, UpdateInput{
+				DivedAt: input.DivedAt, MaxDepthM: input.MaxDepthM, DurationMinutes: input.DurationMinutes,
+				MinTemperatureC: input.MinTemperatureC, Country: input.Country, SiteName: input.SiteName,
+				Notes: input.Notes, Gases: &input.Gases, Buddies: &input.Buddies, Computer: input.Computer,
+				Group: groupChange(input.GroupID),
+			})
+		}
+		if !errors.Is(err, ErrNotFound) {
+			return Entry{}, err
+		}
 	}
 	e := Entry{
 		UserID:          userID,
@@ -69,21 +147,122 @@ func (s *Service) CreateManual(ctx context.Context, userID uuid.UUID, input Crea
 		Country:         cleanText(input.Country),
 		SiteName:        cleanText(input.SiteName),
 		Notes:           input.Notes,
+
+		UTCOffsetMinutes: input.UTCOffsetMinutes,
+		Gases:            input.Gases,
+		Buddies:          cleanBuddies(input.Buddies),
+	}
+	if input.ID != nil {
+		e.ID = *input.ID
+	}
+	if c := input.Computer; c != nil {
+		e.Source, e.ComputerDiveID, e.AvgDepthM, e.ProfileSamples = SourceImported, &c.DiveID, c.AvgDepthM, c.ProfileSamples
+	}
+	if input.GroupID != nil {
+		e.GroupID = uuid.NullUUID{UUID: *input.GroupID, Valid: true}
+	}
+	if by := input.SharedByUserID; by != nil && *by != userID {
+		// The sharer may not have synced yet, but their account must exist.
+		if ok, err := s.Repo.userExists(ctx, *by); err != nil {
+			return Entry{}, err
+		} else if ok {
+			e.SharedByUserID = uuid.NullUUID{UUID: *by, Valid: true}
+		}
 	}
 	created, _, err := s.Repo.Create(ctx, e, false)
-	return created, err
+	if err != nil {
+		return Entry{}, err
+	}
+	return s.afterSaved(ctx, created, created.GroupID.Valid), nil
+}
+
+// afterSaved never fails a save that is already stored: a retry would only hit the dive's own time.
+func (s *Service) afterSaved(ctx context.Context, e Entry, joined bool) Entry {
+	out, err := s.afterSave(ctx, e, joined)
+	if err != nil {
+		log.Printf("dive log: after saving %s: %v", e.ID, err)
+		return e
+	}
+	return out
+}
+
+func groupChange(id *uuid.UUID) *uuid.NullUUID {
+	if id == nil {
+		return nil
+	}
+	return &uuid.NullUUID{UUID: *id, Valid: true}
 }
 
 // ImportResult reports what an UDDF import did, letting the app surface "N new, M already logged" rather than assuming every dive in the file was fresh.
 type ImportResult struct {
 	Imported int
 	Skipped  int
+	// Completed dives were in the log without a chart and got the file's.
+	Completed int
 }
 
-// importDedupTolerance covers the sub-minute drift between a dive's timestamp as recorded by different export tools/formats (e.g. CSV's minute-only precision vs UDDF's seconds-plus-offset), so the same real dive re-exported elsewhere still dedupes instead of landing as a near-duplicate.
-const importDedupTolerance = 3 * time.Minute
+// addChart completes a dive the log has without a chart. The time moves to the computer's, in the zone the log knew.
+func (s *Service) addChart(ctx context.Context, existing DiveShape, e Entry) (bool, error) {
+	if existing.HasChart || len(e.ProfileSamples) == 0 {
+		return false, nil
+	}
+	start := wallClock(e)
+	if (e.UTCOffsetMinutes == nil || *e.UTCOffsetMinutes == 0) && existing.UTCOffsetMinutes != nil {
+		e.UTCOffsetMinutes = existing.UTCOffsetMinutes
+		e.DivedAt = start.Add(-time.Duration(*existing.UTCOffsetMinutes) * time.Minute)
+	}
+	return s.Repo.AddChart(ctx, existing.ID, e)
+}
 
-// Import sniffs the file's actual content (not its filename/extension, since Diving Log 6's SQLite export is literally named ".sql") to pick a parser, then silently skips any dive within importDedupTolerance of one this diver already has so re-exporting "everything" (even from a different tool) doesn't create duplicates.
+// wallClock is the dive's start as the diver's watch showed it.
+func wallClock(e Entry) time.Time {
+	offset := 0
+	if e.UTCOffsetMinutes != nil {
+		offset = *e.UTCOffsetMinutes
+	}
+	return e.DivedAt.UTC().Add(time.Duration(offset) * time.Minute)
+}
+
+// DiveShape is what tells two records of one dive apart from two dives: start, depth and length.
+type DiveShape struct {
+	ID               uuid.UUID
+	HasChart         bool
+	UTCOffsetMinutes *int
+	Start            time.Time
+	MaxDepthM        *float64
+	DurationMinutes  *int
+}
+
+const (
+	// Exports of one computer differ by seconds or a rounded minute.
+	sameClockWindow = 3 * time.Minute
+	// Two computers on one dive can disagree on the time by this much (a watch drifting for years).
+	otherComputerWindow = 20 * time.Minute
+)
+
+// SameDive: nearly the same start, or a close start with matching length and depth (two computers, one dive).
+func SameDive(a, b DiveShape) bool {
+	gap := a.Start.Sub(b.Start).Abs()
+	if gap <= sameClockWindow {
+		return true
+	}
+	if gap > otherComputerWindow || a.DurationMinutes == nil || b.DurationMinutes == nil {
+		return false
+	}
+	// The two must overlap in time: a diver can't be on two dives at once.
+	if gap >= time.Duration(min(*a.DurationMinutes, *b.DurationMinutes))*time.Minute {
+		return false
+	}
+	near := func(x, y, absolute, share float64) bool {
+		return math.Abs(x-y) <= math.Max(absolute, share*math.Max(x, y))
+	}
+	if !near(float64(*a.DurationMinutes), float64(*b.DurationMinutes), 5, 0.15) {
+		return false
+	}
+	return a.MaxDepthM == nil || b.MaxDepthM == nil || near(*a.MaxDepthM, *b.MaxDepthM, 2, 0.10)
+}
+
+// Import sniffs the file's actual content (not its filename/extension, since Diving Log 6's SQLite export is literally named ".sql") to pick a parser, then silently skips any dive this diver already has (see SameDive) so re-exporting "everything" (even from a different tool) doesn't create duplicates.
 func (s *Service) Import(ctx context.Context, userID uuid.UUID, data []byte) (ImportResult, error) {
 	entries, err := parseImportFile(data)
 	if err != nil {
@@ -97,12 +276,25 @@ func (s *Service) Import(ctx context.Context, userID uuid.UUID, data []byte) (Im
 		e.SiteName = cleanText(e.SiteName)
 		e.Country = cleanText(e.Country)
 
-		near, err := s.Repo.ExistsNear(ctx, userID, e.DivedAt, importDedupTolerance)
+		mine := DiveShape{Start: wallClock(e), MaxDepthM: e.MaxDepthM, DurationMinutes: e.DurationMinutes}
+		offset := 0
+		if e.UTCOffsetMinutes != nil {
+			offset = *e.UTCOffsetMinutes
+		}
+		nearby, err := s.Repo.NearbyDives(ctx, userID, mine.Start, offset, otherComputerWindow)
 		if err != nil {
 			return result, err
 		}
-		if near {
-			result.Skipped++
+		if i := slices.IndexFunc(nearby, func(d DiveShape) bool { return SameDive(mine, d) }); i >= 0 {
+			added, err := s.addChart(ctx, nearby[i], e)
+			if err != nil {
+				return result, err
+			}
+			if added {
+				result.Completed++
+			} else {
+				result.Skipped++
+			}
 			continue
 		}
 
@@ -136,18 +328,22 @@ type UpdateInput struct {
 	Country         *string
 	SiteName        *string
 	Notes           *string
+	// Nil leaves them as they are: app versions before these fields don't send them.
+	Gases   *[]Gas
+	Buddies *[]Buddy
+	// Nil leaves the computer's data as it is.
+	Computer *ComputerData
+	// Nil leaves the group as it is; an invalid NullUUID leaves the group.
+	Group *uuid.NullUUID
 }
 
-// Update is owner-only like Delete, touching only Repository.Update's fixed column set and never Source or ProfileSamples.
+// Update is owner-only like Delete, touching Source and ProfileSamples only when the app brings data from a dive computer.
 func (s *Service) Update(ctx context.Context, id, callerUserID uuid.UUID, input UpdateInput) (Entry, error) {
-	existing, err := s.Repo.GetByID(ctx, id)
+	existing, err := s.ownEntry(ctx, id, callerUserID)
 	if err != nil {
 		return Entry{}, err
 	}
-	if existing.UserID != callerUserID {
-		return Entry{}, ErrForbidden
-	}
-	if input.DivedAt.IsZero() {
+	if input.DivedAt.IsZero() || (input.Gases != nil && !validGases(*input.Gases)) || !input.Computer.valid() {
 		return Entry{}, ErrInvalidArgument
 	}
 	existing.DivedAt = input.DivedAt
@@ -157,17 +353,55 @@ func (s *Service) Update(ctx context.Context, id, callerUserID uuid.UUID, input 
 	existing.Country = cleanText(input.Country)
 	existing.SiteName = cleanText(input.SiteName)
 	existing.Notes = input.Notes
-	return s.Repo.Update(ctx, id, existing)
+	if input.Gases != nil {
+		existing.Gases = *input.Gases
+	}
+	if input.Buddies != nil {
+		existing.Buddies = cleanBuddies(*input.Buddies)
+	}
+	before := existing.GroupID
+	if input.Group != nil {
+		existing.GroupID = *input.Group
+	}
+	updated, err := s.Repo.Update(ctx, id, existing)
+	if err == nil && input.Computer != nil {
+		updated, err = s.Repo.SetComputerData(ctx, id, *input.Computer)
+	}
+	if err != nil {
+		return Entry{}, err
+	}
+	return s.afterSaved(ctx, updated, updated.GroupID.Valid && updated.GroupID != before), nil
 }
 
 // Delete is owner-only, since a dive log is personal with no "any participant" concept to extend it to, unlike a trip expense.
 func (s *Service) Delete(ctx context.Context, id, callerUserID uuid.UUID) error {
-	e, err := s.Repo.GetByID(ctx, id)
-	if err != nil {
+	if _, err := s.ownEntry(ctx, id, callerUserID); err != nil {
 		return err
 	}
-	if e.UserID != callerUserID {
-		return ErrForbidden
-	}
 	return s.Repo.Delete(ctx, id)
+}
+
+// CheckOwner lets a handler refuse before it stores an uploaded file.
+func (s *Service) CheckOwner(ctx context.Context, id, callerUserID uuid.UUID) error {
+	_, err := s.ownEntry(ctx, id, callerUserID)
+	return err
+}
+
+// SetPhoto replaces the dive's photo, or removes it when url is nil.
+func (s *Service) SetPhoto(ctx context.Context, id, callerUserID uuid.UUID, url *string) (Entry, error) {
+	if _, err := s.ownEntry(ctx, id, callerUserID); err != nil {
+		return Entry{}, err
+	}
+	return s.Repo.SetPhoto(ctx, id, url)
+}
+
+func (s *Service) ownEntry(ctx context.Context, id, callerUserID uuid.UUID) (Entry, error) {
+	e, err := s.Repo.GetByID(ctx, id)
+	if err != nil {
+		return Entry{}, err
+	}
+	if e.UserID != callerUserID {
+		return Entry{}, ErrForbidden
+	}
+	return e, nil
 }

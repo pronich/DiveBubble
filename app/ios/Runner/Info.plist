@@ -2,12 +2,20 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>AppGroupId</key>
+	<string>$(CUSTOM_GROUP_ID)</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
-	<!-- Drives the App Store product page's "Languages" list — Flutter's ARB-based l10n has no
-	     .lproj folders for Xcode to auto-detect, so this has to be declared explicitly. -->
+	<key>CFBundleDisplayName</key>
+	<string>DiveBubble</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
@@ -18,27 +26,14 @@
 		<string>da</string>
 		<string>sv</string>
 	</array>
-	<key>CFBundleDisplayName</key>
-	<string>DiveBubble</string>
-	<key>CFBundleExecutable</key>
-	<string>$(EXECUTABLE_NAME)</string>
-	<key>CFBundleIdentifier</key>
-	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-	<key>CFBundleInfoDictionaryVersion</key>
-	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>DiveBubble</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
-	<key>CFBundleVersion</key>
-	<string>$(FLUTTER_BUILD_NUMBER)</string>
-	<!-- Google Sign-in Section -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -49,8 +44,6 @@
 				<string>com.googleusercontent.apps.583379001701-1kncasa92pin9ib1laae9obn5t9mum14</string>
 			</array>
 		</dict>
-		<!-- receive_sharing_intent hands shared content back to Runner via this scheme once the
-		     Share Extension has staged it in the shared App Group container. -->
 		<dict>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
@@ -60,19 +53,28 @@
 			</array>
 		</dict>
 	</array>
-	<!-- End of the Google Sign-in Section -->
-	<key>AppGroupId</key>
-	<string>$(CUSTOM_GROUP_ID)</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>googlegmail</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>DiveBubble uses your location to show your city on your profile and to sort trips by distance.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>DiveBubble uses Bluetooth to find your dive computer and load dives from it.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>DiveBubble needs camera access to take a photo for your profile, a dive or a trip, and to scan a buddy’s QR code.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>DiveBubble uses your location to show your city on your profile and to sort trips by distance.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>DiveBubble uses your location to show your city on your profile and to sort trips by distance.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>DiveBubble needs access to your photos to set an avatar or trip photo.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>DiveBubble needs camera access to take a photo for your avatar or trip.</string>
+	<string>DiveBubble needs access to your photos to add one to your profile, a dive or a trip.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -113,17 +115,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>LSApplicationQueriesSchemes</key>
-	<array>
-		<string>googlegmail</string>
-	</array>
-	<!-- Without this, the Flutter engine's own built-in deep-linking ALSO tries to handle an
-	     incoming Universal Link as a named Navigator route (we don't use named routes — see
-	     main.dart's app_links-based handling instead), fails to find a match, and iOS treats
-	     that as the app not having handled the link — falling back to opening it in Safari
-	     right after the app already opened correctly. Disabling this defers Universal Link
-	     handling entirely to app_links. -->
-	<key>FlutterDeepLinkingEnabled</key>
-	<false/>
 </dict>
 </plist>

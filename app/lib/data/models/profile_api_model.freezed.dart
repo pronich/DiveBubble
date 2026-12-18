@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProfileApiModel {
 
- String get id; String? get displayName; String? get avatarUrl; String? get location; String? get bio; int get diveCount; String? get certificationLevel; String? get certificationAgency; String? get certificationNumber; String? get certificationPhotoUrl; bool get certificationVerified; String get languages; DateTime get memberSince; bool get isProductObserver;
+ String get id; String? get displayName; String? get avatarUrl; String? get location; String? get bio; int get diveCount; String? get certificationLevel; String? get certificationAgency; String? get certificationNumber; String? get certificationPhotoUrl; bool get certificationVerified; String get languages; DateTime get memberSince; bool get isProductObserver; String get profileVisibility; String get logVisibility; String? get linkName; String get nameInLinks;
 /// Create a copy of ProfileApiModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $ProfileApiModelCopyWith<ProfileApiModel> get copyWith => _$ProfileApiModelCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileApiModel&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.location, location) || other.location == location)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.diveCount, diveCount) || other.diveCount == diveCount)&&(identical(other.certificationLevel, certificationLevel) || other.certificationLevel == certificationLevel)&&(identical(other.certificationAgency, certificationAgency) || other.certificationAgency == certificationAgency)&&(identical(other.certificationNumber, certificationNumber) || other.certificationNumber == certificationNumber)&&(identical(other.certificationPhotoUrl, certificationPhotoUrl) || other.certificationPhotoUrl == certificationPhotoUrl)&&(identical(other.certificationVerified, certificationVerified) || other.certificationVerified == certificationVerified)&&(identical(other.languages, languages) || other.languages == languages)&&(identical(other.memberSince, memberSince) || other.memberSince == memberSince)&&(identical(other.isProductObserver, isProductObserver) || other.isProductObserver == isProductObserver));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileApiModel&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.location, location) || other.location == location)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.diveCount, diveCount) || other.diveCount == diveCount)&&(identical(other.certificationLevel, certificationLevel) || other.certificationLevel == certificationLevel)&&(identical(other.certificationAgency, certificationAgency) || other.certificationAgency == certificationAgency)&&(identical(other.certificationNumber, certificationNumber) || other.certificationNumber == certificationNumber)&&(identical(other.certificationPhotoUrl, certificationPhotoUrl) || other.certificationPhotoUrl == certificationPhotoUrl)&&(identical(other.certificationVerified, certificationVerified) || other.certificationVerified == certificationVerified)&&(identical(other.languages, languages) || other.languages == languages)&&(identical(other.memberSince, memberSince) || other.memberSince == memberSince)&&(identical(other.isProductObserver, isProductObserver) || other.isProductObserver == isProductObserver)&&(identical(other.profileVisibility, profileVisibility) || other.profileVisibility == profileVisibility)&&(identical(other.logVisibility, logVisibility) || other.logVisibility == logVisibility)&&(identical(other.linkName, linkName) || other.linkName == linkName)&&(identical(other.nameInLinks, nameInLinks) || other.nameInLinks == nameInLinks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,displayName,avatarUrl,location,bio,diveCount,certificationLevel,certificationAgency,certificationNumber,certificationPhotoUrl,certificationVerified,languages,memberSince,isProductObserver);
+int get hashCode => Object.hash(runtimeType,id,displayName,avatarUrl,location,bio,diveCount,certificationLevel,certificationAgency,certificationNumber,certificationPhotoUrl,certificationVerified,languages,memberSince,isProductObserver,profileVisibility,logVisibility,linkName,nameInLinks);
 
 @override
 String toString() {
-  return 'ProfileApiModel(id: $id, displayName: $displayName, avatarUrl: $avatarUrl, location: $location, bio: $bio, diveCount: $diveCount, certificationLevel: $certificationLevel, certificationAgency: $certificationAgency, certificationNumber: $certificationNumber, certificationPhotoUrl: $certificationPhotoUrl, certificationVerified: $certificationVerified, languages: $languages, memberSince: $memberSince, isProductObserver: $isProductObserver)';
+  return 'ProfileApiModel(id: $id, displayName: $displayName, avatarUrl: $avatarUrl, location: $location, bio: $bio, diveCount: $diveCount, certificationLevel: $certificationLevel, certificationAgency: $certificationAgency, certificationNumber: $certificationNumber, certificationPhotoUrl: $certificationPhotoUrl, certificationVerified: $certificationVerified, languages: $languages, memberSince: $memberSince, isProductObserver: $isProductObserver, profileVisibility: $profileVisibility, logVisibility: $logVisibility, linkName: $linkName, nameInLinks: $nameInLinks)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $ProfileApiModelCopyWith<$Res>  {
   factory $ProfileApiModelCopyWith(ProfileApiModel value, $Res Function(ProfileApiModel) _then) = _$ProfileApiModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String? displayName, String? avatarUrl, String? location, String? bio, int diveCount, String? certificationLevel, String? certificationAgency, String? certificationNumber, String? certificationPhotoUrl, bool certificationVerified, String languages, DateTime memberSince, bool isProductObserver
+ String id, String? displayName, String? avatarUrl, String? location, String? bio, int diveCount, String? certificationLevel, String? certificationAgency, String? certificationNumber, String? certificationPhotoUrl, bool certificationVerified, String languages, DateTime memberSince, bool isProductObserver, String profileVisibility, String logVisibility, String? linkName, String nameInLinks
 });
 
 
@@ -65,7 +65,7 @@ class _$ProfileApiModelCopyWithImpl<$Res>
 
 /// Create a copy of ProfileApiModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? displayName = freezed,Object? avatarUrl = freezed,Object? location = freezed,Object? bio = freezed,Object? diveCount = null,Object? certificationLevel = freezed,Object? certificationAgency = freezed,Object? certificationNumber = freezed,Object? certificationPhotoUrl = freezed,Object? certificationVerified = null,Object? languages = null,Object? memberSince = null,Object? isProductObserver = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? displayName = freezed,Object? avatarUrl = freezed,Object? location = freezed,Object? bio = freezed,Object? diveCount = null,Object? certificationLevel = freezed,Object? certificationAgency = freezed,Object? certificationNumber = freezed,Object? certificationPhotoUrl = freezed,Object? certificationVerified = null,Object? languages = null,Object? memberSince = null,Object? isProductObserver = null,Object? profileVisibility = null,Object? logVisibility = null,Object? linkName = freezed,Object? nameInLinks = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
@@ -81,7 +81,11 @@ as String?,certificationVerified: null == certificationVerified ? _self.certific
 as bool,languages: null == languages ? _self.languages : languages // ignore: cast_nullable_to_non_nullable
 as String,memberSince: null == memberSince ? _self.memberSince : memberSince // ignore: cast_nullable_to_non_nullable
 as DateTime,isProductObserver: null == isProductObserver ? _self.isProductObserver : isProductObserver // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,profileVisibility: null == profileVisibility ? _self.profileVisibility : profileVisibility // ignore: cast_nullable_to_non_nullable
+as String,logVisibility: null == logVisibility ? _self.logVisibility : logVisibility // ignore: cast_nullable_to_non_nullable
+as String,linkName: freezed == linkName ? _self.linkName : linkName // ignore: cast_nullable_to_non_nullable
+as String?,nameInLinks: null == nameInLinks ? _self.nameInLinks : nameInLinks // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -166,10 +170,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? displayName,  String? avatarUrl,  String? location,  String? bio,  int diveCount,  String? certificationLevel,  String? certificationAgency,  String? certificationNumber,  String? certificationPhotoUrl,  bool certificationVerified,  String languages,  DateTime memberSince,  bool isProductObserver)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? displayName,  String? avatarUrl,  String? location,  String? bio,  int diveCount,  String? certificationLevel,  String? certificationAgency,  String? certificationNumber,  String? certificationPhotoUrl,  bool certificationVerified,  String languages,  DateTime memberSince,  bool isProductObserver,  String profileVisibility,  String logVisibility,  String? linkName,  String nameInLinks)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProfileApiModel() when $default != null:
-return $default(_that.id,_that.displayName,_that.avatarUrl,_that.location,_that.bio,_that.diveCount,_that.certificationLevel,_that.certificationAgency,_that.certificationNumber,_that.certificationPhotoUrl,_that.certificationVerified,_that.languages,_that.memberSince,_that.isProductObserver);case _:
+return $default(_that.id,_that.displayName,_that.avatarUrl,_that.location,_that.bio,_that.diveCount,_that.certificationLevel,_that.certificationAgency,_that.certificationNumber,_that.certificationPhotoUrl,_that.certificationVerified,_that.languages,_that.memberSince,_that.isProductObserver,_that.profileVisibility,_that.logVisibility,_that.linkName,_that.nameInLinks);case _:
   return orElse();
 
 }
@@ -187,10 +191,10 @@ return $default(_that.id,_that.displayName,_that.avatarUrl,_that.location,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? displayName,  String? avatarUrl,  String? location,  String? bio,  int diveCount,  String? certificationLevel,  String? certificationAgency,  String? certificationNumber,  String? certificationPhotoUrl,  bool certificationVerified,  String languages,  DateTime memberSince,  bool isProductObserver)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? displayName,  String? avatarUrl,  String? location,  String? bio,  int diveCount,  String? certificationLevel,  String? certificationAgency,  String? certificationNumber,  String? certificationPhotoUrl,  bool certificationVerified,  String languages,  DateTime memberSince,  bool isProductObserver,  String profileVisibility,  String logVisibility,  String? linkName,  String nameInLinks)  $default,) {final _that = this;
 switch (_that) {
 case _ProfileApiModel():
-return $default(_that.id,_that.displayName,_that.avatarUrl,_that.location,_that.bio,_that.diveCount,_that.certificationLevel,_that.certificationAgency,_that.certificationNumber,_that.certificationPhotoUrl,_that.certificationVerified,_that.languages,_that.memberSince,_that.isProductObserver);case _:
+return $default(_that.id,_that.displayName,_that.avatarUrl,_that.location,_that.bio,_that.diveCount,_that.certificationLevel,_that.certificationAgency,_that.certificationNumber,_that.certificationPhotoUrl,_that.certificationVerified,_that.languages,_that.memberSince,_that.isProductObserver,_that.profileVisibility,_that.logVisibility,_that.linkName,_that.nameInLinks);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +211,10 @@ return $default(_that.id,_that.displayName,_that.avatarUrl,_that.location,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? displayName,  String? avatarUrl,  String? location,  String? bio,  int diveCount,  String? certificationLevel,  String? certificationAgency,  String? certificationNumber,  String? certificationPhotoUrl,  bool certificationVerified,  String languages,  DateTime memberSince,  bool isProductObserver)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? displayName,  String? avatarUrl,  String? location,  String? bio,  int diveCount,  String? certificationLevel,  String? certificationAgency,  String? certificationNumber,  String? certificationPhotoUrl,  bool certificationVerified,  String languages,  DateTime memberSince,  bool isProductObserver,  String profileVisibility,  String logVisibility,  String? linkName,  String nameInLinks)?  $default,) {final _that = this;
 switch (_that) {
 case _ProfileApiModel() when $default != null:
-return $default(_that.id,_that.displayName,_that.avatarUrl,_that.location,_that.bio,_that.diveCount,_that.certificationLevel,_that.certificationAgency,_that.certificationNumber,_that.certificationPhotoUrl,_that.certificationVerified,_that.languages,_that.memberSince,_that.isProductObserver);case _:
+return $default(_that.id,_that.displayName,_that.avatarUrl,_that.location,_that.bio,_that.diveCount,_that.certificationLevel,_that.certificationAgency,_that.certificationNumber,_that.certificationPhotoUrl,_that.certificationVerified,_that.languages,_that.memberSince,_that.isProductObserver,_that.profileVisibility,_that.logVisibility,_that.linkName,_that.nameInLinks);case _:
   return null;
 
 }
@@ -222,7 +226,7 @@ return $default(_that.id,_that.displayName,_that.avatarUrl,_that.location,_that.
 @JsonSerializable()
 
 class _ProfileApiModel implements ProfileApiModel {
-  const _ProfileApiModel({required this.id, this.displayName, this.avatarUrl, this.location, this.bio, this.diveCount = 0, this.certificationLevel, this.certificationAgency, this.certificationNumber, this.certificationPhotoUrl, this.certificationVerified = false, this.languages = '', required this.memberSince, this.isProductObserver = false});
+  const _ProfileApiModel({required this.id, this.displayName, this.avatarUrl, this.location, this.bio, this.diveCount = 0, this.certificationLevel, this.certificationAgency, this.certificationNumber, this.certificationPhotoUrl, this.certificationVerified = false, this.languages = '', required this.memberSince, this.isProductObserver = false, this.profileVisibility = 'buddies', this.logVisibility = 'private', this.linkName, this.nameInLinks = ''});
   factory _ProfileApiModel.fromJson(Map<String, dynamic> json) => _$ProfileApiModelFromJson(json);
 
 @override final  String id;
@@ -239,6 +243,10 @@ class _ProfileApiModel implements ProfileApiModel {
 @override@JsonKey() final  String languages;
 @override final  DateTime memberSince;
 @override@JsonKey() final  bool isProductObserver;
+@override@JsonKey() final  String profileVisibility;
+@override@JsonKey() final  String logVisibility;
+@override final  String? linkName;
+@override@JsonKey() final  String nameInLinks;
 
 /// Create a copy of ProfileApiModel
 /// with the given fields replaced by the non-null parameter values.
@@ -253,16 +261,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileApiModel&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.location, location) || other.location == location)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.diveCount, diveCount) || other.diveCount == diveCount)&&(identical(other.certificationLevel, certificationLevel) || other.certificationLevel == certificationLevel)&&(identical(other.certificationAgency, certificationAgency) || other.certificationAgency == certificationAgency)&&(identical(other.certificationNumber, certificationNumber) || other.certificationNumber == certificationNumber)&&(identical(other.certificationPhotoUrl, certificationPhotoUrl) || other.certificationPhotoUrl == certificationPhotoUrl)&&(identical(other.certificationVerified, certificationVerified) || other.certificationVerified == certificationVerified)&&(identical(other.languages, languages) || other.languages == languages)&&(identical(other.memberSince, memberSince) || other.memberSince == memberSince)&&(identical(other.isProductObserver, isProductObserver) || other.isProductObserver == isProductObserver));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileApiModel&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.location, location) || other.location == location)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.diveCount, diveCount) || other.diveCount == diveCount)&&(identical(other.certificationLevel, certificationLevel) || other.certificationLevel == certificationLevel)&&(identical(other.certificationAgency, certificationAgency) || other.certificationAgency == certificationAgency)&&(identical(other.certificationNumber, certificationNumber) || other.certificationNumber == certificationNumber)&&(identical(other.certificationPhotoUrl, certificationPhotoUrl) || other.certificationPhotoUrl == certificationPhotoUrl)&&(identical(other.certificationVerified, certificationVerified) || other.certificationVerified == certificationVerified)&&(identical(other.languages, languages) || other.languages == languages)&&(identical(other.memberSince, memberSince) || other.memberSince == memberSince)&&(identical(other.isProductObserver, isProductObserver) || other.isProductObserver == isProductObserver)&&(identical(other.profileVisibility, profileVisibility) || other.profileVisibility == profileVisibility)&&(identical(other.logVisibility, logVisibility) || other.logVisibility == logVisibility)&&(identical(other.linkName, linkName) || other.linkName == linkName)&&(identical(other.nameInLinks, nameInLinks) || other.nameInLinks == nameInLinks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,displayName,avatarUrl,location,bio,diveCount,certificationLevel,certificationAgency,certificationNumber,certificationPhotoUrl,certificationVerified,languages,memberSince,isProductObserver);
+int get hashCode => Object.hash(runtimeType,id,displayName,avatarUrl,location,bio,diveCount,certificationLevel,certificationAgency,certificationNumber,certificationPhotoUrl,certificationVerified,languages,memberSince,isProductObserver,profileVisibility,logVisibility,linkName,nameInLinks);
 
 @override
 String toString() {
-  return 'ProfileApiModel(id: $id, displayName: $displayName, avatarUrl: $avatarUrl, location: $location, bio: $bio, diveCount: $diveCount, certificationLevel: $certificationLevel, certificationAgency: $certificationAgency, certificationNumber: $certificationNumber, certificationPhotoUrl: $certificationPhotoUrl, certificationVerified: $certificationVerified, languages: $languages, memberSince: $memberSince, isProductObserver: $isProductObserver)';
+  return 'ProfileApiModel(id: $id, displayName: $displayName, avatarUrl: $avatarUrl, location: $location, bio: $bio, diveCount: $diveCount, certificationLevel: $certificationLevel, certificationAgency: $certificationAgency, certificationNumber: $certificationNumber, certificationPhotoUrl: $certificationPhotoUrl, certificationVerified: $certificationVerified, languages: $languages, memberSince: $memberSince, isProductObserver: $isProductObserver, profileVisibility: $profileVisibility, logVisibility: $logVisibility, linkName: $linkName, nameInLinks: $nameInLinks)';
 }
 
 
@@ -273,7 +281,7 @@ abstract mixin class _$ProfileApiModelCopyWith<$Res> implements $ProfileApiModel
   factory _$ProfileApiModelCopyWith(_ProfileApiModel value, $Res Function(_ProfileApiModel) _then) = __$ProfileApiModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String? displayName, String? avatarUrl, String? location, String? bio, int diveCount, String? certificationLevel, String? certificationAgency, String? certificationNumber, String? certificationPhotoUrl, bool certificationVerified, String languages, DateTime memberSince, bool isProductObserver
+ String id, String? displayName, String? avatarUrl, String? location, String? bio, int diveCount, String? certificationLevel, String? certificationAgency, String? certificationNumber, String? certificationPhotoUrl, bool certificationVerified, String languages, DateTime memberSince, bool isProductObserver, String profileVisibility, String logVisibility, String? linkName, String nameInLinks
 });
 
 
@@ -290,7 +298,7 @@ class __$ProfileApiModelCopyWithImpl<$Res>
 
 /// Create a copy of ProfileApiModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? displayName = freezed,Object? avatarUrl = freezed,Object? location = freezed,Object? bio = freezed,Object? diveCount = null,Object? certificationLevel = freezed,Object? certificationAgency = freezed,Object? certificationNumber = freezed,Object? certificationPhotoUrl = freezed,Object? certificationVerified = null,Object? languages = null,Object? memberSince = null,Object? isProductObserver = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? displayName = freezed,Object? avatarUrl = freezed,Object? location = freezed,Object? bio = freezed,Object? diveCount = null,Object? certificationLevel = freezed,Object? certificationAgency = freezed,Object? certificationNumber = freezed,Object? certificationPhotoUrl = freezed,Object? certificationVerified = null,Object? languages = null,Object? memberSince = null,Object? isProductObserver = null,Object? profileVisibility = null,Object? logVisibility = null,Object? linkName = freezed,Object? nameInLinks = null,}) {
   return _then(_ProfileApiModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
@@ -306,7 +314,11 @@ as String?,certificationVerified: null == certificationVerified ? _self.certific
 as bool,languages: null == languages ? _self.languages : languages // ignore: cast_nullable_to_non_nullable
 as String,memberSince: null == memberSince ? _self.memberSince : memberSince // ignore: cast_nullable_to_non_nullable
 as DateTime,isProductObserver: null == isProductObserver ? _self.isProductObserver : isProductObserver // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,profileVisibility: null == profileVisibility ? _self.profileVisibility : profileVisibility // ignore: cast_nullable_to_non_nullable
+as String,logVisibility: null == logVisibility ? _self.logVisibility : logVisibility // ignore: cast_nullable_to_non_nullable
+as String,linkName: freezed == linkName ? _self.linkName : linkName // ignore: cast_nullable_to_non_nullable
+as String?,nameInLinks: null == nameInLinks ? _self.nameInLinks : nameInLinks // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

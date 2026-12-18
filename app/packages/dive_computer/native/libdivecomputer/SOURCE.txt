@@ -1,0 +1,1 @@
+libdivecomputer 1146b8d2bc7efdea80d5a640478cb808d5f6f56a (2026-12-10), unmodified, https://github.com/libdivecomputer/libdivecomputer

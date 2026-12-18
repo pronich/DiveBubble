@@ -117,10 +117,13 @@ const (
 	ErrCodeDiveDateTimeRequired      = "dive_date_time_required"
 	ErrCodeDiveLogEntryNotFound      = "dive_log_entry_not_found"
 	ErrCodeNotYourDiveLogEntry       = "not_your_dive_log_entry"
+	ErrCodeDiveTimeTaken             = "dive_time_taken"
 	ErrCodeInvalidUDDFFile           = "invalid_uddf_file"
 	ErrCodeInvalidCSVFile            = "invalid_csv_file"
 	ErrCodeInvalidDivingLog6File     = "invalid_divinglog6_file"
 	ErrCodeUnrecognizedDiveLogFormat = "unrecognized_dive_log_format"
+	ErrCodeInvalidFITFile            = "invalid_fit_file"
+	ErrCodeNoDivesInFITFile          = "no_dives_in_fit_file"
 )
 
 // Upload (routes_upload.go)

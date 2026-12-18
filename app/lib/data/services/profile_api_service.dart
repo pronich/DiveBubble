@@ -62,6 +62,9 @@ class ProfileApiService {
     String? certificationAgency,
     String? certificationNumber,
     String? languages,
+    String? profileVisibility,
+    String? logVisibility,
+    String? linkName,
   }) async {
     final body = <String, dynamic>{
       if (displayName != null) 'displayName': displayName,
@@ -73,6 +76,9 @@ class ProfileApiService {
       if (certificationAgency != null) 'certificationAgency': certificationAgency,
       if (certificationNumber != null) 'certificationNumber': certificationNumber,
       if (languages != null) 'languages': languages,
+      if (profileVisibility != null) 'profileVisibility': profileVisibility,
+      if (logVisibility != null) 'logVisibility': logVisibility,
+      if (linkName != null) 'linkName': linkName,
     };
     final res = await _client.patch(
       Uri.parse('$baseUrl/me'),

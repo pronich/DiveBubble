@@ -25,7 +25,6 @@ import '../../transport/view_models/transport_view_model.dart';
 import '../../transport/views/transport_view.dart';
 import '../../trips/view_models/trip_view_model.dart';
 import '../../trips/views/trip_page.dart';
-import '../../../core/theme/app_colors.dart';
 import '../view_models/chat_view_model.dart';
 import 'chat_view.dart';
 
@@ -544,7 +543,7 @@ class _PillSegment extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     // Both active/inactive states keep the same dark navy content color; only the background shade shifts, per Figma.
-    const contentColor = AppColors.textOnLightBlue;
+    final contentColor = theme.colorScheme.onPrimaryContainer;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -555,8 +554,8 @@ class _PillSegment extends StatelessWidget {
         height: double.infinity,
         decoration: BoxDecoration(
           color: isActive
-              ? AppColors.surfaceSelected
-              : AppColors.surfaceSecondary,
+              ? theme.colorScheme.primaryContainer
+              : theme.colorScheme.secondaryContainer,
           borderRadius: BorderRadius.circular(_PillTabBar._pillHeight / 2),
         ),
         clipBehavior: Clip.none,
@@ -599,8 +598,8 @@ class _PillSegment extends StatelessWidget {
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: onInfoTap,
-                      child: const Padding(
-                        padding: EdgeInsets.all(4),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
                         child: Icon(
                           Icons.info_outline,
                           size: 16,

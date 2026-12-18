@@ -1,4 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class StoredAuthTokens {
   const StoredAuthTokens({
@@ -59,4 +60,14 @@ class TokenStorageService {
   }
 
   Future<void> clear() => _storage.deleteAll();
+
+  static const _kInstalled = 'app_installed';
+
+  /// The keychain outlives the app but preferences don't, so empty preferences mean a fresh install: sign out.
+  Future<void> forgetPreviousInstall() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_kInstalled) == true) return;
+    if (prefs.getKeys().isEmpty) await clear();
+    await prefs.setBool(_kInstalled, true);
+  }
 }

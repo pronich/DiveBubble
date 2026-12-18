@@ -14,11 +14,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TransportOffer {
 
- String get id; String get tripId; String get userId; String get type; int? get seats; String? get details; DateTime get createdAt; int get joinedCount; bool get joined;// True when the creator is a member of the trip's dive center — mirrors
-// ChatMessage.isDiveCenterStaff, same "Name | Dive Center" attribution precedent.
- bool get isDiveCenterStaff;// True when this car's own chat has a message the caller hasn't seen yet — distinct
-// from TransportViewModel.hasAlert (a dissolved car you'd joined), this is about
-// ordinary new activity in a chat you're still part of.
+ String get id; String get tripId; String get userId; String get type; int? get seats; String? get details; DateTime get createdAt; int get joinedCount; bool get joined;// Mirrors ChatMessage.isDiveCenterStaff's "Name | Dive Center" attribution precedent.
+ bool get isDiveCenterStaff;// Distinct from TransportViewModel.hasAlert (a dissolved car you'd joined) — this is ordinary new activity in a chat you're still part of.
  bool get hasUnreadMessages;
 /// Create a copy of TransportOffer
 /// with the given fields replaced by the non-null parameter values.
@@ -233,12 +230,9 @@ class _TransportOffer implements TransportOffer {
 @override final  DateTime createdAt;
 @override@JsonKey() final  int joinedCount;
 @override@JsonKey() final  bool joined;
-// True when the creator is a member of the trip's dive center — mirrors
-// ChatMessage.isDiveCenterStaff, same "Name | Dive Center" attribution precedent.
+// Mirrors ChatMessage.isDiveCenterStaff's "Name | Dive Center" attribution precedent.
 @override@JsonKey() final  bool isDiveCenterStaff;
-// True when this car's own chat has a message the caller hasn't seen yet — distinct
-// from TransportViewModel.hasAlert (a dissolved car you'd joined), this is about
-// ordinary new activity in a chat you're still part of.
+// Distinct from TransportViewModel.hasAlert (a dissolved car you'd joined) — this is ordinary new activity in a chat you're still part of.
 @override@JsonKey() final  bool hasUnreadMessages;
 
 /// Create a copy of TransportOffer

@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../domain/entities/dive_center.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/utils/external_url.dart';
-import '../../profile/views/profile_overview_card.dart';
+import '../../profile/views/diver_summary.dart';
 
 /// Same "tap an identity, get a sheet" pattern as showDiverIdCard, but for a business; no network fetch needed since the caller already has the DiveCenter loaded.
 Future<void> showDiveCenterCard(BuildContext context, DiveCenter diveCenter) {
@@ -31,7 +31,7 @@ class _DiveCenterCardSheet extends StatelessWidget {
   }
 }
 
-/// Extracted from the sheet above so it could, in principle, be reused elsewhere the way ProfileOverviewCard is.
+/// Extracted from the sheet above so it could, in principle, be reused elsewhere.
 class DiveCenterOverviewCard extends StatelessWidget {
   const DiveCenterOverviewCard({super.key, required this.diveCenter});
 

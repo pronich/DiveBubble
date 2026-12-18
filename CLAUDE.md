@@ -29,7 +29,7 @@ Monetization: free at launch, no pricing UI yet (see Deferred).
 ## Repo structure
 
 ```
-app/        # Flutter app — Explore/Bubbles/Profile bottom nav
+app/        # Flutter app — Dive Log/Profile bottom nav (Bubbles and Explore hidden, code kept)
 admin/      # Flutter web admin panel for dive centers
 backend/    # Go API — trips, chat, transport, auth, push (Postgres-backed)
 public/     # Next.js marketing site
@@ -105,8 +105,9 @@ DI is manual, wired in `main.dart`. Follows the `flutter-mvvm-architecture` skil
 
 Material 3, tokens transcribed from Figma (`app_colors.dart`, `app_gradients.dart`,
 `semantic_colors.dart`, `app_text_theme.dart` → assembled in `app_theme.dart`). Fraunces
-(serif, display/headline) + Inter (grotesk, body/label). Light theme only — no dark variant
-until Figma defines one.
+(serif, display/headline) + Inter (grotesk, body/label). Light and dark themes follow the
+phone's setting; dark tokens (`AppColorsDark`) come from the dive log mockups. Use
+`Theme.of(context).colorScheme` in widgets, not `AppColors` directly.
 
 ## Implemented
 
@@ -148,6 +149,38 @@ until Figma defines one.
   reconciled) — manual entries or import from UDDF, CSV (DiveBubble's own template), or a
   Diving Log 6 SQLite export; interactive depth/temperature charts with drag-to-inspect;
   country + site fields; multi-select (long-press/tap-icon) with swipe or bulk delete.
+  One photo, gas and buddy names per dive. Offline-first: `DiveLogRepository` saves to the
+  phone (`LocalStore`) and syncs later; the app picks the dive id, so resending is safe.
+- **Shearwater over Bluetooth**: `app/packages/dive_computer` (unmodified libdivecomputer, LGPL 2.1,
+  a C bridge and `universal_ble`). The bridge reads the computer's dive list itself (libdivecomputer's internal
+  Shearwater calls, the library stays unmodified), the diver ticks dives, then only those are read. Completes entries
+  typed in by hand and never stores the same dive twice (`computer_dive_id`, or a start within 3 min, or within
+  20 min with matching length and depth from another computer: `SameDive` on the server, `isSameDive` in the app). `lib/testing.dart` there has
+  a fake Peregrine with generated dives; never commit anyone's real dive data, this repo is public.
+- **Dived together (QR and buddies)**: a dive's QR is `divebubble.io/d/{entryId}#{data}` with the dive in
+  the fragment, so scanning works offline; entries of one dive share a `group_id` the app makes up.
+  Linking puts both divers in each other's buddy list (`dive_buddies`); a profile QR (`/u/{userId}`)
+  sends a request the other side confirms; tagging a buddy from the list sends a `dive_proposals`
+  suggestion they take or decline. `GET /shared-dives/{id}` (no auth, notes left out) feeds the web
+  page `public/src/app/d/[id]`.
+- **Profile privacy and sharing**: `users.profile_visibility` (buddies | link), `log_visibility` (private |
+  buddies, opens a diver's whole log to accepted buddies, notes never) and `link_name` (name on links and web
+  pages, defaults to the first name). `GET /public-profiles/{id}` (no auth) feeds `public/src/app/u/[id]`.
+  Dive share card (`share_dive_page.dart`): 4:5 PNG over the photo or the depth chart, buddy names off by default.
+- **Garmin FIT import**: `internal/divelog/fit.go` (`github.com/muktihari/fit`), also from Garmin Connect's
+  "Export Original" ZIP; dive files shared into the app (iOS Share Extension, Android SEND) go to import, not to
+  a trip chat. libdivecomputer's LGPL notice is on About → Open source licenses.
+- **Guest mode**: the dive log works without an account. A guest's dives live only in `dives-guest` on the
+  phone and are never sent; QR, buddies and file import ask to sign in (`ProfileViewModel.ensureAccount`, with a
+  reason on the sign-in sheet). On sign-in the next refresh moves them into the account, skipping dives it already
+  has (same `computer_dive_id` or start time). "Which computer do you have?" on the load screen posts to
+  `POST /computer-requests` (`computer_requests`, guests too) to pick the next Bluetooth computers.
+- **Site suggestions**: country comes first; `GET /dive-places` (no auth) lists countries, or with `?country=` the
+  sites in one, only those logged by at least 2 divers so nobody's private spot leaks.
+- **Live refresh**: the server publishes to Centrifugo's user-limited `diver:#{userId}` channel when a buddy links,
+  suggests or answers, and the app reloads the log (`RootShell._watchDiver`).
+- **Strings**: every new string goes into all seven ARB files (en, ru, es, de, da, sv, fr); the dive log
+  strings were translated on 2026-12-18.
 
 ## Deferred
 
@@ -160,5 +193,4 @@ until Figma defines one.
 - Commission/markup on top of `price_minor`
 - Dive-center ownership transfer / archive
 - Last-message preview in Bubbles inbox
-- Dark theme
 - Android emulator base URL (`10.0.2.2`) — untested, not yet needed

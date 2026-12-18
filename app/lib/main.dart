@@ -4,13 +4,20 @@ import 'package:app_links/app_links.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:dive_computer/dive_computer.dart' show registerDiveComputerLicense;
 import 'package:flutter/material.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
+import 'data/repositories/dive_buddies_repository.dart';
+import 'data/services/dive_buddies_api_service.dart';
+import 'domain/dive_links.dart';
+import 'ui/features/buddies/dive_inbox.dart';
+import 'ui/features/profile/views/dive_log_actions.dart' show isDiveFile;
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/buddy_repository.dart';
 import 'data/repositories/chat_repository.dart';
 import 'data/repositories/dive_center_repository.dart';
+import 'data/repositories/dive_computer_repository.dart';
 import 'data/repositories/dive_log_repository.dart';
 import 'data/repositories/expense_repository.dart';
 import 'data/repositories/gear_repository.dart';
@@ -26,6 +33,7 @@ import 'data/services/dive_center_api_service.dart';
 import 'data/services/dive_log_api_service.dart';
 import 'data/services/expense_api_service.dart';
 import 'data/services/gear_api_service.dart';
+import 'data/services/local_store.dart';
 import 'data/services/locale_controller.dart';
 import 'data/services/profile_api_service.dart';
 import 'data/services/push_api_service.dart';
@@ -68,7 +76,9 @@ const _googleServerClientId =
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerDiveComputerLicense();
   await Firebase.initializeApp();
+  await TokenStorageService().forgetPreviousInstall();
   runApp(const MyApp());
 }
 
@@ -93,6 +103,7 @@ class _MyAppState extends State<MyApp> {
     apiService: AuthApiService(baseUrl: _apiBaseUrl),
     tokenStorage: TokenStorageService(),
   );
+  final _localStore = LocalStore();
   late final _tripRepository = TripRepository(
     service: TripApiService(
       baseUrl: _apiBaseUrl,
@@ -128,12 +139,20 @@ class _MyAppState extends State<MyApp> {
       baseUrl: _apiBaseUrl,
       getAccessToken: _authRepository.getValidAccessToken,
     ),
+    store: _localStore,
+    currentUserId: _authRepository.currentUserId,
   );
+  late final _diveBuddiesRepository = DiveBuddiesRepository(
+    service: DiveBuddiesApiService(baseUrl: _apiBaseUrl, getAccessToken: _authRepository.getValidAccessToken),
+  );
+  final _diveInbox = DiveInbox();
+  late final _diveComputerRepository = DiveComputerRepository(store: _localStore, diveLog: _diveLogRepository);
   late final _realtimeService = RealtimeService(
     wsUrl: _centrifugoWsUrl,
     getToken: _chatRepository.getRealtimeToken,
   );
   late final _profileRepository = ProfileRepository(
+    store: _localStore,
     service: ProfileApiService(
       baseUrl: _apiBaseUrl,
       getAccessToken: _authRepository.getValidAccessToken,
@@ -193,6 +212,8 @@ class _MyAppState extends State<MyApp> {
   }
 
   void _handleIncomingLink(Uri uri) {
+    final code = DiveBubbleCode.parse(uri.toString());
+    if (code != null) return _diveInbox.post(OpenCode(code));
     final segments = uri.pathSegments;
     if (segments.length == 2 && segments[0] == 'join') {
       _openTripFromInviteLink(segments[1]);
@@ -249,6 +270,12 @@ class _MyAppState extends State<MyApp> {
 
   Future<void> _handleSharedMedia(List<SharedMediaFile> files) async {
     if (files.isEmpty) return;
+    // A dive log file goes to the log, not to a trip chat.
+    final dive = files.where((f) => f.type == SharedMediaType.file && isDiveFile(f.path)).firstOrNull;
+    if (dive != null) {
+      _diveInbox.post(ImportDiveFile(dive.path));
+      return;
+    }
     final attachments = await classifySharedMedia(files);
     if (attachments.isEmpty) return;
 
@@ -283,7 +310,17 @@ class _MyAppState extends State<MyApp> {
     );
   }
 
-  void _onAuthChanged() => _syncPushTokenIfAuthorized();
+  void _onAuthChanged() {
+    _syncPushTokenIfAuthorized();
+    _followSignedInDiver();
+  }
+
+  Future<void> _followSignedInDiver() async {
+    final previous = _diveLogRepository.userId;
+    await _diveLogRepository.open();
+    if (_diveLogRepository.userId != previous) _diveBuddiesRepository.forget();
+    if (previous != null && _diveLogRepository.userId != previous) await _profileRepository.forgetCached(previous);
+  }
 
   Future<void> _setUpPushNotifications() async {
     // iOS shows a system banner for a foreground notification-payload message only if asked, otherwise it's silently swallowed.
@@ -354,6 +391,12 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> _openTripFromPush(RemoteMessage message) async {
+    switch (message.data['type']) {
+      case 'dive_proposal':
+        return _diveInbox.post(OpenProposals(entryId: message.data['entryId']));
+      case 'dive_buddy_request':
+        return _diveInbox.post(const OpenBuddies());
+    }
     final tripId = message.data['tripId'];
     if (tripId == null) return;
 
@@ -406,6 +449,7 @@ class _MyAppState extends State<MyApp> {
         navigatorKey: _navigatorKey,
         title: 'DiveBubble',
         theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
         debugShowCheckedModeBanner: false,
         locale: _localeController.value,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -416,21 +460,18 @@ class _MyAppState extends State<MyApp> {
           pushRepository: _pushRepository,
           localeController: _localeController,
           rootShellBuilder: (context, currentUserId) => RootShell(
-            tripRepository: _tripRepository,
-            chatRepository: _chatRepository,
-            transportRepository: _transportRepository,
-            buddyRepository: _buddyRepository,
-            realtimeService: _realtimeService,
             authRepository: _authRepository,
             profileRepository: _profileRepository,
             specialtyRepository: _specialtyRepository,
             gearRepository: _gearRepository,
-            diveCenterRepository: _diveCenterRepository,
-            expenseRepository: _expenseRepository,
             diveLogRepository: _diveLogRepository,
+            diveComputerRepository: _diveComputerRepository,
+            diveBuddiesRepository: _diveBuddiesRepository,
+            diveInbox: _diveInbox,
             pushRepository: _pushRepository,
             localeController: _localeController,
             currentUserId: currentUserId,
+            realtimeService: _realtimeService,
           ),
         ),
       ),

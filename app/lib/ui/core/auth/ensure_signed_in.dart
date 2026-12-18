@@ -10,12 +10,16 @@ Future<String?> ensureSignedIn(
   BuildContext context,
   AuthRepository authRepository,
   ProfileRepository profileRepository,
-  PushRepository pushRepository,
-) async {
+  PushRepository pushRepository, {
+  String? reason,
+}) async {
   final existing = await authRepository.getValidAccessToken();
   if (existing != null) {
     return authRepository.currentUserId();
   }
+  // Still signed in, only without a connection to renew the session; a truly ended session has no stored user.
+  final storedUserId = await authRepository.currentUserId();
+  if (storedUserId != null) return storedUserId;
 
   if (!context.mounted) return null;
   final signedIn = await LoginSheet.show(
@@ -23,6 +27,7 @@ Future<String?> ensureSignedIn(
     authRepository: authRepository,
     profileRepository: profileRepository,
     pushRepository: pushRepository,
+    reason: reason,
   );
   if (!signedIn) return null;
   return authRepository.currentUserId();

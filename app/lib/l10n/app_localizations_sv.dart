@@ -13,10 +13,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get introSubtitle =>
-      'Skapa dyktrip, träffa dina buddies och planera logistiken tillsammans.';
+      'En enkel dyklogg. Hämta dyk från din dator och koppla ihop dem med dina buddies.';
 
   @override
-  String get diveIn => 'Kom igång';
+  String get diveIn => 'Logga in';
 
   @override
   String get skipForNow => 'Hoppa över';
@@ -762,8 +762,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get addDiveTitle => 'Lägg till dyk';
 
   @override
-  String get importedDiveLockedNotice =>
-      'Det här dyket importerades från din dykdator — endast land, dykplats och anteckningar kan redigeras.';
+  String get computerDataLockedNotice =>
+      'Djup, tid och temperatur kom från din dykdator och kan inte ändras här.';
 
   @override
   String get dateLabel => 'Datum';
@@ -955,7 +955,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get importFormatsSubtitle =>
-      'UDDF, CSV eller en export från Diving Log 6';
+      'Shearwater Cloud, Garmin (FIT), UDDF, CSV eller en Diving Log 6-export';
 
   @override
   String get csvColumnFormatTitle => 'CSV-kolumnformat';
@@ -1011,8 +1011,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get temperatureLabel => 'Temperatur';
 
   @override
-  String get dragToInspectHint =>
-      'Dra längs grafen för att inspektera en punkt';
+  String get dragToInspectHint => 'Dra över profilen';
 
   @override
   String get done => 'Klar';
@@ -1434,4 +1433,963 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get chooseYourLanguageBody =>
       'Du kan alltid ändra detta senare i profilinställningarna.';
+
+  @override
+  String get loadDivesAction => 'Hämta';
+
+  @override
+  String get recordDiveAction => 'Anteckna';
+
+  @override
+  String get recentDivesTitle => 'Senaste dyken';
+
+  @override
+  String get seeAllAction => 'Alla';
+
+  @override
+  String get allDivesTitle => 'Alla dyk';
+
+  @override
+  String diveWordPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'dyk',
+      one: 'dyk',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countryWordPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'länder',
+      one: 'land',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get underWaterLabel => 'under vatten';
+
+  @override
+  String get deepestLabel => 'maxdjup';
+
+  @override
+  String hoursShort(int count) {
+    return '$count h';
+  }
+
+  @override
+  String minutesShort(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get retry => 'Försök igen';
+
+  @override
+  String diveNumberTitle(int number) {
+    return 'Dyk nr $number';
+  }
+
+  @override
+  String metersShort(String value) {
+    return '$value m';
+  }
+
+  @override
+  String metersPerMinute(String value) {
+    return '$value m/min';
+  }
+
+  @override
+  String get avgDepthShort => 'Medel';
+
+  @override
+  String get diveTimeLabel => 'Tid';
+
+  @override
+  String get gasLabel => 'Gas';
+
+  @override
+  String get gasAir => 'Luft';
+
+  @override
+  String get decoLabel => 'Deko';
+
+  @override
+  String get decoNone => 'Nej';
+
+  @override
+  String get ndlDecoTab => 'NDL / Deko';
+
+  @override
+  String ndlReadout(int minutes) {
+    return 'NDL $minutes min';
+  }
+
+  @override
+  String decoReadout(String depth) {
+    return 'deko $depth';
+  }
+
+  @override
+  String newDiveTitle(int number) {
+    return 'Nytt dyk nr $number';
+  }
+
+  @override
+  String get startTimeLabel => 'Start';
+
+  @override
+  String get siteLabel => 'Dykplats';
+
+  @override
+  String get recentSitesLabel => 'Senaste platser';
+
+  @override
+  String get depthMetersLabel => 'Djup, m';
+
+  @override
+  String get diveTimeMinutesLabel => 'Tid, min';
+
+  @override
+  String get minTempFieldLabel => 'Min. temp., °C';
+
+  @override
+  String get gasOther => 'Annan';
+
+  @override
+  String get addPhotoAction => 'Foto';
+
+  @override
+  String get addBuddyAction => 'Buddy';
+
+  @override
+  String get buddiesTitle => 'Buddies';
+
+  @override
+  String get checkNumberError => 'Kontrollera siffran';
+
+  @override
+  String get waitingToUpload => 'Sparat på telefonen, väntar på uppladdning';
+
+  @override
+  String diveNotUploaded(String reason) {
+    return 'Inte uppladdat: $reason';
+  }
+
+  @override
+  String get offlineNotice => 'Du är offline. Nya dyk sparas på telefonen.';
+
+  @override
+  String get chooseFromLibrary => 'Välj från biblioteket';
+
+  @override
+  String get takeAPhoto => 'Ta ett foto';
+
+  @override
+  String get recentBuddiesLabel => 'Senaste dyken';
+
+  @override
+  String get frequentBuddiesLabel => 'Oftast';
+
+  @override
+  String get otherBuddiesLabel => 'Alla andra';
+
+  @override
+  String get searchOrAddBuddyHint => 'Sök eller lägg till ett namn';
+
+  @override
+  String addBuddyNamed(String name) {
+    return 'Lägg till \"$name\"';
+  }
+
+  @override
+  String diveCountShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dyk',
+      one: '$count dyk',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loadDivesTitle => 'Hämta dyk';
+
+  @override
+  String get searchingComputerTitle => 'Letar efter din dator';
+
+  @override
+  String get searchingComputerBody =>
+      'Slå på Bluetooth på din Shearwater och håll den nära telefonen';
+
+  @override
+  String get foundNearbyLabel => 'Hittade i närheten';
+
+  @override
+  String get tapToLoad => 'Tryck för att hämta dyk';
+
+  @override
+  String lastLoadedOn(String date) {
+    return 'Senast hämtat $date';
+  }
+
+  @override
+  String get anotherComputerTitle => 'En annan dator';
+
+  @override
+  String get importFileAction => 'Importera en fil';
+
+  @override
+  String get computerNotFoundAction => 'Den hittar inte min Shearwater';
+
+  @override
+  String get whatToCheck => 'Vad du kan kontrollera';
+
+  @override
+  String get cantSeeComputerTitle => 'Ser inte din Shearwater';
+
+  @override
+  String get couldNotConnectComputerTitle => 'Kunde inte ansluta';
+
+  @override
+  String get computerConnectionLostTitle => 'Anslutningen bröts';
+
+  @override
+  String get bluetoothOffTitle => 'Bluetooth är avstängt på telefonen';
+
+  @override
+  String get bluetoothNotAllowedTitle => 'Bluetooth är inte tillåtet';
+
+  @override
+  String get bluetoothNotSupportedTitle =>
+      'Den här telefonen saknar Bluetooth för dykdatorer';
+
+  @override
+  String get oneOfThreeHelps => 'Något av de här tre brukar hjälpa';
+
+  @override
+  String get tipTurnOnTitle => 'Slå på Bluetooth i datorns meny';
+
+  @override
+  String get tipTurnOnBody => 'Det stängs av av sig självt efter en stund';
+
+  @override
+  String get tipCloseAppsTitle => 'Stäng andra dykappar';
+
+  @override
+  String get tipCloseAppsBody => 'Datorn pratar bara med en app åt gången';
+
+  @override
+  String get tipAllowTitle => 'Kontrollera Bluetooth på telefonen';
+
+  @override
+  String get tipAllowBody =>
+      'Det ska vara påslaget och tillåtet för DiveBubble i telefonens inställningar';
+
+  @override
+  String get openSettingsAction => 'Öppna inställningar';
+
+  @override
+  String get stillStuckTitle => 'Fungerade det inte?';
+
+  @override
+  String get fromComputersAppBody => 'Från din dators egen app';
+
+  @override
+  String get recordByHandAction => 'Skriv in för hand';
+
+  @override
+  String get computerDataLaterBody => 'Datorns data kan läggas till senare';
+
+  @override
+  String get searchAgainAction => 'Sök igen';
+
+  @override
+  String connectingTo(String name) {
+    return 'Ansluter till $name';
+  }
+
+  @override
+  String get readingDivesTitle => 'Läser dyk';
+
+  @override
+  String divesReadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dyk lästa',
+      one: '$count dyk läst',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keepComputerNear =>
+      'Håll datorn nära telefonen. Det tar ungefär 10 sekunder per dyk.';
+
+  @override
+  String get firstLoadHint =>
+      'De nyaste dyken kommer först, så du kan sluta när som helst.';
+
+  @override
+  String get stopReadingAction => 'Stoppa';
+
+  @override
+  String newDivesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nya dyk',
+      one: '$count nytt dyk',
+      zero: 'Inga nya dyk',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String divesToCompleteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dyk att komplettera',
+      one: '$count dyk att komplettera',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restAlreadyInLog =>
+      'Resten finns redan i din logg, så vi hoppar över dem';
+
+  @override
+  String get allDivesInLog => 'Allt på den här datorn finns redan i din logg';
+
+  @override
+  String get readingStoppedNotice => 'Du stoppade före slutet. Det här lästes.';
+
+  @override
+  String get connectionLostNotice =>
+      'Anslutningen bröts. Det här lästes, hämta igen för att få resten.';
+
+  @override
+  String get inLogWithoutChart => 'I loggen, men utan profil';
+
+  @override
+  String completesYourDive(int number) {
+    return 'Kompletterar ditt dyk nr $number';
+  }
+
+  @override
+  String get completeDiveNote =>
+      'Vi lägger till profilen och datorns data. Plats, foto, buddies och anteckningar förblir dina.';
+
+  @override
+  String saveCount(int count) {
+    return 'Spara: $count';
+  }
+
+  @override
+  String get checkAllDivesAction => 'Kontrollera alla dyk på datorn';
+
+  @override
+  String get divesSavedTitle => 'Dyk sparade';
+
+  @override
+  String get whereDidYouDive => 'Var dök du? Du kan också fylla i det senare.';
+
+  @override
+  String get siteNameHint => 'Namn';
+
+  @override
+  String get qrPageTitle => 'Dykt tillsammans';
+
+  @override
+  String get qrShowTab => 'Visa QR';
+
+  @override
+  String get qrScanTab => 'Skanna';
+
+  @override
+  String get qrOtherDive => 'Annat';
+
+  @override
+  String get qrHint => 'En kod för hela gruppen.\nFungerar även utan internet.';
+
+  @override
+  String get qrAlreadyInDive => 'Redan med i det här dyket';
+
+  @override
+  String get sendLinkAction => 'Skicka länk';
+
+  @override
+  String get qrNoDivesYet =>
+      'Logga ett dyk först och visa sedan dess QR för dina buddies.';
+
+  @override
+  String get qrScanPrompt => 'Rikta kameran mot din buddys QR';
+
+  @override
+  String get qrScanSubtitle => 'En QR från ett dyk eller en profil fungerar';
+
+  @override
+  String get qrNotOurs => 'Den här QR-koden är inte från DiveBubble';
+
+  @override
+  String get qrCameraUnavailable =>
+      'Tillåt kameran i Inställningar för att skanna en QR.';
+
+  @override
+  String get chooseDiveTitle => 'Välj ett dyk';
+
+  @override
+  String get diveFromBuddyTitle => 'Dyk från en buddy';
+
+  @override
+  String sharesDiveWithYou(String name) {
+    return '$name delar ett dyk med dig';
+  }
+
+  @override
+  String get looksLikeSameDive => 'Det ser ut som samma dyk';
+
+  @override
+  String willBecomeDiveNumber(int number) {
+    return 'Blir ditt dyk nr $number';
+  }
+
+  @override
+  String get sharedDiveEditHint =>
+      'Du kan justera djup och tid senare: varje dykare har sina egna.';
+
+  @override
+  String get sharedDivePrivacy =>
+      'De som var med på dyket ser din profil och det här dyket: plats, datum, djup, tid, profil och foto. Bara du ser dina anteckningar.';
+
+  @override
+  String linkDivesBody(String name) {
+    return 'Dina data ändras inte. $name får en buddyförfrågan, och när den är godkänd blir ni varandras buddies.';
+  }
+
+  @override
+  String get compareYours => 'Ditt';
+
+  @override
+  String compareTheirs(String name) {
+    return '$name';
+  }
+
+  @override
+  String get compareStart => 'Start';
+
+  @override
+  String get compareDepth => 'Djup';
+
+  @override
+  String get compareTime => 'Tid';
+
+  @override
+  String get linkDivesAction => 'Koppla ihop dyk';
+
+  @override
+  String get differentDiveAction => 'Det är ett annat dyk';
+
+  @override
+  String get addToMyLogAction => 'Lägg till i min logg';
+
+  @override
+  String get declineAction => 'Avböj';
+
+  @override
+  String get ownDiveScanned => 'Det är ditt eget dyk.';
+
+  @override
+  String get ownProfileScanned => 'Det är din egen kod.';
+
+  @override
+  String get diveAlreadyInLog => 'Det här dyket är redan kopplat i din logg.';
+
+  @override
+  String couldNotOpenDive(String error) {
+    return 'Kunde inte öppna dyket: $error';
+  }
+
+  @override
+  String get diveAddedFromBuddy => 'Dyket har lagts till i din logg';
+
+  @override
+  String get divesLinked => 'Dyken är ihopkopplade';
+
+  @override
+  String buddyTaggedYou(String name) {
+    return '$name har taggat dig i ett dyk';
+  }
+
+  @override
+  String get viewAction => 'Visa';
+
+  @override
+  String buddyRequestsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddyförfrågningar',
+      one: '1 buddyförfrågan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get buddiesPageTitle => 'Buddies';
+
+  @override
+  String get addToListAction => 'Lägg till';
+
+  @override
+  String wantsToBeBuddy(String name) {
+    return '$name vill lägga till dig som buddy';
+  }
+
+  @override
+  String buddyRequestSentOn(String date) {
+    return 'Förfrågan från $date';
+  }
+
+  @override
+  String get acceptBuddyAction => 'Lägg till';
+
+  @override
+  String get divedTogetherSection => 'Dykt tillsammans';
+
+  @override
+  String get notDivedYetSection => 'Inte dykt tillsammans än';
+
+  @override
+  String get namedBuddiesSection => 'Tillagda med namn';
+
+  @override
+  String divesTogether(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dyk tillsammans',
+      one: '1 dyk tillsammans',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteAction => 'Bjud in';
+
+  @override
+  String inviteMessage(String link) {
+    return 'Vi kan föra våra dykloggar i DiveBubble och koppla ihop våra dyk. Lägg till mig som buddy: $link';
+  }
+
+  @override
+  String get noBuddiesYet => 'Inga buddies än';
+
+  @override
+  String get noBuddiesBody =>
+      'Efter ett dyk kan du visa dess QR för dina buddies eller dela din buddykod.';
+
+  @override
+  String get diverProfileTitle => 'Dykarprofil';
+
+  @override
+  String get notDivedTogetherYet => 'Ni har inte dykt tillsammans än';
+
+  @override
+  String get addBuddyStep1Title => 'Du skickar en förfrågan';
+
+  @override
+  String addBuddyStep1Body(String name) {
+    return '$name får en avisering';
+  }
+
+  @override
+  String addBuddyStep2Title(String name) {
+    return '$name bekräftar';
+  }
+
+  @override
+  String get addBuddyStep2Body => 'Sedan ser ni varandras profiler';
+
+  @override
+  String get addBuddyStep3Title => 'Dyk och tagga varandra';
+
+  @override
+  String get addBuddyStep3Body => 'Välj från din lista, utan QR';
+
+  @override
+  String get logStaysClosed =>
+      'Din logg förblir stängd tills var och en av er själv öppnar den.';
+
+  @override
+  String get addToBuddiesAction => 'Lägg till som buddy';
+
+  @override
+  String get buddyRequestSent => 'Förfrågan skickad';
+
+  @override
+  String buddyAdded(String name) {
+    return '$name finns nu bland dina buddies';
+  }
+
+  @override
+  String get buddyCodeHint =>
+      'Buddies lägger till dig med den här QR-koden.\nDu bekräftar varje förfrågan själv.';
+
+  @override
+  String get scanBuddyQrAction => 'Skanna en buddys QR';
+
+  @override
+  String buddyCodeShareText(String link) {
+    return 'Lägg till mig som buddy på DiveBubble: $link';
+  }
+
+  @override
+  String diveShareText(String link) {
+    return 'Vårt dyk i DiveBubble: $link';
+  }
+
+  @override
+  String get removeBuddyAction => 'Ta bort som buddy';
+
+  @override
+  String removeBuddyConfirm(String name) {
+    return 'Ta bort $name från dina buddies? Ihopkopplade dyk förblir ihopkopplade.';
+  }
+
+  @override
+  String get leaveDiveAction => 'Lämna det här dyket';
+
+  @override
+  String get leaveDiveConfirm =>
+      'Dyket stannar i din logg, men kopplas inte längre ihop med dina buddies poster.';
+
+  @override
+  String get yourBuddiesLabel => 'Dina buddies';
+
+  @override
+  String get getsDiveSuggested => 'Får dyket föreslaget';
+
+  @override
+  String get qrAction => 'QR';
+
+  @override
+  String peopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personer',
+      one: '1 person',
+      zero: 'Ingen än',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String requestsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count förfrågningar',
+      one: '1 förfrågan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String buddyHoursTogether(String dives, String hours) {
+    return '$dives · $hours h';
+  }
+
+  @override
+  String showAllCount(int count) {
+    return 'Visa alla $count';
+  }
+
+  @override
+  String get suggestedLabel => 'Föreslagen';
+
+  @override
+  String get showProfileAction => 'Visa profil';
+
+  @override
+  String get addLevelRow => 'Lägg till din nivå';
+
+  @override
+  String gearItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saker',
+      one: '1 sak',
+      zero: 'Inget än',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get privacyTitle => 'Vem ser vad';
+
+  @override
+  String get privacyRowSubtitle => 'Profil, logg och namn i länkar';
+
+  @override
+  String get settingsTitle => 'Inställningar';
+
+  @override
+  String get settingsRowSubtitle => 'Språk, aviseringar, konto';
+
+  @override
+  String get privacyProfileSection => 'Min profil via länk';
+
+  @override
+  String get privacyBuddiesOption => 'Buddies';
+
+  @override
+  String get privacyProfileBuddiesHint =>
+      'Sidan visar bara ditt namn; buddies ser din profil i appen';
+
+  @override
+  String get privacyAnyoneWithLink => 'Alla med länken';
+
+  @override
+  String get privacyAnyoneWithLinkHint =>
+      'Profil och dykstatistik på sidan. Smidigt att visa ett dykcenter';
+
+  @override
+  String get privacyLogSection => 'Min logg';
+
+  @override
+  String get privacyOnlyMe => 'Bara jag';
+
+  @override
+  String get privacyOnlyMeHint => 'Buddies ser bara dyk ni gjort tillsammans';
+
+  @override
+  String get privacyLogBuddiesHint => 'Alla mina dyk, utan anteckningar';
+
+  @override
+  String get linkNameLabel => 'Namn i länkar';
+
+  @override
+  String get linkNameHint =>
+      'De du ger en länk eller QR ser det i en webbläsare. Ett smeknamn fungerar också.';
+
+  @override
+  String get couldNotSave =>
+      'Kunde inte spara. Kontrollera anslutningen och försök igen.';
+
+  @override
+  String get openInBrowserTitle => 'Öppna i en webbläsare';
+
+  @override
+  String get openInBrowserSubtitle =>
+      'För att visa din profil för ett dykcenter';
+
+  @override
+  String get browserShowsTitle => 'Vad en webbläsare visar';
+
+  @override
+  String get browserShowsProfile =>
+      'Namn från länkar, stad, språk, nivå, certifieringar, antal dyk, maxdjup och datum för senaste dyket. Din logg och certifikatnummer förblir dolda.';
+
+  @override
+  String get browserShowsName =>
+      'Bara namnet från länkar och en inbjudan att installera appen.';
+
+  @override
+  String get seeHowItLooks => 'Se hur det ser ut';
+
+  @override
+  String buddyLogSection(String name) {
+    return '${name}s logg';
+  }
+
+  @override
+  String get shareDiveTitle => 'Dela dyk';
+
+  @override
+  String get shareCardPhoto => 'Foto';
+
+  @override
+  String get shareCardChart => 'Profil';
+
+  @override
+  String get buddyNamesOnCard => 'Buddynamn på kortet';
+
+  @override
+  String get hiddenByDefault => 'Dolda som standard';
+
+  @override
+  String get shareImageAction => 'Dela bild';
+
+  @override
+  String get divedTogetherShowQr => 'Dykt tillsammans? Visa QR';
+
+  @override
+  String get cardDepthLabel => 'djup';
+
+  @override
+  String get cardTimeLabel => 'tid';
+
+  @override
+  String get cardWaterLabel => 'vatten';
+
+  @override
+  String cardTogether(String names) {
+    return 'Tillsammans: $names';
+  }
+
+  @override
+  String get garminImportTitle => 'Dyk från en Garmin-klocka';
+
+  @override
+  String get garminImportBody =>
+      'Öppna dyket på connect.garmin.com i en webbläsare, klicka på kugghjulet och välj Exportera original. Importera sedan filen här, eller dela den till DiveBubble från telefonen.';
+
+  @override
+  String get openSourceLicenses => 'Licenser för öppen källkod';
+
+  @override
+  String get storedOnThisPhoneNotice => 'Sparat bara på den här telefonen';
+
+  @override
+  String get signInToKeepReason =>
+      'Det är gratis. Dyken på den här telefonen flyttas till ditt konto.';
+
+  @override
+  String get signInToLinkReason =>
+      'För att koppla ihop dyk med buddies behöver du ett konto. Det är gratis, och dyken på telefonen följer med.';
+
+  @override
+  String get signInToImportReason =>
+      'För att importera en fil behöver du ett konto. Det är gratis, och dyken på telefonen följer med.';
+
+  @override
+  String get savedOnThisPhoneTitle => 'Sparat på den här telefonen';
+
+  @override
+  String get savedOnThisPhoneBody =>
+      'Utan konto finns dina dyk bara här: De följer inte med till en ny telefon och försvinner om du tar bort appen. Logga in för att spara dem i ditt konto, det är gratis.';
+
+  @override
+  String get continueWithoutAccount => 'Fortsätt utan konto';
+
+  @override
+  String get anotherComputerBody =>
+      'Bluetooth fungerar än så länge bara med Shearwater. Berätta vilken du har, så vet vi vad vi ska lägga till';
+
+  @override
+  String get tellComputerTitle => 'Vilken dator har du?';
+
+  @override
+  String get tellComputerHint => 't.ex. Suunto D5';
+
+  @override
+  String get tellComputerThanks =>
+      'Tack! Det hjälper oss att välja vilka datorer vi lägger till härnäst.';
+
+  @override
+  String get sendAction => 'Skicka';
+
+  @override
+  String guestDivesOnPhone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dyk finns bara på den här telefonen',
+      one: '1 dyk finns bara på den här telefonen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guestLogOnPhone => 'Din logg stannar på den här telefonen';
+
+  @override
+  String get guestAccountBody =>
+      'Ett gratis konto sparar dem när du byter telefon och låter dig koppla ihop dyk med buddies, visa din QR och dela din profil.';
+
+  @override
+  String get importNeedsConnection =>
+      'Ingen anslutning. Filer läses på vår server, så import kräver internet. Försök igen när du är online.';
+
+  @override
+  String sitesInCountryLabel(String country) {
+    return 'Platser i $country';
+  }
+
+  @override
+  String get chooseDivesToLoadTitle => 'Vilka dyk ska laddas?';
+
+  @override
+  String get chooseDivesToLoadBody =>
+      'Nya dyk sedan förra laddningen är ikryssade. Dyk som redan finns i loggboken är markerade.';
+
+  @override
+  String get inLogLabel => 'I loggboken';
+
+  @override
+  String get pickAllAction => 'Välj alla';
+
+  @override
+  String get pickNoneAction => 'Avmarkera alla';
+
+  @override
+  String loadPickedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ladda $count dyk',
+      one: 'Ladda $count dyk',
+      zero: 'Välj dyk',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get otherNitroxAction => 'Annan nitrox…';
+
+  @override
+  String get trimixAction => 'Trimix…';
+
+  @override
+  String get nitroxTitle => 'Nitrox';
+
+  @override
+  String get trimixTitle => 'Trimix';
+
+  @override
+  String get oxygenLabel => 'Syrgas';
+
+  @override
+  String get heliumLabel => 'Helium';
+
+  @override
+  String get nitroxRule => 'Från 21 till 100%';
+
+  @override
+  String get trimixRule =>
+      'Syrgas från 5%, helium från 1%, tillsammans högst 100%';
+
+  @override
+  String chartsAddedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dyk i loggboken fick en graf',
+      one: '$count dyk i loggboken fick en graf',
+    );
+    return '$_temp0';
+  }
 }

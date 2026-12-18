@@ -6,9 +6,13 @@ import 'package:http/http.dart' as http;
 // An unrecognized code (an area not converted to codes yet, or old-style prose) is returned as-is rather than treated as an error, so client and backend never need a synchronized cutover.
 String describeErrorCode(String code) => _messages[code] ?? code;
 
+/// The request never got a reply, so the same one can simply be sent again later.
+bool isConnectionError(Object error) =>
+    error is SocketException || error is http.ClientException || error is TimeoutException;
+
 // A request that never gets an HTTP response (no connection, DNS failure, timeout) throws SocketException/ClientException/TimeoutException with a raw, technical toString(); those collapse to the generic message instead.
 String friendlyError(Object error) {
-  if (error is SocketException || error is http.ClientException || error is TimeoutException) {
+  if (isConnectionError(error)) {
     return describeErrorCode('generic_error');
   }
   return error.toString().replaceFirst('Exception: ', '');
@@ -82,6 +86,8 @@ const _messages = <String, String>{
   // DiveCenter (backend/internal/server/routes_divecenter.go) — only the codes app/ can see; the rest are admin/-only and not in scope for translated messages yet.
   'dive_center_not_found': 'This dive center could not be found.',
 
+  'dive_time_taken': 'You already have a dive that starts at this time.',
+
   // Gear (backend/internal/server/routes_gear.go)
   'gear_item_not_found': 'This gear item could not be found.',
 
@@ -100,9 +106,11 @@ const _messages = <String, String>{
   'dive_log_entry_not_found': 'This dive could not be found.',
   'not_your_dive_log_entry': "This dive isn't yours to edit.",
   'invalid_uddf_file': "This doesn't look like a valid UDDF dive log file.",
-  'invalid_csv_file': 'Could not read this CSV file — check the column headers.',
+  'invalid_csv_file': 'Could not read this CSV file. Check the column headers.',
   'invalid_divinglog6_file': 'Could not read this file as a Diving Log 6 export.',
-  'unrecognized_dive_log_format': 'Unrecognized file format — expected UDDF, CSV, or a Diving Log 6 export.',
+  'unrecognized_dive_log_format': 'Unrecognized file format. Expected Shearwater Cloud, UDDF, FIT, CSV or a Diving Log 6 export.',
+  'invalid_fit_file': "This FIT file couldn't be read.",
+  'no_dives_in_fit_file': 'This FIT file has no dives. Export the dive activity from Garmin Connect.',
 
   // Upload (backend/internal/server/routes_upload.go) — shared by every photo/attachment upload in the app.
   'trip_photo_limit_reached': 'This trip already has the maximum number of photos.',

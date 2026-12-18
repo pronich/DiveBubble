@@ -51,6 +51,21 @@ class SemanticColors extends ThemeExtension<SemanticColors> {
     onNeutralContainer: AppColors.onNeutralContainer,
   );
 
+  static const dark = SemanticColors(
+    success: AppColorsDark.success,
+    successContainer: AppColorsDark.successContainer,
+    onSuccessContainer: AppColorsDark.onSuccessContainer,
+    warning: AppColorsDark.warning,
+    warningContainer: AppColorsDark.warningContainer,
+    onWarningContainer: AppColorsDark.onWarningContainer,
+    info: AppColorsDark.info,
+    infoContainer: AppColorsDark.infoContainer,
+    onInfoContainer: AppColorsDark.onInfoContainer,
+    neutral: AppColorsDark.neutral,
+    neutralContainer: AppColorsDark.neutralContainer,
+    onNeutralContainer: AppColorsDark.onNeutralContainer,
+  );
+
   @override
   SemanticColors copyWith({
     Color? success,

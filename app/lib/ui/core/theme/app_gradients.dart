@@ -14,6 +14,13 @@ abstract final class AppGradients {
     stops: [0.0, 0.6, 1.0],
   );
 
+  /// Water behind a depth profile; the whole plot is filled, so the line reads as a path and not as a mountain.
+  static const water = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF2478B8), Color(0xFF0F4A97), Color(0xFF061F4A)],
+  );
+
   /// Smaller CTA banners/cards.
   static const compact = LinearGradient(
     begin: Alignment.topLeft,

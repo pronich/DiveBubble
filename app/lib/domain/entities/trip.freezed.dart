@@ -14,23 +14,13 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Trip {
 
- String get id; String get title; String get location; DateTime get startTime; bool get joined; String? get creatorUserId; int get participantCount; int get unreadCount;// A dissolved transport offer this diver had joined — see CLAUDE.md's Leave Bubble
-// section. Cleared by visiting the Transport tab (see TransportViewModel.checkAlert).
- bool get hasTransportAlert;// Same idea as hasTransportAlert, for a dissolved buddy group this diver had joined —
-// cleared by visiting the Buddy tab (see BuddyViewModel.checkAlert).
- bool get hasBuddyAlert;// True when the diver's own car/buddy-group chat has a message they haven't seen —
-// distinct from the two Alert fields (a dissolved car/group). Survives just opening the
-// Bubble (unlike unreadCount); only clears once they actually visit that tab.
- bool get hasUnreadTransportMessages; bool get hasUnreadBuddyMessages; DateTime? get endDate; String? get description; String? get meetingPoint; int? get diveCountMin; int? get diveCountMax; int? get depthMinM; int? get depthMaxM; String? get minCertification; String? get bookingCode; int? get maxParticipants; String get bookingStatus;// Fixed at creation, no edit path — see CreateTripPage's toggle and TripPage's
-// _PrivateJoinSection. Excluded from Explore either way; join goes through the same
-// booking-code gate as a business trip.
- bool get isPrivate; String? get photoUrl;// Business fields — set when this trip was created from admin/, not the individual
-// organizer flow. See CLAUDE.md's Business/dive centers section.
- String? get diveCenterId; int? get priceMinor; String get currency;// The trip's own external checkout page — where a diver actually pays to get a
-// bookingCode, since a business trip can't be joined directly (see TripPage's
-// organizer-card-adjacent Book-now button and CLAUDE.md's Booking Code flow section).
- String? get bookingUrl;// Best-effort forward-geocode of location/meetingPoint at creation time — powers
-// Explore's "Nearest" sort (distance computed client-side). Null if geocoding failed.
+ String get id; String get title; String get location; DateTime get startTime; bool get joined; String? get creatorUserId; int get participantCount; int get unreadCount;// A dissolved transport offer this diver had joined; cleared by visiting the Transport tab (TransportViewModel.checkAlert).
+ bool get hasTransportAlert;// Same idea as hasTransportAlert, for a dissolved buddy group; cleared by visiting the Buddy tab.
+ bool get hasBuddyAlert;// Distinct from the two Alert fields above (a dissolved car/group) — survives just opening the Bubble, only clears once the tab is actually visited.
+ bool get hasUnreadTransportMessages; bool get hasUnreadBuddyMessages; DateTime? get endDate; String? get description; String? get meetingPoint; int? get diveCountMin; int? get diveCountMax; int? get depthMinM; int? get depthMaxM; String? get minCertification; String? get bookingCode; int? get maxParticipants; String get bookingStatus;// Fixed at creation, no edit path — excluded from Explore either way, and join goes through the same booking-code gate as a business trip.
+ bool get isPrivate; String? get photoUrl;// Set when this trip was created from admin/, not the individual organizer flow.
+ String? get diveCenterId; int? get priceMinor; String get currency;// Where a diver actually pays to get a bookingCode, since a business trip can't be joined directly.
+ String? get bookingUrl;// Best-effort forward-geocode of location/meetingPoint at creation time, powering Explore's "Nearest" sort; null if geocoding failed.
  double? get latitude; double? get longitude;
 /// Create a copy of Trip
 /// with the given fields replaced by the non-null parameter values.
@@ -264,15 +254,11 @@ class _Trip implements Trip {
 @override final  String? creatorUserId;
 @override@JsonKey() final  int participantCount;
 @override@JsonKey() final  int unreadCount;
-// A dissolved transport offer this diver had joined — see CLAUDE.md's Leave Bubble
-// section. Cleared by visiting the Transport tab (see TransportViewModel.checkAlert).
+// A dissolved transport offer this diver had joined; cleared by visiting the Transport tab (TransportViewModel.checkAlert).
 @override@JsonKey() final  bool hasTransportAlert;
-// Same idea as hasTransportAlert, for a dissolved buddy group this diver had joined —
-// cleared by visiting the Buddy tab (see BuddyViewModel.checkAlert).
+// Same idea as hasTransportAlert, for a dissolved buddy group; cleared by visiting the Buddy tab.
 @override@JsonKey() final  bool hasBuddyAlert;
-// True when the diver's own car/buddy-group chat has a message they haven't seen —
-// distinct from the two Alert fields (a dissolved car/group). Survives just opening the
-// Bubble (unlike unreadCount); only clears once they actually visit that tab.
+// Distinct from the two Alert fields above (a dissolved car/group) — survives just opening the Bubble, only clears once the tab is actually visited.
 @override@JsonKey() final  bool hasUnreadTransportMessages;
 @override@JsonKey() final  bool hasUnreadBuddyMessages;
 @override final  DateTime? endDate;
@@ -286,22 +272,16 @@ class _Trip implements Trip {
 @override final  String? bookingCode;
 @override final  int? maxParticipants;
 @override@JsonKey() final  String bookingStatus;
-// Fixed at creation, no edit path — see CreateTripPage's toggle and TripPage's
-// _PrivateJoinSection. Excluded from Explore either way; join goes through the same
-// booking-code gate as a business trip.
+// Fixed at creation, no edit path — excluded from Explore either way, and join goes through the same booking-code gate as a business trip.
 @override@JsonKey() final  bool isPrivate;
 @override final  String? photoUrl;
-// Business fields — set when this trip was created from admin/, not the individual
-// organizer flow. See CLAUDE.md's Business/dive centers section.
+// Set when this trip was created from admin/, not the individual organizer flow.
 @override final  String? diveCenterId;
 @override final  int? priceMinor;
 @override@JsonKey() final  String currency;
-// The trip's own external checkout page — where a diver actually pays to get a
-// bookingCode, since a business trip can't be joined directly (see TripPage's
-// organizer-card-adjacent Book-now button and CLAUDE.md's Booking Code flow section).
+// Where a diver actually pays to get a bookingCode, since a business trip can't be joined directly.
 @override final  String? bookingUrl;
-// Best-effort forward-geocode of location/meetingPoint at creation time — powers
-// Explore's "Nearest" sort (distance computed client-side). Null if geocoding failed.
+// Best-effort forward-geocode of location/meetingPoint at creation time, powering Explore's "Nearest" sort; null if geocoding failed.
 @override final  double? latitude;
 @override final  double? longitude;
 
