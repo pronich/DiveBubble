@@ -289,6 +289,8 @@ func handleUpdateDiveLogEntry(svc *divelog.Service) func(http.ResponseWriter, *h
 type importDiveLogResponse struct {
 	Imported int `json:"imported"`
 	Skipped  int `json:"skipped"`
+	// Completed dives were already logged without a chart and got the file's.
+	Completed int `json:"completed"`
 }
 
 func handleImportDiveLog(svc *divelog.Service) func(http.ResponseWriter, *http.Request, uuid.UUID) {
@@ -330,7 +332,7 @@ func handleImportDiveLog(svc *divelog.Service) func(http.ResponseWriter, *http.R
 			}
 			return
 		}
-		writeJSON(w, http.StatusOK, importDiveLogResponse{Imported: result.Imported, Skipped: result.Skipped})
+		writeJSON(w, http.StatusOK, importDiveLogResponse{Imported: result.Imported, Skipped: result.Skipped, Completed: result.Completed})
 	}
 }
 

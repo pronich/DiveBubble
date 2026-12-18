@@ -2376,4 +2376,40 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get otherNitroxAction => 'Autre nitrox…';
+
+  @override
+  String get trimixAction => 'Trimix…';
+
+  @override
+  String get nitroxTitle => 'Nitrox';
+
+  @override
+  String get trimixTitle => 'Trimix';
+
+  @override
+  String get oxygenLabel => 'Oxygène';
+
+  @override
+  String get heliumLabel => 'Hélium';
+
+  @override
+  String get nitroxRule => 'De 21 à 100%';
+
+  @override
+  String get trimixRule =>
+      'Oxygène dès 5%, hélium dès 1%, ensemble jusqu\'à 100%';
+
+  @override
+  String chartsAddedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées du carnet ont reçu un profil',
+      one: '$count plongée du carnet a reçu un profil',
+    );
+    return '$_temp0';
+  }
 }

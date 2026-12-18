@@ -3965,6 +3965,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Choose dives} one{Load {count} dive} other{Load {count} dives}}'**
   String loadPickedCount(int count);
+
+  /// No description provided for @otherNitroxAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Other nitrox…'**
+  String get otherNitroxAction;
+
+  /// No description provided for @trimixAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Trimix…'**
+  String get trimixAction;
+
+  /// No description provided for @nitroxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox'**
+  String get nitroxTitle;
+
+  /// No description provided for @trimixTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trimix'**
+  String get trimixTitle;
+
+  /// No description provided for @oxygenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Oxygen'**
+  String get oxygenLabel;
+
+  /// No description provided for @heliumLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Helium'**
+  String get heliumLabel;
+
+  /// No description provided for @nitroxRule.
+  ///
+  /// In en, this message translates to:
+  /// **'From 21 to 100%'**
+  String get nitroxRule;
+
+  /// No description provided for @trimixRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Oxygen from 5%, helium from 1%, together up to 100%'**
+  String get trimixRule;
+
+  /// No description provided for @chartsAddedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{A chart was added to {count} dive already in your log} other{Charts were added to {count} dives already in your log}}'**
+  String chartsAddedCount(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -21,6 +21,9 @@ const _air = DiveGas(o2: 21);
 const _commonGases = [_air, DiveGas(o2: 32), DiveGas(o2: 36)];
 const _otherGases = [DiveGas(o2: 28), DiveGas(o2: 30), DiveGas(o2: 34), DiveGas(o2: 40)];
 
+// Menu entries that open the mix dialog.
+const _nitrox = 'nitrox', _trimix = 'trimix';
+
 /// For an imported entry, the measured fields came from the diver's dive computer and are read-only.
 class AddEditDiveLogEntryPage extends StatefulWidget {
   const AddEditDiveLogEntryPage({super.key, required this.viewModel, this.existing});
@@ -376,11 +379,22 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
             ),
           ),
         Expanded(
-          child: PopupMenuButton<DiveGas>(
+          child: PopupMenuButton<Object>(
             tooltip: l10n.gasOther,
-            onSelected: (gas) => setState(() => _gases = [gas]),
+            onSelected: (choice) async {
+              final gas = choice is DiveGas
+                  ? choice
+                  : await showDialog<DiveGas>(
+                      context: context,
+                      builder: (_) => _GasDialog(trimix: choice == _trimix, initial: current),
+                    );
+              if (gas != null && mounted) setState(() => _gases = [gas]);
+            },
             itemBuilder: (_) => [
               for (final gas in _otherGases) PopupMenuItem(value: gas, child: Text(formatGas(gas, l10n))),
+              const PopupMenuDivider(),
+              PopupMenuItem(value: _nitrox, child: Text(l10n.otherNitroxAction)),
+              PopupMenuItem(value: _trimix, child: Text(l10n.trimixAction)),
             ],
             child: _ChoiceButton(
               label: isOther ? formatGas(current, l10n) : l10n.gasOther,
@@ -698,4 +712,71 @@ class _AddButton extends StatelessWidget {
     label: Text(label),
     onPressed: onTap,
   );
+}
+
+/// Any mix by its percentages: nitrox asks for oxygen only, trimix for oxygen and helium.
+class _GasDialog extends StatefulWidget {
+  const _GasDialog({required this.trimix, required this.initial});
+
+  final bool trimix;
+  final DiveGas initial;
+
+  @override
+  State<_GasDialog> createState() => _GasDialogState();
+}
+
+class _GasDialogState extends State<_GasDialog> {
+  late final _o2 = TextEditingController(text: widget.trimix && widget.initial.he == 0 ? '18' : '${widget.initial.o2}');
+  late final _he = TextEditingController(text: widget.initial.he > 0 ? '${widget.initial.he}' : '45');
+
+  @override
+  void dispose() {
+    _o2.dispose();
+    _he.dispose();
+    super.dispose();
+  }
+
+  DiveGas? get _gas {
+    final o2 = int.tryParse(_o2.text.trim());
+    final he = widget.trimix ? int.tryParse(_he.text.trim()) : 0;
+    if (o2 == null || he == null) return null;
+    final fits = widget.trimix ? o2 >= 5 && he >= 1 && o2 + he <= 100 : o2 >= 21 && o2 <= 100;
+    return fits ? DiveGas(o2: o2, he: he) : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final gas = _gas;
+    Widget field(TextEditingController c, String label, {bool last = false}) => TextField(
+      controller: c,
+      autofocus: c == _o2,
+      keyboardType: TextInputType.number,
+      textInputAction: last ? TextInputAction.done : TextInputAction.next,
+      onChanged: (_) => setState(() {}),
+      onSubmitted: last && gas != null ? (_) => Navigator.of(context).pop(gas) : null,
+      decoration: InputDecoration(labelText: label, suffixText: '%'),
+    );
+    return AlertDialog(
+      title: Text(widget.trimix ? l10n.trimixTitle : l10n.nitroxTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 12,
+        children: [
+          field(_o2, l10n.oxygenLabel, last: !widget.trimix),
+          if (widget.trimix) field(_he, l10n.heliumLabel, last: true),
+          Text(
+            gas == null ? (widget.trimix ? l10n.trimixRule : l10n.nitroxRule) : formatGas(gas, l10n),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: gas == null ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        TextButton(onPressed: gas == null ? null : () => Navigator.of(context).pop(gas), child: Text(l10n.done)),
+      ],
+    );
+  }
 }

@@ -407,13 +407,19 @@ class DiveGas {
 
 /// Surfaced as "N new, M already logged" rather than assuming every dive in the file was fresh (backend dedups by dived_at).
 class DiveLogImportResult {
-  const DiveLogImportResult({required this.imported, required this.skipped});
+  const DiveLogImportResult({required this.imported, required this.skipped, this.completed = 0});
 
   final int imported;
   final int skipped;
 
-  factory DiveLogImportResult.fromJson(Map<String, dynamic> json) =>
-      DiveLogImportResult(imported: json['imported'] as int, skipped: json['skipped'] as int);
+  /// Dives already in the log without a chart that got the file's.
+  final int completed;
+
+  factory DiveLogImportResult.fromJson(Map<String, dynamic> json) => DiveLogImportResult(
+    imported: json['imported'] as int,
+    skipped: json['skipped'] as int,
+    completed: json['completed'] as int? ?? 0,
+  );
 }
 
 /// Someone on the dive: a typed name, or a person from the buddy list when [userId] is set.

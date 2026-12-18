@@ -642,5 +642,14 @@
   "inLogLabel": "I loggboken",
   "pickAllAction": "Välj alla",
   "pickNoneAction": "Avmarkera alla",
-  "loadPickedCount": "{count, plural, =0{Välj dyk} one{Ladda {count} dyk} other{Ladda {count} dyk}}"
+  "loadPickedCount": "{count, plural, =0{Välj dyk} one{Ladda {count} dyk} other{Ladda {count} dyk}}",
+  "otherNitroxAction": "Annan nitrox…",
+  "trimixAction": "Trimix…",
+  "nitroxTitle": "Nitrox",
+  "trimixTitle": "Trimix",
+  "oxygenLabel": "Syrgas",
+  "heliumLabel": "Helium",
+  "nitroxRule": "Från 21 till 100%",
+  "trimixRule": "Syrgas från 5%, helium från 1%, tillsammans högst 100%",
+  "chartsAddedCount": "{count, plural, one{{count} dyk i loggboken fick en graf} other{{count} dyk i loggboken fick en graf}}"
 }

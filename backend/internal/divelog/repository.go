@@ -115,7 +115,8 @@ func (r *Repository) Create(ctx context.Context, e Entry, onConflictSkip bool) (
 // diver's wrist), since files and computers often know no time zone.
 func (r *Repository) NearbyDives(ctx context.Context, userID uuid.UUID, wallClock time.Time, window time.Duration) ([]DiveShape, error) {
 	rows, err := r.DB.QueryContext(ctx, `
-		SELECT dived_at + make_interval(mins => COALESCE(utc_offset_minutes, 0)), max_depth_m, duration_minutes
+		SELECT id, dived_at + make_interval(mins => COALESCE(utc_offset_minutes, 0)), max_depth_m, duration_minutes,
+			jsonb_array_length(COALESCE(profile_samples, '[]'::jsonb)) > 0, utc_offset_minutes
 		FROM dive_log_entries
 		WHERE user_id = $1
 		  AND dived_at + make_interval(mins => COALESCE(utc_offset_minutes, 0)) BETWEEN $2 AND $3
@@ -127,7 +128,7 @@ func (r *Repository) NearbyDives(ctx context.Context, userID uuid.UUID, wallCloc
 	var out []DiveShape
 	for rows.Next() {
 		var d DiveShape
-		if err := rows.Scan(&d.Start, &d.MaxDepthM, &d.DurationMinutes); err != nil {
+		if err := rows.Scan(&d.ID, &d.Start, &d.MaxDepthM, &d.DurationMinutes, &d.HasChart, &d.UTCOffsetMinutes); err != nil {
 			return nil, err
 		}
 		out = append(out, d)
@@ -162,6 +163,40 @@ func (r *Repository) Update(ctx context.Context, id uuid.UUID, e Entry) (Entry, 
 		return Entry{}, err
 	}
 	return out, nil
+}
+
+// AddChart gives a dive logged without a chart the one a file brought, with what the computer measured. The diver's
+// own words (site, country, notes, buddies) stay; empty ones are filled from the file.
+func (r *Repository) AddChart(ctx context.Context, id uuid.UUID, e Entry) (bool, error) {
+	samplesJSON, err := nullableJSON(e.ProfileSamples)
+	if err != nil {
+		return false, err
+	}
+	var gasesJSON []byte
+	if len(e.Gases) > 0 {
+		if gasesJSON, err = nullableJSON(e.Gases); err != nil {
+			return false, err
+		}
+	}
+	res, err := r.DB.ExecContext(ctx, `
+		UPDATE dive_log_entries SET
+			source = $2, dived_at = $3, utc_offset_minutes = $4, profile_samples = $5,
+			max_depth_m = COALESCE($6, max_depth_m), avg_depth_m = COALESCE($7, avg_depth_m),
+			duration_minutes = COALESCE($8, duration_minutes), min_temperature_c = COALESCE($9, min_temperature_c),
+			gases = COALESCE($10, gases), computer_dive_id = COALESCE(computer_dive_id, $11),
+			site_name = COALESCE(NULLIF(trim(site_name), ''), $12), country = COALESCE(NULLIF(trim(country), ''), $13),
+			latitude = COALESCE(latitude, $14), longitude = COALESCE(longitude, $15)
+		WHERE id = $1 AND jsonb_array_length(COALESCE(profile_samples, '[]'::jsonb)) = 0
+	`, id, SourceImported, e.DivedAt, e.UTCOffsetMinutes, samplesJSON, e.MaxDepthM, e.AvgDepthM, e.DurationMinutes,
+		e.MinTemperatureC, gasesJSON, e.ComputerDiveID, e.SiteName, e.Country, e.Latitude, e.Longitude)
+	if uniqueViolation(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n == 1, err
 }
 
 // SetComputerData adds what a dive computer recorded to a dive that is already in the log.

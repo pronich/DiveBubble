@@ -642,5 +642,14 @@
   "inLogLabel": "В логбуке",
   "pickAllAction": "Выбрать все",
   "pickNoneAction": "Снять все",
-  "loadPickedCount": "{count, plural, =0{Выберите дайвы} one{Загрузить {count} дайв} few{Загрузить {count} дайва} many{Загрузить {count} дайвов} other{Загрузить {count} дайва}}"
+  "loadPickedCount": "{count, plural, =0{Выберите дайвы} one{Загрузить {count} дайв} few{Загрузить {count} дайва} many{Загрузить {count} дайвов} other{Загрузить {count} дайва}}",
+  "otherNitroxAction": "Другой нитрокс…",
+  "trimixAction": "Тримикс…",
+  "nitroxTitle": "Нитрокс",
+  "trimixTitle": "Тримикс",
+  "oxygenLabel": "Кислород",
+  "heliumLabel": "Гелий",
+  "nitroxRule": "От 21 до 100%",
+  "trimixRule": "Кислород от 5%, гелий от 1%, вместе не больше 100%",
+  "chartsAddedCount": "{count, plural, one{К {count} дайву в логбуке добавлен график} few{К {count} дайвам в логбуке добавлены графики} many{К {count} дайвам в логбуке добавлены графики} other{К {count} дайвам в логбуке добавлены графики}}"
 }

@@ -2370,4 +2370,39 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get otherNitroxAction => 'Anderes Nitrox…';
+
+  @override
+  String get trimixAction => 'Trimix…';
+
+  @override
+  String get nitroxTitle => 'Nitrox';
+
+  @override
+  String get trimixTitle => 'Trimix';
+
+  @override
+  String get oxygenLabel => 'Sauerstoff';
+
+  @override
+  String get heliumLabel => 'Helium';
+
+  @override
+  String get nitroxRule => 'Von 21 bis 100%';
+
+  @override
+  String get trimixRule => 'Sauerstoff ab 5%, Helium ab 1%, zusammen bis 100%';
+
+  @override
+  String chartsAddedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge im Logbuch haben ein Profil bekommen',
+      one: '$count Tauchgang im Logbuch hat ein Profil bekommen',
+    );
+    return '$_temp0';
+  }
 }

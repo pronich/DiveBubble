@@ -186,6 +186,21 @@ func groupChange(id *uuid.UUID) *uuid.NullUUID {
 type ImportResult struct {
 	Imported int
 	Skipped  int
+	// Completed dives were in the log without a chart and got the file's.
+	Completed int
+}
+
+// addChart completes a dive the log has without a chart. The time moves to the computer's, in the zone the log knew.
+func (s *Service) addChart(ctx context.Context, existing DiveShape, e Entry) (bool, error) {
+	if existing.HasChart || len(e.ProfileSamples) == 0 {
+		return false, nil
+	}
+	start := wallClock(e)
+	if (e.UTCOffsetMinutes == nil || *e.UTCOffsetMinutes == 0) && existing.UTCOffsetMinutes != nil {
+		e.UTCOffsetMinutes = existing.UTCOffsetMinutes
+		e.DivedAt = start.Add(-time.Duration(*existing.UTCOffsetMinutes) * time.Minute)
+	}
+	return s.Repo.AddChart(ctx, existing.ID, e)
 }
 
 // wallClock is the dive's start as the diver's watch showed it.
@@ -199,9 +214,12 @@ func wallClock(e Entry) time.Time {
 
 // DiveShape is what tells two records of one dive apart from two dives: start, depth and length.
 type DiveShape struct {
-	Start           time.Time
-	MaxDepthM       *float64
-	DurationMinutes *int
+	ID               uuid.UUID
+	HasChart         bool
+	UTCOffsetMinutes *int
+	Start            time.Time
+	MaxDepthM        *float64
+	DurationMinutes  *int
 }
 
 const (
@@ -253,8 +271,16 @@ func (s *Service) Import(ctx context.Context, userID uuid.UUID, data []byte) (Im
 		if err != nil {
 			return result, err
 		}
-		if slices.ContainsFunc(nearby, func(d DiveShape) bool { return SameDive(mine, d) }) {
-			result.Skipped++
+		if i := slices.IndexFunc(nearby, func(d DiveShape) bool { return SameDive(mine, d) }); i >= 0 {
+			added, err := s.addChart(ctx, nearby[i], e)
+			if err != nil {
+				return result, err
+			}
+			if added {
+				result.Completed++
+			} else {
+				result.Skipped++
+			}
 			continue
 		}
 

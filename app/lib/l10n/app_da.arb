@@ -642,5 +642,14 @@
   "inLogLabel": "I logbogen",
   "pickAllAction": "Vælg alle",
   "pickNoneAction": "Fravælg alle",
-  "loadPickedCount": "{count, plural, =0{Vælg dyk} one{Hent {count} dyk} other{Hent {count} dyk}}"
+  "loadPickedCount": "{count, plural, =0{Vælg dyk} one{Hent {count} dyk} other{Hent {count} dyk}}",
+  "otherNitroxAction": "Anden nitrox…",
+  "trimixAction": "Trimix…",
+  "nitroxTitle": "Nitrox",
+  "trimixTitle": "Trimix",
+  "oxygenLabel": "Ilt",
+  "heliumLabel": "Helium",
+  "nitroxRule": "Fra 21 til 100%",
+  "trimixRule": "Ilt fra 5%, helium fra 1%, tilsammen højst 100%",
+  "chartsAddedCount": "{count, plural, one{{count} dyk i logbogen fik en graf} other{{count} dyk i logbogen fik en graf}}"
 }

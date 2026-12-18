@@ -642,5 +642,14 @@
   "inLogLabel": "En el registro",
   "pickAllAction": "Seleccionar todas",
   "pickNoneAction": "Quitar todas",
-  "loadPickedCount": "{count, plural, =0{Elige inmersiones} one{Cargar {count} inmersión} other{Cargar {count} inmersiones}}"
+  "loadPickedCount": "{count, plural, =0{Elige inmersiones} one{Cargar {count} inmersión} other{Cargar {count} inmersiones}}",
+  "otherNitroxAction": "Otro nitrox…",
+  "trimixAction": "Trimix…",
+  "nitroxTitle": "Nitrox",
+  "trimixTitle": "Trimix",
+  "oxygenLabel": "Oxígeno",
+  "heliumLabel": "Helio",
+  "nitroxRule": "De 21 a 100%",
+  "trimixRule": "Oxígeno desde 5%, helio desde 1%, juntos hasta 100%",
+  "chartsAddedCount": "{count, plural, one{Se añadió el gráfico a {count} inmersión de tu registro} other{Se añadieron gráficos a {count} inmersiones de tu registro}}"
 }

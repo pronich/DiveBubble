@@ -2354,4 +2354,39 @@ class AppLocalizationsDa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get otherNitroxAction => 'Anden nitrox…';
+
+  @override
+  String get trimixAction => 'Trimix…';
+
+  @override
+  String get nitroxTitle => 'Nitrox';
+
+  @override
+  String get trimixTitle => 'Trimix';
+
+  @override
+  String get oxygenLabel => 'Ilt';
+
+  @override
+  String get heliumLabel => 'Helium';
+
+  @override
+  String get nitroxRule => 'Fra 21 til 100%';
+
+  @override
+  String get trimixRule => 'Ilt fra 5%, helium fra 1%, tilsammen højst 100%';
+
+  @override
+  String chartsAddedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dyk i logbogen fik en graf',
+      one: '$count dyk i logbogen fik en graf',
+    );
+    return '$_temp0';
+  }
 }

@@ -2401,4 +2401,41 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get otherNitroxAction => 'Другой нитрокс…';
+
+  @override
+  String get trimixAction => 'Тримикс…';
+
+  @override
+  String get nitroxTitle => 'Нитрокс';
+
+  @override
+  String get trimixTitle => 'Тримикс';
+
+  @override
+  String get oxygenLabel => 'Кислород';
+
+  @override
+  String get heliumLabel => 'Гелий';
+
+  @override
+  String get nitroxRule => 'От 21 до 100%';
+
+  @override
+  String get trimixRule => 'Кислород от 5%, гелий от 1%, вместе не больше 100%';
+
+  @override
+  String chartsAddedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'К $count дайвам в логбуке добавлены графики',
+      many: 'К $count дайвам в логбуке добавлены графики',
+      few: 'К $count дайвам в логбуке добавлены графики',
+      one: 'К $count дайву в логбуке добавлен график',
+    );
+    return '$_temp0';
+  }
 }

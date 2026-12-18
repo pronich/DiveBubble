@@ -2938,5 +2938,21 @@
         "type": "int"
       }
     }
+  },
+  "otherNitroxAction": "Other nitrox…",
+  "trimixAction": "Trimix…",
+  "nitroxTitle": "Nitrox",
+  "trimixTitle": "Trimix",
+  "oxygenLabel": "Oxygen",
+  "heliumLabel": "Helium",
+  "nitroxRule": "From 21 to 100%",
+  "trimixRule": "Oxygen from 5%, helium from 1%, together up to 100%",
+  "chartsAddedCount": "{count, plural, one{A chart was added to {count} dive already in your log} other{Charts were added to {count} dives already in your log}}",
+  "@chartsAddedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
