@@ -165,8 +165,11 @@ phone's setting; dark tokens (`AppColorsDark`) come from the dive log mockups. U
   buddies, opens a diver's whole log to accepted buddies, notes never) and `link_name` (name on links and web
   pages, defaults to the first name). `GET /public-profiles/{id}` (no auth) feeds `public/src/app/u/[id]`.
   Dive share card (`share_dive_page.dart`): 4:5 PNG over the photo or the depth chart, buddy names off by default.
-- **Strings during the dive log work**: add new ones to `app_en.arb` only; the other six
-  languages are translated together before release.
+- **Garmin FIT import**: `internal/divelog/fit.go` (`github.com/muktihari/fit`), also from Garmin Connect's
+  "Export Original" ZIP; dive files shared into the app (iOS Share Extension, Android SEND) go to import, not to
+  a trip chat. libdivecomputer's LGPL notice is on About → Open source licenses.
+- **Strings**: every new string goes into all seven ARB files (en, ru, es, de, da, sv, fr); the dive log
+  strings were translated on 2026-12-18.
 
 ## Deferred
 
