@@ -69,6 +69,9 @@ class _RootShellState extends State<RootShell> {
   @override
   void initState() {
     super.initState();
+    _profileViewModel.signInPrompt = _signIn;
+    // A guest's dives are on the phone from the start; a signed-in diver's open again when the profile loads.
+    widget.diveLogRepository.open();
     widget.diveInbox.addListener(_openInbox);
     // A link that opened the app arrived before this screen existed.
     WidgetsBinding.instance.addPostFrameCallback((_) => _openInbox());
@@ -80,9 +83,30 @@ class _RootShellState extends State<RootShell> {
     super.dispose();
   }
 
+  Future<bool> _signIn(String reason) async {
+    final userId = await ensureSignedIn(
+      context,
+      widget.authRepository,
+      widget.profileRepository,
+      widget.pushRepository,
+      reason: reason,
+    );
+    if (userId == null || !mounted) return false;
+    await _profileViewModel.load(quietly: true);
+    return true;
+  }
+
   Future<void> _openInbox() async {
-    if (!mounted || widget.diveInbox.value == null) return;
-    final userId = await ensureSignedIn(context, widget.authRepository, widget.profileRepository, widget.pushRepository);
+    final waiting = widget.diveInbox.value;
+    if (!mounted || waiting == null) return;
+    final l10n = AppLocalizations.of(context);
+    final userId = await ensureSignedIn(
+      context,
+      widget.authRepository,
+      widget.profileRepository,
+      widget.pushRepository,
+      reason: waiting is ImportDiveFile ? l10n.signInToImportReason : l10n.signInToLinkReason,
+    );
     if (userId == null || !mounted) return;
     if (_profileViewModel.userId != userId) await _profileViewModel.load(quietly: true);
     if (!mounted) return;
@@ -109,13 +133,7 @@ class _RootShellState extends State<RootShell> {
       body: IndexedStack(
         index: _index,
         children: [
-          DiveLogHomePage(
-            viewModel: _profileViewModel,
-            isSignedIn: widget.currentUserId.isNotEmpty,
-            authRepository: widget.authRepository,
-            profileRepository: widget.profileRepository,
-            pushRepository: widget.pushRepository,
-          ),
+          DiveLogHomePage(viewModel: _profileViewModel),
           ProfileView(
             authRepository: widget.authRepository,
             profileRepository: widget.profileRepository,

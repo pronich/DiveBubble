@@ -619,5 +619,21 @@
   "cardTogether": "Zusammen: {names}",
   "garminImportTitle": "Tauchgänge von einer Garmin-Uhr",
   "garminImportBody": "Öffne den Tauchgang auf connect.garmin.com im Browser, klicke auf das Zahnrad und wähle „Original exportieren“. Importiere die Datei dann hier oder teile sie vom Handy aus mit DiveBubble.",
-  "openSourceLicenses": "Open-Source-Lizenzen"
+  "openSourceLicenses": "Open-Source-Lizenzen",
+  "storedOnThisPhoneNotice": "Nur auf diesem Handy gespeichert",
+  "signInToKeepReason": "Kostenlos. Die Tauchgänge auf diesem Handy wandern in dein Konto.",
+  "signInToLinkReason": "Zum Verknüpfen mit Buddys brauchst du ein Konto. Es ist kostenlos, und die Tauchgänge auf dem Handy wandern mit.",
+  "signInToImportReason": "Zum Importieren einer Datei brauchst du ein Konto. Es ist kostenlos, und die Tauchgänge auf dem Handy wandern mit.",
+  "savedOnThisPhoneTitle": "Auf diesem Handy gespeichert",
+  "savedOnThisPhoneBody": "Ohne Konto bleiben deine Tauchgänge nur hier: Sie kommen nicht auf ein neues Handy mit und sind weg, wenn du die App löschst. Melde dich an, um sie in deinem Konto zu behalten, es ist kostenlos.",
+  "continueWithoutAccount": "Ohne Konto weiter",
+  "anotherComputerBody": "Per Bluetooth geht vorerst nur Shearwater. Für andere importiere eine Datei aus ihrer App",
+  "tellComputerTitle": "Welchen Computer hast du?",
+  "tellComputerBody": "Sag es uns, damit wir wissen, welche als Nächstes kommen",
+  "tellComputerHint": "z. B. Suunto D5",
+  "tellComputerThanks": "Danke! Das hilft uns zu entscheiden, welche Computer als Nächstes kommen.",
+  "sendAction": "Senden",
+  "guestDivesOnPhone": "{count, plural, one{1 Tauchgang ist nur auf diesem Handy} other{{count} Tauchgänge sind nur auf diesem Handy}}",
+  "guestLogOnPhone": "Dein Logbuch bleibt auf diesem Handy",
+  "guestAccountBody": "Ein kostenloses Konto bewahrt sie beim Handywechsel auf und lässt dich Tauchgänge mit Buddys verknüpfen, deinen QR zeigen und dein Profil teilen."
 }

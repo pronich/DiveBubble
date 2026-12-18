@@ -619,5 +619,21 @@
   "cardTogether": "Juntos: {names}",
   "garminImportTitle": "Inmersiones de un reloj Garmin",
   "garminImportBody": "Abre la inmersión en connect.garmin.com en el navegador, pulsa el engranaje y elige Exportar original. Luego importa el archivo aquí o compártelo con DiveBubble desde el teléfono.",
-  "openSourceLicenses": "Licencias de código abierto"
+  "openSourceLicenses": "Licencias de código abierto",
+  "storedOnThisPhoneNotice": "Guardado solo en este teléfono",
+  "signInToKeepReason": "Es gratis. Las inmersiones de este teléfono pasan a tu cuenta.",
+  "signInToLinkReason": "Para vincular inmersiones con tus buddies necesitas una cuenta. Es gratis, y las inmersiones del teléfono pasan a ella.",
+  "signInToImportReason": "Para importar un archivo necesitas una cuenta. Es gratis, y las inmersiones del teléfono pasan a ella.",
+  "savedOnThisPhoneTitle": "Guardado en este teléfono",
+  "savedOnThisPhoneBody": "Sin cuenta, tus inmersiones se quedan solo aquí: no pasan a un teléfono nuevo y se pierden si borras la app. Inicia sesión para guardarlas en tu cuenta, es gratis.",
+  "continueWithoutAccount": "Seguir sin cuenta",
+  "anotherComputerBody": "Por ahora el Bluetooth solo funciona con Shearwater. Para otros, importa un archivo desde su app",
+  "tellComputerTitle": "¿Qué ordenador tienes?",
+  "tellComputerBody": "Cuéntanoslo para saber cuáles añadir después",
+  "tellComputerHint": "p. ej. Suunto D5",
+  "tellComputerThanks": "¡Gracias! Nos ayuda a elegir qué ordenadores añadir después.",
+  "sendAction": "Enviar",
+  "guestDivesOnPhone": "{count, plural, one{1 inmersión está solo en este teléfono} other{{count} inmersiones están solo en este teléfono}}",
+  "guestLogOnPhone": "Tu bitácora se queda en este teléfono",
+  "guestAccountBody": "Una cuenta gratis las conserva al cambiar de teléfono y te permite vincular inmersiones con tus buddies, mostrar tu QR y compartir tu perfil."
 }

@@ -47,6 +47,25 @@ class ProfileViewModel extends ChangeNotifier {
   /// The signed-in diver, as far as the dive log knows.
   String? get userId => _diveLogRepository?.userId;
 
+  /// Not signed in: dives are kept only on this phone, nothing that needs the server works.
+  bool get isGuest => _diveLogRepository?.isGuest ?? false;
+
+  /// Set by the app shell, which can show the sign-in sheet; [reason] says why an account is needed.
+  Future<bool> Function(String reason)? signInPrompt;
+
+  /// True when signed in already or right now; a guest's dives move into the account on the way.
+  Future<bool> ensureAccount(String reason) async => !isGuest || (await signInPrompt?.call(reason) ?? false);
+
+  /// False when it couldn't be sent.
+  Future<bool> requestComputer(String model) async {
+    try {
+      await _diveLogRepository!.requestComputer(model);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Profile? _profile;
   Profile? get profile => _profile;
 
@@ -71,7 +90,7 @@ class ProfileViewModel extends ChangeNotifier {
     return chosen.isNotEmpty ? chosen : firstNameOf(_profile?.displayName ?? '');
   }
 
-  int get totalDiveCount => (_profile?.diveCount ?? 0) + diveLog.length;
+  int get totalDiveCount => (isGuest ? 0 : _profile?.diveCount ?? 0) + diveLog.length;
 
   /// Unlogged dives are assumed to come before the log, so the newest dive's number matches the total shown above the list.
   int diveNumberAt(int index) => totalDiveCount - index;

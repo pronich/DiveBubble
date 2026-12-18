@@ -93,12 +93,20 @@ class DiveLogRepository extends ChangeNotifier {
   /// Whose dives are loaded; null when signed out.
   String? get userId => _userId;
 
+  /// Signed out, with the dives kept only on this phone.
+  bool get isGuest => _opened && _userId == null;
+
+  /// The guest's log, and the name other per-diver files on the phone use for a guest.
+  static const guestKey = 'guest';
+
+  bool _opened = false;
+
   Future<bool> isSignedInAs(String userId) async => await _currentUserId() == userId;
 
   /// Newest first.
   List<DiveLogEntry> get entries => _entries;
 
-  static String _file(String userId) => 'dives-$userId';
+  static String _file(String? userId) => 'dives-${userId ?? guestKey}';
 
   Future<void>? _opening;
 
@@ -107,14 +115,14 @@ class DiveLogRepository extends ChangeNotifier {
 
   Future<void> _open() async {
     final userId = await _currentUserId();
-    if (userId == _userId) return;
+    if (_opened && userId == _userId) return;
     final previous = _userId;
     // Unsent dives stay on the phone until the same diver signs in again.
     if (previous != null && !_records.any((r) => r.pending != null)) await _store.delete(_file(previous));
 
     _retry?.cancel();
     _photosPath = await _store.photosPath();
-    final json = userId == null ? null : await _store.read(_file(userId));
+    final json = await _store.read(_file(userId));
     _records = [
       for (final item in (json?['dives'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>())
         _Record(
@@ -123,6 +131,7 @@ class DiveLogRepository extends ChangeNotifier {
         ),
     ];
     _userId = userId;
+    _opened = true;
     _publish();
   }
 
@@ -249,6 +258,13 @@ class DiveLogRepository extends ChangeNotifier {
   }
 
   Future<void> delete(String id) async {
+    if (isGuest) {
+      final record = _record(id);
+      _records.remove(record);
+      final file = record.pending?.photoFile;
+      if (file != null) await _store.deletePhoto(file);
+      return _changed();
+    }
     // Sent even for a dive the server may never have seen: its "created" reply could have been lost.
     _touch(_record(id)).deleted = true;
     await _changed();
@@ -298,9 +314,8 @@ class DiveLogRepository extends ChangeNotifier {
   }
 
   Future<void> _save() {
-    final userId = _userId;
-    if (userId == null) return Future.value();
-    return _store.write(_file(userId), {
+    if (!_opened) return Future.value();
+    return _store.write(_file(_userId), {
       'dives': [
         for (final r in _records) {'entry': r.entry.toJson(), if (r.pending != null) 'pending': r.pending!.toJson()},
       ],
@@ -320,7 +335,8 @@ class DiveLogRepository extends ChangeNotifier {
     return r.entry.withLocalState(
       photoUrl: p == null || p.photo == _Photo.unchanged ? r.entry.photoUrl : null,
       localPhotoPath: p?.photoFile == null ? null : '$_photosPath/${p!.photoFile}',
-      isPending: p != null,
+      // A guest's dives aren't waiting for anything: they stay on the phone.
+      isPending: p != null && _userId != null,
       syncError: p?.error,
     );
   }
@@ -350,6 +366,7 @@ class DiveLogRepository extends ChangeNotifier {
     for (final r in _records) {
       r.pending?.error = null;
     }
+    await _adoptGuestDives(userId);
     await _push();
     final fetched = await _service.fetchEntries();
     if (_userId != userId) return;
@@ -362,6 +379,52 @@ class DiveLogRepository extends ChangeNotifier {
     _publish();
     await _save();
   });
+
+  /// Moves dives logged before signing in into this account, leaving out ones it already has.
+  Future<void> _adoptGuestDives(String userId) async {
+    final json = await _store.read(_file(null));
+    if (json == null) return;
+    final guest = [
+      for (final item in (json['dives'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>())
+        _Record(
+          DiveLogEntry.fromJson(item['entry'] as Map<String, dynamic>),
+          item['pending'] == null ? null : _Pending.fromJson(item['pending'] as Map<String, dynamic>),
+        ),
+    ];
+    if (guest.isNotEmpty) {
+      final known = [...await _service.fetchEntries(), for (final r in _records) r.entry];
+      if (_userId != userId) return;
+      for (final g in guest) {
+        final duplicate = known.any(
+          (e) =>
+              (g.entry.computerDiveId != null && e.computerDiveId == g.entry.computerDiveId) ||
+              e.divedAt.isAtSameMomentAs(g.entry.divedAt),
+        );
+        if (duplicate) {
+          final file = g.pending?.photoFile;
+          if (file != null) await _store.deletePhoto(file);
+          continue;
+        }
+        _records.add(g..pending = (g.pending ?? _Pending(isNew: true, fields: true)));
+      }
+      _publish();
+      await _save();
+    }
+    await _adoptGuestComputers(userId);
+    await _store.delete(_file(null));
+  }
+
+  // How far each computer was read moves along with the dives, so the next load doesn't start over.
+  Future<void> _adoptGuestComputers(String userId) async {
+    final guest = await _store.read('computers-$guestKey');
+    if (guest == null) return;
+    final mine = await _store.read('computers-$userId') ?? {};
+    guest.forEach((serial, computer) => mine.putIfAbsent(serial, () => computer));
+    await _store.write('computers-$userId', mine);
+    await _store.delete('computers-$guestKey');
+  }
+
+  Future<void> requestComputer(String model) => _service.requestComputer(model);
 
   Future<DiveLogImportResult> importFile(String filePath) async {
     final result = await _service.importFile(filePath);

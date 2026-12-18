@@ -2278,4 +2278,69 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'Licences open source';
+
+  @override
+  String get storedOnThisPhoneNotice =>
+      'Enregistré uniquement sur ce téléphone';
+
+  @override
+  String get signInToKeepReason =>
+      'C\'est gratuit. Les plongées de ce téléphone passent dans ton compte.';
+
+  @override
+  String get signInToLinkReason =>
+      'Pour lier des plongées avec tes buddies, il faut un compte. C\'est gratuit, et les plongées du téléphone y passent.';
+
+  @override
+  String get signInToImportReason =>
+      'Pour importer un fichier, il faut un compte. C\'est gratuit, et les plongées du téléphone y passent.';
+
+  @override
+  String get savedOnThisPhoneTitle => 'Enregistré sur ce téléphone';
+
+  @override
+  String get savedOnThisPhoneBody =>
+      'Sans compte, tes plongées restent seulement ici : elles ne passent pas sur un nouveau téléphone et disparaissent si tu supprimes l\'appli. Connecte-toi pour les garder dans ton compte, c\'est gratuit.';
+
+  @override
+  String get continueWithoutAccount => 'Continuer sans compte';
+
+  @override
+  String get anotherComputerBody =>
+      'Le Bluetooth ne marche pour l\'instant qu\'avec Shearwater. Pour les autres, importe un fichier depuis leur appli';
+
+  @override
+  String get tellComputerTitle => 'Quel ordinateur as-tu ?';
+
+  @override
+  String get tellComputerBody =>
+      'Dis-le-nous, pour savoir lesquels ajouter ensuite';
+
+  @override
+  String get tellComputerHint => 'par ex. Suunto D5';
+
+  @override
+  String get tellComputerThanks =>
+      'Merci ! Ça nous aide à choisir les prochains ordinateurs à ajouter.';
+
+  @override
+  String get sendAction => 'Envoyer';
+
+  @override
+  String guestDivesOnPhone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées sont seulement sur ce téléphone',
+      one: '1 plongée est seulement sur ce téléphone',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guestLogOnPhone => 'Ton carnet reste sur ce téléphone';
+
+  @override
+  String get guestAccountBody =>
+      'Un compte gratuit les garde quand tu changes de téléphone, et te permet de lier des plongées avec tes buddies, montrer ton QR et partager ton profil.';
 }

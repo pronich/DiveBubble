@@ -619,5 +619,21 @@
   "cardTogether": "Tillsammans: {names}",
   "garminImportTitle": "Dyk från en Garmin-klocka",
   "garminImportBody": "Öppna dyket på connect.garmin.com i en webbläsare, klicka på kugghjulet och välj Exportera original. Importera sedan filen här, eller dela den till DiveBubble från telefonen.",
-  "openSourceLicenses": "Licenser för öppen källkod"
+  "openSourceLicenses": "Licenser för öppen källkod",
+  "storedOnThisPhoneNotice": "Sparat bara på den här telefonen",
+  "signInToKeepReason": "Det är gratis. Dyken på den här telefonen flyttas till ditt konto.",
+  "signInToLinkReason": "För att koppla ihop dyk med buddies behöver du ett konto. Det är gratis, och dyken på telefonen följer med.",
+  "signInToImportReason": "För att importera en fil behöver du ett konto. Det är gratis, och dyken på telefonen följer med.",
+  "savedOnThisPhoneTitle": "Sparat på den här telefonen",
+  "savedOnThisPhoneBody": "Utan konto finns dina dyk bara här: De följer inte med till en ny telefon och försvinner om du tar bort appen. Logga in för att spara dem i ditt konto, det är gratis.",
+  "continueWithoutAccount": "Fortsätt utan konto",
+  "anotherComputerBody": "Bluetooth fungerar än så länge bara med Shearwater. För andra, importera en fil från deras app",
+  "tellComputerTitle": "Vilken dator har du?",
+  "tellComputerBody": "Berätta, så vet vi vilka vi ska lägga till härnäst",
+  "tellComputerHint": "t.ex. Suunto D5",
+  "tellComputerThanks": "Tack! Det hjälper oss att välja vilka datorer vi lägger till härnäst.",
+  "sendAction": "Skicka",
+  "guestDivesOnPhone": "{count, plural, one{1 dyk finns bara på den här telefonen} other{{count} dyk finns bara på den här telefonen}}",
+  "guestLogOnPhone": "Din logg stannar på den här telefonen",
+  "guestAccountBody": "Ett gratis konto sparar dem när du byter telefon och låter dig koppla ihop dyk med buddies, visa din QR och dela din profil."
 }

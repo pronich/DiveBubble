@@ -2256,4 +2256,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'Open source licenses';
+
+  @override
+  String get storedOnThisPhoneNotice => 'Stored only on this phone';
+
+  @override
+  String get signInToKeepReason =>
+      'It\'s free. Dives on this phone move into your account.';
+
+  @override
+  String get signInToLinkReason =>
+      'Linking dives with buddies needs an account. It\'s free, and dives on this phone move into it.';
+
+  @override
+  String get signInToImportReason =>
+      'Importing a file needs an account. It\'s free, and dives on this phone move into it.';
+
+  @override
+  String get savedOnThisPhoneTitle => 'Saved on this phone';
+
+  @override
+  String get savedOnThisPhoneBody =>
+      'Without an account your dives stay only here: they won\'t move to a new phone and are gone if you delete the app. Sign in to keep them in your account, it\'s free.';
+
+  @override
+  String get continueWithoutAccount => 'Continue without an account';
+
+  @override
+  String get anotherComputerBody =>
+      'Bluetooth works with Shearwater for now. For others, import a file from their app';
+
+  @override
+  String get tellComputerTitle => 'Which computer do you have?';
+
+  @override
+  String get tellComputerBody => 'Tell us, so we know which to add next';
+
+  @override
+  String get tellComputerHint => 'e.g. Suunto D5';
+
+  @override
+  String get tellComputerThanks =>
+      'Thanks! It helps us choose which computers to add next.';
+
+  @override
+  String get sendAction => 'Send';
+
+  @override
+  String guestDivesOnPhone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives are only on this phone',
+      one: '1 dive is only on this phone',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guestLogOnPhone => 'Your log stays on this phone';
+
+  @override
+  String get guestAccountBody =>
+      'A free account keeps them safe when you change phones, and lets you link dives with buddies, show your QR and share your profile.';
 }

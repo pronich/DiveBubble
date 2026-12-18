@@ -2300,4 +2300,70 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'Лицензии открытого ПО';
+
+  @override
+  String get storedOnThisPhoneNotice => 'Хранится только на этом телефоне';
+
+  @override
+  String get signInToKeepReason =>
+      'Это бесплатно. Дайвы с этого телефона перейдут в ваш аккаунт.';
+
+  @override
+  String get signInToLinkReason =>
+      'Чтобы связывать дайвы с бадди, нужен аккаунт. Это бесплатно, дайвы с телефона перейдут в него.';
+
+  @override
+  String get signInToImportReason =>
+      'Чтобы импортировать файл, нужен аккаунт. Это бесплатно, дайвы с телефона перейдут в него.';
+
+  @override
+  String get savedOnThisPhoneTitle => 'Сохранено на этом телефоне';
+
+  @override
+  String get savedOnThisPhoneBody =>
+      'Без аккаунта дайвы хранятся только здесь: на новый телефон они не перейдут и пропадут, если удалить приложение. Войдите, чтобы сохранить их в аккаунте, это бесплатно.';
+
+  @override
+  String get continueWithoutAccount => 'Продолжить без аккаунта';
+
+  @override
+  String get anotherComputerBody =>
+      'По Bluetooth пока только Shearwater. Для других импортируйте файл из их приложения';
+
+  @override
+  String get tellComputerTitle => 'Какой у вас компьютер?';
+
+  @override
+  String get tellComputerBody =>
+      'Расскажите, чтобы мы знали, какие добавить дальше';
+
+  @override
+  String get tellComputerHint => 'Например, Suunto D5';
+
+  @override
+  String get tellComputerThanks =>
+      'Спасибо! Это поможет выбрать, какие компьютеры добавить дальше.';
+
+  @override
+  String get sendAction => 'Отправить';
+
+  @override
+  String guestDivesOnPhone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дайва только на этом телефоне',
+      many: '$count дайвов только на этом телефоне',
+      few: '$count дайва только на этом телефоне',
+      one: '$count дайв только на этом телефоне',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guestLogOnPhone => 'Ваш лог хранится на этом телефоне';
+
+  @override
+  String get guestAccountBody =>
+      'Бесплатный аккаунт сохранит их при смене телефона, а ещё позволит связывать дайвы с бадди, показывать QR и делиться профилем.';
 }

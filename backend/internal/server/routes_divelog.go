@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net/http"
 	"time"
 
@@ -25,6 +26,8 @@ func registerDiveLogRoutes(mux *http.ServeMux, svc *divelog.Service, uploadSvc *
 	mux.HandleFunc("GET /divelog", withAuth(authIssuer, handleListDiveLog(svc)))
 	mux.HandleFunc("POST /divelog", withAuth(authIssuer, handleCreateDiveLogEntry(svc)))
 	mux.HandleFunc("POST /divelog/import", withAuth(authIssuer, handleImportDiveLog(svc)))
+	// Open to guests too: they are the ones most likely to have a computer we don't read yet.
+	mux.HandleFunc("POST /computer-requests", optionalAuth(authIssuer, handleRequestComputer(svc)))
 	mux.HandleFunc("PUT /divelog/{id}", withAuth(authIssuer, handleUpdateDiveLogEntry(svc)))
 	mux.HandleFunc("DELETE /divelog/{id}", withAuth(authIssuer, handleDeleteDiveLogEntry(svc)))
 	mux.HandleFunc("POST /divelog/{id}/photo", withAuth(authIssuer, handleUploadDiveLogPhoto(svc, uploadSvc)))
@@ -390,5 +393,27 @@ func handleDeleteDiveLogPhoto(svc *divelog.Service) func(http.ResponseWriter, *h
 			return
 		}
 		writeJSON(w, http.StatusOK, entryReply(r.Context(), svc, userID, e))
+	}
+}
+
+func handleRequestComputer(svc *divelog.Service) func(http.ResponseWriter, *http.Request, uuid.UUID) {
+	return func(w http.ResponseWriter, r *http.Request, userID uuid.UUID) {
+		var req struct {
+			Model string `json:"model"`
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<12)).Decode(&req); err != nil {
+			writeError(w, http.StatusBadRequest, ErrCodeGeneric)
+			return
+		}
+		if err := svc.RequestComputer(r.Context(), userID, req.Model); err != nil {
+			if errors.Is(err, divelog.ErrInvalidComputerModel) {
+				writeError(w, http.StatusBadRequest, ErrCodeGeneric)
+				return
+			}
+			log.Printf("request computer: %v", err)
+			writeError(w, http.StatusInternalServerError, ErrCodeGeneric)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
 	}
 }

@@ -226,6 +226,47 @@ void main() {
     repo.dispose();
   });
 
+  test('a guest keeps dives on the phone and sends nothing', () async {
+    user = null;
+    final repo = repository();
+    await repo.open();
+    expect(repo.isGuest, isTrue);
+    await repo.create(draft(1, site: 'Shark Reef'));
+    await repo.sync();
+    expect(server.log, isEmpty);
+    repo.dispose();
+
+    final after = repository();
+    await after.open();
+    expect(after.entries.single.siteName, 'Shark Reef');
+    await after.delete(after.entries.single.id);
+    expect(after.entries, isEmpty);
+    expect(server.log, isEmpty);
+    after.dispose();
+  });
+
+  test("signing in moves a guest's dives into the account, except ones it already has", () async {
+    server.dives['old'] = DiveLogEntry.manual(id: 'old', draft: draft(1, site: 'Already there')).toJson();
+    user = null;
+    final repo = repository();
+    await repo.open();
+    await repo.create(draft(1, site: 'Same start time'));
+    await repo.create(draft(2, site: 'New one'));
+
+    user = 'anna';
+    await repo.open();
+    await repo.refresh();
+    expect(server.dives.values.map((d) => d['siteName']), unorderedEquals(['Already there', 'New one']));
+    expect(repo.entries, hasLength(2));
+    expect(repo.entries.every((e) => !e.isPending), isTrue);
+    expect(File('${dir.path}/dive_log/dives-guest.json').existsSync(), isFalse);
+
+    user = null;
+    await repo.open();
+    expect(repo.entries, isEmpty);
+    repo.dispose();
+  });
+
   SharedDive markDive(DateTime at, {String group = 'group-1'}) => SharedDive(
     id: 'mark-entry',
     groupId: group,

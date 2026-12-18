@@ -2257,4 +2257,68 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'Licenser för öppen källkod';
+
+  @override
+  String get storedOnThisPhoneNotice => 'Sparat bara på den här telefonen';
+
+  @override
+  String get signInToKeepReason =>
+      'Det är gratis. Dyken på den här telefonen flyttas till ditt konto.';
+
+  @override
+  String get signInToLinkReason =>
+      'För att koppla ihop dyk med buddies behöver du ett konto. Det är gratis, och dyken på telefonen följer med.';
+
+  @override
+  String get signInToImportReason =>
+      'För att importera en fil behöver du ett konto. Det är gratis, och dyken på telefonen följer med.';
+
+  @override
+  String get savedOnThisPhoneTitle => 'Sparat på den här telefonen';
+
+  @override
+  String get savedOnThisPhoneBody =>
+      'Utan konto finns dina dyk bara här: De följer inte med till en ny telefon och försvinner om du tar bort appen. Logga in för att spara dem i ditt konto, det är gratis.';
+
+  @override
+  String get continueWithoutAccount => 'Fortsätt utan konto';
+
+  @override
+  String get anotherComputerBody =>
+      'Bluetooth fungerar än så länge bara med Shearwater. För andra, importera en fil från deras app';
+
+  @override
+  String get tellComputerTitle => 'Vilken dator har du?';
+
+  @override
+  String get tellComputerBody =>
+      'Berätta, så vet vi vilka vi ska lägga till härnäst';
+
+  @override
+  String get tellComputerHint => 't.ex. Suunto D5';
+
+  @override
+  String get tellComputerThanks =>
+      'Tack! Det hjälper oss att välja vilka datorer vi lägger till härnäst.';
+
+  @override
+  String get sendAction => 'Skicka';
+
+  @override
+  String guestDivesOnPhone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dyk finns bara på den här telefonen',
+      one: '1 dyk finns bara på den här telefonen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guestLogOnPhone => 'Din logg stannar på den här telefonen';
+
+  @override
+  String get guestAccountBody =>
+      'Ett gratis konto sparar dem när du byter telefon och låter dig koppla ihop dyk med buddies, visa din QR och dela din profil.';
 }

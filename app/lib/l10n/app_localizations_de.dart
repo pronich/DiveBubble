@@ -2273,4 +2273,68 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'Open-Source-Lizenzen';
+
+  @override
+  String get storedOnThisPhoneNotice => 'Nur auf diesem Handy gespeichert';
+
+  @override
+  String get signInToKeepReason =>
+      'Kostenlos. Die Tauchgänge auf diesem Handy wandern in dein Konto.';
+
+  @override
+  String get signInToLinkReason =>
+      'Zum Verknüpfen mit Buddys brauchst du ein Konto. Es ist kostenlos, und die Tauchgänge auf dem Handy wandern mit.';
+
+  @override
+  String get signInToImportReason =>
+      'Zum Importieren einer Datei brauchst du ein Konto. Es ist kostenlos, und die Tauchgänge auf dem Handy wandern mit.';
+
+  @override
+  String get savedOnThisPhoneTitle => 'Auf diesem Handy gespeichert';
+
+  @override
+  String get savedOnThisPhoneBody =>
+      'Ohne Konto bleiben deine Tauchgänge nur hier: Sie kommen nicht auf ein neues Handy mit und sind weg, wenn du die App löschst. Melde dich an, um sie in deinem Konto zu behalten, es ist kostenlos.';
+
+  @override
+  String get continueWithoutAccount => 'Ohne Konto weiter';
+
+  @override
+  String get anotherComputerBody =>
+      'Per Bluetooth geht vorerst nur Shearwater. Für andere importiere eine Datei aus ihrer App';
+
+  @override
+  String get tellComputerTitle => 'Welchen Computer hast du?';
+
+  @override
+  String get tellComputerBody =>
+      'Sag es uns, damit wir wissen, welche als Nächstes kommen';
+
+  @override
+  String get tellComputerHint => 'z. B. Suunto D5';
+
+  @override
+  String get tellComputerThanks =>
+      'Danke! Das hilft uns zu entscheiden, welche Computer als Nächstes kommen.';
+
+  @override
+  String get sendAction => 'Senden';
+
+  @override
+  String guestDivesOnPhone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge sind nur auf diesem Handy',
+      one: '1 Tauchgang ist nur auf diesem Handy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guestLogOnPhone => 'Dein Logbuch bleibt auf diesem Handy';
+
+  @override
+  String get guestAccountBody =>
+      'Ein kostenloses Konto bewahrt sie beim Handywechsel auf und lässt dich Tauchgänge mit Buddys verknüpfen, deinen QR zeigen und dein Profil teilen.';
 }

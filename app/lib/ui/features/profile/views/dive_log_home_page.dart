@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../data/repositories/auth_repository.dart';
-import '../../../../data/repositories/profile_repository.dart';
-import '../../../../data/repositories/push_repository.dart';
 import '../../../../domain/dive_log_stats.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/auth/ensure_signed_in.dart';
 import '../../../core/widgets/empty_state_view.dart';
 import '../../../../domain/entities/dive_buddies.dart';
 import '../../../core/formatting/date_format.dart';
@@ -22,19 +18,11 @@ class DiveLogHomePage extends StatelessWidget {
   const DiveLogHomePage({
     super.key,
     required this.viewModel,
-    required this.isSignedIn,
-    required this.authRepository,
-    required this.profileRepository,
-    required this.pushRepository,
   });
 
   static const _recentCount = 5;
 
   final ProfileViewModel viewModel;
-  final bool isSignedIn;
-  final AuthRepository authRepository;
-  final ProfileRepository profileRepository;
-  final PushRepository pushRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +44,8 @@ class DiveLogHomePage extends StatelessWidget {
 
   Widget _body(BuildContext context, AppLocalizations l10n, ThemeData theme) {
     // The shared view model keeps the previous diver's data after sign-out, so signed-out state is checked first.
-    final signedIn = isSignedIn && !viewModel.needsSignIn;
+    final guest = viewModel.isGuest;
+    final signedIn = !guest && viewModel.userId != null && !viewModel.needsSignIn;
     final loaded = viewModel.profile != null;
     if (signedIn && !loaded) {
       final error = viewModel.error;
@@ -70,8 +59,8 @@ class DiveLogHomePage extends StatelessWidget {
       );
     }
 
-    final dives = signedIn ? viewModel.diveLog : const [];
-    final total = signedIn ? viewModel.totalDiveCount : 0;
+    final dives = signedIn || guest ? viewModel.diveLog : const [];
+    final total = signedIn || guest ? viewModel.totalDiveCount : 0;
     return RefreshIndicator(
       onRefresh: () async {
         if (signedIn) await viewModel.load();
@@ -80,6 +69,13 @@ class DiveLogHomePage extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           if (signedIn && viewModel.isOffline) _OfflineNotice(text: l10n.offlineNotice),
+          if (guest && dives.isNotEmpty)
+            _OfflineNotice(
+              icon: Icons.smartphone_outlined,
+              text: l10n.storedOnThisPhoneNotice,
+              actionLabel: l10n.signIn,
+              onAction: () => viewModel.ensureAccount(l10n.signInToKeepReason),
+            ),
           if (total > 0)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -94,7 +90,7 @@ class DiveLogHomePage extends StatelessWidget {
                     icon: Icons.watch_outlined,
                     label: l10n.loadDivesAction,
                     primary: true,
-                    onTap: () => _run(context, (c) => openLoadDives(c, viewModel)),
+                    onTap: () => openLoadDives(context, viewModel),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -102,7 +98,7 @@ class DiveLogHomePage extends StatelessWidget {
                   child: _QuickAction(
                     icon: Icons.edit_outlined,
                     label: l10n.recordDiveAction,
-                    onTap: () => _run(context, (c) => openAddDive(c, viewModel)),
+                    onTap: () => openAddDive(context, viewModel),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -110,7 +106,7 @@ class DiveLogHomePage extends StatelessWidget {
                   child: _QuickAction(
                     icon: Icons.qr_code_2,
                     label: l10n.qrAction,
-                    onTap: () => _run(context, (c) => openDiveQr(c, viewModel)),
+                    onTap: () => openDiveQr(context, viewModel),
                   ),
                 ),
               ],
@@ -168,14 +164,6 @@ class DiveLogHomePage extends StatelessWidget {
     );
   }
 
-  /// Saving a dive needs an account, so a guest signs in first and then lands straight in the action they tapped.
-  Future<void> _run(BuildContext context, Future<void> Function(BuildContext) action) async {
-    final userId = await ensureSignedIn(context, authRepository, profileRepository, pushRepository);
-    if (userId == null || !context.mounted) return;
-    if (!isSignedIn || viewModel.needsSignIn) await viewModel.load();
-    if (context.mounted) await action(context);
-  }
-
   void _openAll(BuildContext context) => Navigator.of(context).push(
     MaterialPageRoute(
       builder: (_) =>
@@ -185,9 +173,12 @@ class DiveLogHomePage extends StatelessWidget {
 }
 
 class _OfflineNotice extends StatelessWidget {
-  const _OfflineNotice({required this.text});
+  const _OfflineNotice({required this.text, this.icon = Icons.cloud_off_outlined, this.actionLabel, this.onAction});
 
   final String text;
+  final IconData icon;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -198,8 +189,14 @@ class _OfflineNotice extends StatelessWidget {
       child: Row(
         spacing: 8,
         children: [
-          Icon(Icons.cloud_off_outlined, size: 18, color: color),
+          Icon(icon, size: 18, color: color),
           Expanded(child: Text(text, style: theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: color))),
+          if (actionLabel != null)
+            TextButton(
+              style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8)),
+              onPressed: onAction,
+              child: Text(actionLabel!),
+            ),
         ],
       ),
     );

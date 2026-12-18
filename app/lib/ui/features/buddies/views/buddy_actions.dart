@@ -16,10 +16,12 @@ import 'shared_dive_page.dart';
 
 // Entry points shared by the home, the dive screen, the profile, links and pushes.
 
-Future<void> openDiveQr(BuildContext context, ProfileViewModel viewModel, {String? entryId, bool scan = false}) =>
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => DiveQrPage(viewModel: viewModel, entryId: entryId, startScanning: scan)),
-    );
+Future<void> openDiveQr(BuildContext context, ProfileViewModel viewModel, {String? entryId, bool scan = false}) async {
+  if (!await viewModel.ensureAccount(AppLocalizations.of(context).signInToLinkReason) || !context.mounted) return;
+  await Navigator.of(context).push(
+    MaterialPageRoute(builder: (_) => DiveQrPage(viewModel: viewModel, entryId: entryId, startScanning: scan)),
+  );
+}
 
 Future<void> openBuddies(BuildContext context, ProfileViewModel viewModel) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => BuddiesPage(viewModel: viewModel)));

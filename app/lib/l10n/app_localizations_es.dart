@@ -2274,4 +2274,67 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'Licencias de código abierto';
+
+  @override
+  String get storedOnThisPhoneNotice => 'Guardado solo en este teléfono';
+
+  @override
+  String get signInToKeepReason =>
+      'Es gratis. Las inmersiones de este teléfono pasan a tu cuenta.';
+
+  @override
+  String get signInToLinkReason =>
+      'Para vincular inmersiones con tus buddies necesitas una cuenta. Es gratis, y las inmersiones del teléfono pasan a ella.';
+
+  @override
+  String get signInToImportReason =>
+      'Para importar un archivo necesitas una cuenta. Es gratis, y las inmersiones del teléfono pasan a ella.';
+
+  @override
+  String get savedOnThisPhoneTitle => 'Guardado en este teléfono';
+
+  @override
+  String get savedOnThisPhoneBody =>
+      'Sin cuenta, tus inmersiones se quedan solo aquí: no pasan a un teléfono nuevo y se pierden si borras la app. Inicia sesión para guardarlas en tu cuenta, es gratis.';
+
+  @override
+  String get continueWithoutAccount => 'Seguir sin cuenta';
+
+  @override
+  String get anotherComputerBody =>
+      'Por ahora el Bluetooth solo funciona con Shearwater. Para otros, importa un archivo desde su app';
+
+  @override
+  String get tellComputerTitle => '¿Qué ordenador tienes?';
+
+  @override
+  String get tellComputerBody => 'Cuéntanoslo para saber cuáles añadir después';
+
+  @override
+  String get tellComputerHint => 'p. ej. Suunto D5';
+
+  @override
+  String get tellComputerThanks =>
+      '¡Gracias! Nos ayuda a elegir qué ordenadores añadir después.';
+
+  @override
+  String get sendAction => 'Enviar';
+
+  @override
+  String guestDivesOnPhone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones están solo en este teléfono',
+      one: '1 inmersión está solo en este teléfono',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guestLogOnPhone => 'Tu bitácora se queda en este teléfono';
+
+  @override
+  String get guestAccountBody =>
+      'Una cuenta gratis las conserva al cambiar de teléfono y te permite vincular inmersiones con tus buddies, mostrar tu QR y compartir tu perfil.';
 }

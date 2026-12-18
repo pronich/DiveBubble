@@ -2257,4 +2257,68 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'Open source-licenser';
+
+  @override
+  String get storedOnThisPhoneNotice => 'Gemt kun på denne telefon';
+
+  @override
+  String get signInToKeepReason =>
+      'Det er gratis. Dykkene på denne telefon flyttes til din konto.';
+
+  @override
+  String get signInToLinkReason =>
+      'For at forbinde dyk med buddies skal du have en konto. Det er gratis, og dykkene på telefonen flyttes med.';
+
+  @override
+  String get signInToImportReason =>
+      'For at importere en fil skal du have en konto. Det er gratis, og dykkene på telefonen flyttes med.';
+
+  @override
+  String get savedOnThisPhoneTitle => 'Gemt på denne telefon';
+
+  @override
+  String get savedOnThisPhoneBody =>
+      'Uden konto bliver dine dyk kun her: De flytter ikke med til en ny telefon og forsvinder, hvis du sletter appen. Log ind for at gemme dem på din konto, det er gratis.';
+
+  @override
+  String get continueWithoutAccount => 'Fortsæt uden konto';
+
+  @override
+  String get anotherComputerBody =>
+      'Bluetooth virker indtil videre kun med Shearwater. For andre, importér en fil fra deres app';
+
+  @override
+  String get tellComputerTitle => 'Hvilken computer har du?';
+
+  @override
+  String get tellComputerBody =>
+      'Fortæl os det, så vi ved, hvilke vi skal tilføje';
+
+  @override
+  String get tellComputerHint => 'fx Suunto D5';
+
+  @override
+  String get tellComputerThanks =>
+      'Tak! Det hjælper os med at vælge, hvilke computere vi tilføjer næste gang.';
+
+  @override
+  String get sendAction => 'Send';
+
+  @override
+  String guestDivesOnPhone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dyk er kun på denne telefon',
+      one: '1 dyk er kun på denne telefon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guestLogOnPhone => 'Din log bliver på denne telefon';
+
+  @override
+  String get guestAccountBody =>
+      'En gratis konto gemmer dem, når du skifter telefon, og lader dig forbinde dyk med buddies, vise din QR og dele din profil.';
 }

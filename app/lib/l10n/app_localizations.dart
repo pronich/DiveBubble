@@ -3827,6 +3827,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open source licenses'**
   String get openSourceLicenses;
+
+  /// No description provided for @storedOnThisPhoneNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored only on this phone'**
+  String get storedOnThisPhoneNotice;
+
+  /// No description provided for @signInToKeepReason.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s free. Dives on this phone move into your account.'**
+  String get signInToKeepReason;
+
+  /// No description provided for @signInToLinkReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Linking dives with buddies needs an account. It\'s free, and dives on this phone move into it.'**
+  String get signInToLinkReason;
+
+  /// No description provided for @signInToImportReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing a file needs an account. It\'s free, and dives on this phone move into it.'**
+  String get signInToImportReason;
+
+  /// No description provided for @savedOnThisPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone'**
+  String get savedOnThisPhoneTitle;
+
+  /// No description provided for @savedOnThisPhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Without an account your dives stay only here: they won\'t move to a new phone and are gone if you delete the app. Sign in to keep them in your account, it\'s free.'**
+  String get savedOnThisPhoneBody;
+
+  /// No description provided for @continueWithoutAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without an account'**
+  String get continueWithoutAccount;
+
+  /// No description provided for @anotherComputerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth works with Shearwater for now. For others, import a file from their app'**
+  String get anotherComputerBody;
+
+  /// No description provided for @tellComputerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which computer do you have?'**
+  String get tellComputerTitle;
+
+  /// No description provided for @tellComputerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us, so we know which to add next'**
+  String get tellComputerBody;
+
+  /// No description provided for @tellComputerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Suunto D5'**
+  String get tellComputerHint;
+
+  /// No description provided for @tellComputerThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks! It helps us choose which computers to add next.'**
+  String get tellComputerThanks;
+
+  /// No description provided for @sendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendAction;
+
+  /// No description provided for @guestDivesOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 dive is only on this phone} other{{count} dives are only on this phone}}'**
+  String guestDivesOnPhone(int count);
+
+  /// No description provided for @guestLogOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your log stays on this phone'**
+  String get guestLogOnPhone;
+
+  /// No description provided for @guestAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A free account keeps them safe when you change phones, and lets you link dives with buddies, show your QR and share your profile.'**
+  String get guestAccountBody;
 }
 
 class _AppLocalizationsDelegate

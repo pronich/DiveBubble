@@ -115,6 +115,7 @@ class _ProfileViewState extends State<ProfileView> {
       ),
       body: !_signedIn
           ? _GuestBody(
+              viewModel: _viewModel,
               location: _guestLocation,
               localeController: widget.localeController,
               onDiveIn: () async {
@@ -161,8 +162,9 @@ class _ProfileViewState extends State<ProfileView> {
 }
 
 class _GuestBody extends StatelessWidget {
-  const _GuestBody({required this.location, required this.localeController, required this.onDiveIn});
+  const _GuestBody({required this.viewModel, required this.location, required this.localeController, required this.onDiveIn});
 
+  final ProfileViewModel viewModel;
   final String? location;
   final LocaleController localeController;
   final VoidCallback onDiveIn;
@@ -218,6 +220,11 @@ class _GuestBody extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(onPressed: onDiveIn, child: Text(l10n.diveIn)),
               ),
+              const SizedBox(height: 16),
+              ListenableBuilder(
+                listenable: viewModel,
+                builder: (context, _) => _GuestAccountNote(diveCount: viewModel.diveLog.length),
+              ),
             ],
           ),
         ),
@@ -230,6 +237,44 @@ class _GuestBody extends StatelessWidget {
         SettingsRow(icon: Icons.info_outline, label: l10n.about, page: const AboutPage()),
         SettingsRow(icon: Icons.description_outlined, label: l10n.legalTitle, page: const LegalPage()),
       ],
+    );
+  }
+}
+
+/// What a guest keeps only on this phone, and what an account adds.
+class _GuestAccountNote extends StatelessWidget {
+  const _GuestAccountNote({required this.diveCount});
+
+  final int diveCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: theme.colorScheme.surface, borderRadius: BorderRadius.circular(14)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Icon(Icons.smartphone_outlined, color: muted),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Text(
+                  diveCount > 0 ? l10n.guestDivesOnPhone(diveCount) : l10n.guestLogOnPhone,
+                  style: theme.textTheme.titleSmall,
+                ),
+                Text(l10n.guestAccountBody, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -168,6 +168,11 @@ phone's setting; dark tokens (`AppColorsDark`) come from the dive log mockups. U
 - **Garmin FIT import**: `internal/divelog/fit.go` (`github.com/muktihari/fit`), also from Garmin Connect's
   "Export Original" ZIP; dive files shared into the app (iOS Share Extension, Android SEND) go to import, not to
   a trip chat. libdivecomputer's LGPL notice is on About → Open source licenses.
+- **Guest mode**: the dive log works without an account. A guest's dives live only in `dives-guest` on the
+  phone and are never sent; QR, buddies and file import ask to sign in (`ProfileViewModel.ensureAccount`, with a
+  reason on the sign-in sheet). On sign-in the next refresh moves them into the account, skipping dives it already
+  has (same `computer_dive_id` or start time). "Which computer do you have?" on the load screen posts to
+  `POST /computer-requests` (`computer_requests`, guests too) to pick the next Bluetooth computers.
 - **Strings**: every new string goes into all seven ARB files (en, ru, es, de, da, sv, fr); the dive log
   strings were translated on 2026-12-18.
 

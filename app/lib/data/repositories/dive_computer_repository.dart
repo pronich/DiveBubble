@@ -18,7 +18,11 @@ class DiveComputerRepository {
   final DiveLogRepository _diveLog;
   final DiveComputerReader reader;
 
-  String? get _file => _diveLog.userId == null ? null : 'computers-${_diveLog.userId}';
+  String? get _file => _diveLog.userId != null
+      ? 'computers-${_diveLog.userId}'
+      : _diveLog.isGuest
+      ? 'computers-${DiveLogRepository.guestKey}'
+      : null;
 
   Future<Map<String, dynamic>> _read() async => _file == null ? {} : await _store.read(_file!) ?? {};
 

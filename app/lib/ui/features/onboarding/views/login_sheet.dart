@@ -23,7 +23,11 @@ class LoginSheet extends StatefulWidget {
     required this.authRepository,
     required this.profileRepository,
     required this.pushRepository,
+    this.reason,
   });
+
+  /// Why this action needs an account, shown under the title.
+  final String? reason;
 
   final AuthRepository authRepository;
   final ProfileRepository profileRepository;
@@ -35,6 +39,7 @@ class LoginSheet extends StatefulWidget {
     required AuthRepository authRepository,
     required ProfileRepository profileRepository,
     required PushRepository pushRepository,
+    String? reason,
   }) async {
     // Captured before the sheet closes: pushing a full-screen route while the bottom sheet route is still on the stack made iOS apply its parallax/scrim to the sheet, producing a broken half-sheet slide.
     final navigator = Navigator.of(context, rootNavigator: true);
@@ -45,6 +50,7 @@ class LoginSheet extends StatefulWidget {
         authRepository: authRepository,
         profileRepository: profileRepository,
         pushRepository: pushRepository,
+        reason: reason,
       ),
     );
     if (outcome == null) return false;
@@ -189,6 +195,14 @@ class _LoginSheetState extends State<LoginSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(AppLocalizations.of(context).signIn, style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
+            if (widget.reason != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                widget.reason!,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
             const SizedBox(height: 20),
             if (_showEmailForm) ..._buildEmailForm(context, theme) else ..._buildProviderButtons(context, theme),
             if (_error != null) ...[

@@ -10,8 +10,9 @@ Future<String?> ensureSignedIn(
   BuildContext context,
   AuthRepository authRepository,
   ProfileRepository profileRepository,
-  PushRepository pushRepository,
-) async {
+  PushRepository pushRepository, {
+  String? reason,
+}) async {
   final existing = await authRepository.getValidAccessToken();
   if (existing != null) {
     return authRepository.currentUserId();
@@ -26,6 +27,7 @@ Future<String?> ensureSignedIn(
     authRepository: authRepository,
     profileRepository: profileRepository,
     pushRepository: pushRepository,
+    reason: reason,
   );
   if (!signedIn) return null;
   return authRepository.currentUserId();

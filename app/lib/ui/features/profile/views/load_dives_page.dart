@@ -57,7 +57,7 @@ class _LoadDivesPageState extends State<LoadDivesPage> {
           ),
         ),
         body: switch (_load.step) {
-          LoadStep.search => _Search(load: _load, onInstead: _instead),
+          LoadStep.search => _Search(load: _load, onInstead: _instead, onTellComputer: _tellComputer),
           LoadStep.help => _Help(load: _load, onInstead: _instead),
           LoadStep.reading => _Reading(load: _load),
           _ => _Review(load: _load, profile: widget.viewModel),
@@ -68,6 +68,18 @@ class _LoadDivesPageState extends State<LoadDivesPage> {
   );
 
   void _instead(LoadInstead choice) => Navigator.of(context).pop(choice);
+
+  /// Collects which computers divers have, to choose what to read over Bluetooth next.
+  Future<void> _tellComputer() async {
+    final l10n = AppLocalizations.of(context);
+    final model = await showDialog<String>(context: context, builder: (_) => const _TellComputerDialog());
+    if (model == null || model.isEmpty || !mounted) return;
+    final sent = await widget.viewModel.requestComputer(model);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(sent ? l10n.tellComputerThanks : l10n.couldNotSave)),
+    );
+  }
 
   Widget? _button(AppLocalizations l10n) {
     final chosen = _load.chosen.length;
@@ -82,10 +94,11 @@ class _LoadDivesPageState extends State<LoadDivesPage> {
 }
 
 class _Search extends StatelessWidget {
-  const _Search({required this.load, required this.onInstead});
+  const _Search({required this.load, required this.onInstead, required this.onTellComputer});
 
   final LoadDivesViewModel load;
   final void Function(LoadInstead) onInstead;
+  final VoidCallback onTellComputer;
 
   @override
   Widget build(BuildContext context) {
@@ -124,8 +137,14 @@ class _Search extends StatelessWidget {
             _Line(
               icon: Icons.insert_drive_file_outlined,
               title: l10n.anotherComputerTitle,
-              body: l10n.importFileAction,
+              body: l10n.anotherComputerBody,
               onTap: () => onInstead(LoadInstead.file),
+            ),
+            _Line(
+              icon: Icons.watch_outlined,
+              title: l10n.tellComputerTitle,
+              body: l10n.tellComputerBody,
+              onTap: onTellComputer,
             ),
             _Line(
               icon: Icons.help_outline,
@@ -489,6 +508,45 @@ class _Centered extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Text(body, textAlign: TextAlign.center, style: _bodyStyle(theme)),
         ),
+      ],
+    );
+  }
+}
+
+class _TellComputerDialog extends StatefulWidget {
+  const _TellComputerDialog();
+
+  @override
+  State<_TellComputerDialog> createState() => _TellComputerDialogState();
+}
+
+class _TellComputerDialogState extends State<_TellComputerDialog> {
+  final _field = TextEditingController();
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    void send() => Navigator.of(context).pop(_field.text.trim());
+    return AlertDialog(
+      title: Text(l10n.tellComputerTitle),
+      content: TextField(
+        controller: _field,
+        autofocus: true,
+        maxLength: 100,
+        textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.send,
+        onSubmitted: (_) => send(),
+        decoration: InputDecoration(hintText: l10n.tellComputerHint, counterText: ''),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        TextButton(onPressed: send, child: Text(l10n.sendAction)),
       ],
     );
   }

@@ -2894,5 +2894,28 @@
   "openSourceLicenses": "Open source licenses",
   "@openSourceLicenses": {
     "description": "About page link to the licenses of libraries the app uses."
-  }
+  },
+  "storedOnThisPhoneNotice": "Stored only on this phone",
+  "signInToKeepReason": "It's free. Dives on this phone move into your account.",
+  "signInToLinkReason": "Linking dives with buddies needs an account. It's free, and dives on this phone move into it.",
+  "signInToImportReason": "Importing a file needs an account. It's free, and dives on this phone move into it.",
+  "savedOnThisPhoneTitle": "Saved on this phone",
+  "savedOnThisPhoneBody": "Without an account your dives stay only here: they won't move to a new phone and are gone if you delete the app. Sign in to keep them in your account, it's free.",
+  "continueWithoutAccount": "Continue without an account",
+  "anotherComputerBody": "Bluetooth works with Shearwater for now. For others, import a file from their app",
+  "tellComputerTitle": "Which computer do you have?",
+  "tellComputerBody": "Tell us, so we know which to add next",
+  "tellComputerHint": "e.g. Suunto D5",
+  "tellComputerThanks": "Thanks! It helps us choose which computers to add next.",
+  "sendAction": "Send",
+  "guestDivesOnPhone": "{count, plural, one{1 dive is only on this phone} other{{count} dives are only on this phone}}",
+  "@guestDivesOnPhone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guestLogOnPhone": "Your log stays on this phone",
+  "guestAccountBody": "A free account keeps them safe when you change phones, and lets you link dives with buddies, show your QR and share your profile."
 }

@@ -619,5 +619,21 @@
   "cardTogether": "Ensemble : {names}",
   "garminImportTitle": "Plongées d'une montre Garmin",
   "garminImportBody": "Ouvre la plongée sur connect.garmin.com dans un navigateur, clique sur l'engrenage et choisis Exporter l'original. Importe ensuite le fichier ici, ou partage-le vers DiveBubble depuis ton téléphone.",
-  "openSourceLicenses": "Licences open source"
+  "openSourceLicenses": "Licences open source",
+  "storedOnThisPhoneNotice": "Enregistré uniquement sur ce téléphone",
+  "signInToKeepReason": "C'est gratuit. Les plongées de ce téléphone passent dans ton compte.",
+  "signInToLinkReason": "Pour lier des plongées avec tes buddies, il faut un compte. C'est gratuit, et les plongées du téléphone y passent.",
+  "signInToImportReason": "Pour importer un fichier, il faut un compte. C'est gratuit, et les plongées du téléphone y passent.",
+  "savedOnThisPhoneTitle": "Enregistré sur ce téléphone",
+  "savedOnThisPhoneBody": "Sans compte, tes plongées restent seulement ici : elles ne passent pas sur un nouveau téléphone et disparaissent si tu supprimes l'appli. Connecte-toi pour les garder dans ton compte, c'est gratuit.",
+  "continueWithoutAccount": "Continuer sans compte",
+  "anotherComputerBody": "Le Bluetooth ne marche pour l'instant qu'avec Shearwater. Pour les autres, importe un fichier depuis leur appli",
+  "tellComputerTitle": "Quel ordinateur as-tu ?",
+  "tellComputerBody": "Dis-le-nous, pour savoir lesquels ajouter ensuite",
+  "tellComputerHint": "par ex. Suunto D5",
+  "tellComputerThanks": "Merci ! Ça nous aide à choisir les prochains ordinateurs à ajouter.",
+  "sendAction": "Envoyer",
+  "guestDivesOnPhone": "{count, plural, one{1 plongée est seulement sur ce téléphone} other{{count} plongées sont seulement sur ce téléphone}}",
+  "guestLogOnPhone": "Ton carnet reste sur ce téléphone",
+  "guestAccountBody": "Un compte gratuit les garde quand tu changes de téléphone, et te permet de lier des plongées avec tes buddies, montrer ton QR et partager ton profil."
 }

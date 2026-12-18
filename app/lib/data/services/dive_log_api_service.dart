@@ -125,6 +125,19 @@ class DiveLogApiService {
     return DiveLogImportResult.fromJson(body);
   }
 
+  /// Sent signed in or not, so a guest can say which computer they have.
+  Future<void> requestComputer(String model) async {
+    final token = await getAccessToken();
+    final res = await _client
+        .post(
+          Uri.parse('$baseUrl/computer-requests'),
+          headers: {'Content-Type': 'application/json', 'Authorization': ?(token == null ? null : 'Bearer $token')},
+          body: jsonEncode({'model': model}),
+        )
+        .timeout(_timeout);
+    if (res.statusCode != 204) throw _failure('requestComputer', res.statusCode, _extractError(res.body));
+  }
+
   Future<void> deleteEntry(String id) async {
     final res = await _client
         .delete(Uri.parse('$baseUrl/divelog/$id'), headers: await _authHeaders())
