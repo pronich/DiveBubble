@@ -90,6 +90,7 @@ class ShearwaterReader implements DiveComputerReader {
     void Function(ComputerInfo info)? onInfo,
     void Function(ComputerDive dive)? onDive,
     void Function(double fraction)? onProgress,
+    ChooseDives? choose,
   }) => LinkReading(
     // Reading many dives takes minutes, and a locked phone would break the connection.
     onStart: WakelockPlus.enable,
@@ -100,6 +101,7 @@ class ShearwaterReader implements DiveComputerReader {
     },
     model: shearwaterModel(computer.name) ?? 9,
     newestKnown: newestKnown,
+    choose: choose,
     onInfo: onInfo,
     onDive: onDive,
     onProgress: onProgress,
@@ -112,13 +114,14 @@ class LinkReading implements Reading {
     required Future<(DiveLink, Future<void> Function())> Function() connect,
     required int model,
     required Map<int, String> newestKnown,
+    ChooseDives? choose,
     Future<void> Function()? onStart,
     Future<void> Function()? onEnd,
     void Function(ComputerInfo info)? onInfo,
     void Function(ComputerDive dive)? onDive,
     void Function(double fraction)? onProgress,
   }) {
-    end = _run(connect, model, newestKnown, onStart, onEnd, onInfo, onDive, onProgress);
+    end = _run(connect, model, newestKnown, choose, onStart, onEnd, onInfo, onDive, onProgress);
   }
 
   @override
@@ -137,6 +140,7 @@ class LinkReading implements Reading {
     Future<(DiveLink, Future<void> Function())> Function() connect,
     int model,
     Map<int, String> newestKnown,
+    ChooseDives? choose,
     Future<void> Function()? onStart,
     Future<void> Function()? onEnd,
     void Function(ComputerInfo info)? onInfo,
@@ -163,6 +167,14 @@ class LinkReading implements Reading {
         link: link,
         model: model,
         newestKnown: newestKnown,
+        choose: choose == null
+            ? null
+            : (all) async {
+                final ids = await choose(all);
+                // Choosing nothing is the diver stopping.
+                if (ids == null) _stopped = true;
+                return ids;
+              },
         onLog: _log,
         onInfo: (info) {
           exactModel = info.model;

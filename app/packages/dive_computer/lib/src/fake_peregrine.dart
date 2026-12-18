@@ -45,7 +45,13 @@ class FakePeregrine implements DiveLink {
       } else if (byte == _esc) {
         _escaped = true;
       } else {
-        _request.add(!_escaped ? byte : byte == 0xDC ? _end : _esc);
+        _request.add(
+          !_escaped
+              ? byte
+              : byte == 0xDC
+              ? _end
+              : _esc,
+        );
         _escaped = false;
       }
     }

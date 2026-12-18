@@ -10,7 +10,7 @@
 #define DP_EXPORT __attribute__((visibility("default")))
 #endif
 
-enum { DP_WRITE = 1, DP_DIVE = 2, DP_PROGRESS = 3, DP_DEVICE = 4, DP_LOG = 5, DP_DONE = 6 };
+enum { DP_WRITE = 1, DP_DIVE = 2, DP_PROGRESS = 3, DP_DEVICE = 4, DP_LOG = 5, DP_DONE = 6, DP_LISTED = 7, DP_CHOOSE = 8 };
 
 // One asynchronous event. `data` is malloc'ed for the receiver, who returns it with dp_free.
 typedef void (*dp_event_cb)(int32_t kind, int64_t a, int64_t b, int64_t c, uint8_t *data, int32_t size);
@@ -40,6 +40,10 @@ DP_EXPORT void dp_push(dp_session *session, const uint8_t *data, int32_t size);
 DP_EXPORT void dp_write_done(dp_session *session, int32_t ok);
 // Call before dp_download: on the computer with this serial, stop at this already loaded dive.
 DP_EXPORT void dp_known(dp_session *session, uint32_t serial, uint32_t dive);
+// Call before dp_download: list every dive (DP_LISTED, then DP_CHOOSE) and wait for dp_choose.
+DP_EXPORT void dp_ask(dp_session *session);
+// The dives to read, by the id DP_LISTED gave; the connection stays open while the diver picks.
+DP_EXPORT void dp_choose(dp_session *session, const uint32_t *dives, int32_t count);
 DP_EXPORT void dp_lost(dp_session *session);
 DP_EXPORT void dp_cancel(dp_session *session);
 // Blocks until finished: call it off the main thread. DP_DONE is always the last event.

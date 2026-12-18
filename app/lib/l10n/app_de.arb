@@ -636,5 +636,11 @@
   "guestLogOnPhone": "Dein Logbuch bleibt auf diesem Handy",
   "guestAccountBody": "Ein kostenloses Konto bewahrt sie beim Handywechsel auf und lässt dich Tauchgänge mit Buddys verknüpfen, deinen QR zeigen und dein Profil teilen.",
   "importNeedsConnection": "Keine Verbindung. Dateien werden auf unserem Server gelesen, daher braucht der Import Internet. Versuch es wieder, wenn du online bist.",
-  "sitesInCountryLabel": "Tauchplätze in {country}"
+  "sitesInCountryLabel": "Tauchplätze in {country}",
+  "chooseDivesToLoadTitle": "Welche Tauchgänge laden?",
+  "chooseDivesToLoadBody": "Neue Tauchgänge seit dem letzten Laden sind angehakt. Tauchgänge, die schon im Logbuch sind, sind markiert.",
+  "inLogLabel": "Im Logbuch",
+  "pickAllAction": "Alle auswählen",
+  "pickNoneAction": "Alle abwählen",
+  "loadPickedCount": "{count, plural, =0{Tauchgänge wählen} one{{count} Tauchgang laden} other{{count} Tauchgänge laden}}"
 }

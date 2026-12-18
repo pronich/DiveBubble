@@ -636,5 +636,11 @@
   "guestLogOnPhone": "Din logg stannar på den här telefonen",
   "guestAccountBody": "Ett gratis konto sparar dem när du byter telefon och låter dig koppla ihop dyk med buddies, visa din QR och dela din profil.",
   "importNeedsConnection": "Ingen anslutning. Filer läses på vår server, så import kräver internet. Försök igen när du är online.",
-  "sitesInCountryLabel": "Platser i {country}"
+  "sitesInCountryLabel": "Platser i {country}",
+  "chooseDivesToLoadTitle": "Vilka dyk ska laddas?",
+  "chooseDivesToLoadBody": "Nya dyk sedan förra laddningen är ikryssade. Dyk som redan finns i loggboken är markerade.",
+  "inLogLabel": "I loggboken",
+  "pickAllAction": "Välj alla",
+  "pickNoneAction": "Avmarkera alla",
+  "loadPickedCount": "{count, plural, =0{Välj dyk} one{Ladda {count} dyk} other{Ladda {count} dyk}}"
 }

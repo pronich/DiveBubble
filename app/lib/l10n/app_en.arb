@@ -2925,5 +2925,18 @@
         "type": "String"
       }
     }
+  },
+  "chooseDivesToLoadTitle": "Which dives to load?",
+  "chooseDivesToLoadBody": "New dives since the last load are ticked. Dives already in your log are marked.",
+  "inLogLabel": "In log",
+  "pickAllAction": "Select all",
+  "pickNoneAction": "Clear",
+  "loadPickedCount": "{count, plural, =0{Choose dives} one{Load {count} dive} other{Load {count} dives}}",
+  "@loadPickedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -52,7 +52,7 @@ class _LoadDivesPageState extends State<LoadDivesPage> {
           centerTitle: false,
           titleSpacing: 0,
           title: Text(
-            _load.step == LoadStep.review ? _load.computer!.name : l10n.loadDivesTitle,
+            _load.step == LoadStep.review || _load.step == LoadStep.choose ? _load.computer!.name : l10n.loadDivesTitle,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
           ),
         ),
@@ -60,6 +60,7 @@ class _LoadDivesPageState extends State<LoadDivesPage> {
           LoadStep.search => _Search(load: _load, onInstead: _instead, onTellComputer: _tellComputer),
           LoadStep.help => _Help(load: _load, onInstead: _instead),
           LoadStep.reading => _Reading(load: _load),
+          LoadStep.choose => _Choose(load: _load),
           _ => _Review(load: _load, profile: widget.viewModel),
         },
         bottomNavigationBar: _button(l10n),
@@ -76,15 +77,16 @@ class _LoadDivesPageState extends State<LoadDivesPage> {
     if (model == null || model.isEmpty || !mounted) return;
     final sent = await widget.viewModel.requestComputer(model);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(sent ? l10n.tellComputerThanks : l10n.couldNotSave)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(sent ? l10n.tellComputerThanks : l10n.couldNotSave)));
   }
 
   Widget? _button(AppLocalizations l10n) {
     final chosen = _load.chosen.length;
     final (label, onPressed) = switch (_load.step) {
       LoadStep.help => (l10n.searchAgainAction, _load.search),
+      LoadStep.choose => (l10n.loadPickedCount(_load.picked.length), _load.picked.isEmpty ? null : _load.readPicked),
       LoadStep.review when _load.dives.isEmpty => (l10n.done, () => Navigator.of(context).pop()),
       LoadStep.review => (l10n.saveCount(chosen), chosen == 0 || _load.isSaving ? null : _load.save),
       _ => (null, null),
@@ -240,9 +242,7 @@ class _Help extends StatelessWidget {
             )
           else if (!phoneSettings)
             _Card(
-              children: [
-                for (final (i, (title, body)) in tips.indexed) _Line(number: i + 1, title: title, body: body),
-              ],
+              children: [for (final (i, (title, body)) in tips.indexed) _Line(number: i + 1, title: title, body: body)],
             ),
         ],
         const SizedBox(height: 22),
@@ -279,8 +279,14 @@ class _Review extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final fresh = [for (final d in load.dives) if (d.existingId == null) d];
-    final toComplete = [for (final d in load.dives) if (d.existingId != null) d];
+    final fresh = [
+      for (final d in load.dives)
+        if (d.existingId == null) d,
+    ];
+    final toComplete = [
+      for (final d in load.dives)
+        if (d.existingId != null) d,
+    ];
     final notice = switch (load.end) {
       ReadingEnd.stopped => l10n.readingStoppedNotice,
       ReadingEnd.interrupted => l10n.connectionLostNotice,
@@ -335,14 +341,88 @@ class _Review extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
             child: Text(notice, style: _bodyStyle(theme)),
           ),
-        if (load.dives.isEmpty && load.end == ReadingEnd.complete)
+        ...rows,
+      ],
+    );
+  }
+}
+
+/// The computer's list before reading: the diver ticks what to load.
+class _Choose extends StatelessWidget {
+  const _Choose({required this.load});
+
+  final LoadDivesViewModel load;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final selectable = load.listed.length - load.inLog.length;
+    final rows = <Widget>[];
+    DateTime? day;
+    for (final d in load.listed) {
+      final date = DateTime(d.start.year, d.start.month, d.start.day);
+      if (date != day) rows.add(_GroupLabel(formatDiveDate(date, l10n.localeName)));
+      day = date;
+      final logged = load.inLog.contains(d.id);
+      final seconds = d.seconds;
+      rows.add(
+        Material(
+          color: scheme.surface,
+          child: InkWell(
+            onTap: logged ? null : () => load.togglePick(d.id),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(6, 6, 16, 6),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+              ),
+              child: Row(
+                children: [
+                  Checkbox(
+                    value: logged || load.picked.contains(d.id),
+                    onChanged: logged ? null : (_) => load.togglePick(d.id),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      TimeOfDay.fromDateTime(d.start).format(context),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontSize: 15,
+                        color: logged ? scheme.onSurfaceVariant : null,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    logged ? l10n.inLogLabel : (seconds == null ? '' : l10n.minutesShort((seconds / 60).round())),
+                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: scheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.only(top: 12, bottom: 24),
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(l10n.chooseDivesToLoadTitle, style: _titleStyle(theme)),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: Text(selectable == 0 ? l10n.allDivesInLog : l10n.chooseDivesToLoadBody, style: _bodyStyle(theme)),
+        ),
+        if (selectable > 1)
           Padding(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(
-                onPressed: load.readEverything,
-                child: Text(l10n.checkAllDivesAction),
+                onPressed: load.toggleAll,
+                child: Text(load.picked.length == selectable ? l10n.pickNoneAction : l10n.pickAllAction),
               ),
             ),
           ),
@@ -381,7 +461,9 @@ class _DiveChoice extends StatelessWidget {
         onTap: () => load.toggle(dive),
         child: Container(
           padding: const EdgeInsets.fromLTRB(6, 10, 16, 10),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: scheme.outlineVariant))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+          ),
           child: Row(
             children: [
               Checkbox(value: !load.skipped.contains(dive), onChanged: (_) => load.toggle(dive)),
@@ -395,7 +477,10 @@ class _DiveChoice extends StatelessWidget {
                       existing == null ? time : '${formatDiveDate(d.start, l10n.localeName)}, $time',
                       style: theme.textTheme.titleSmall?.copyWith(fontSize: 15),
                     ),
-                    Text(details, style: theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: scheme.onSurfaceVariant)),
+                    Text(
+                      details,
+                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: scheme.onSurfaceVariant),
+                    ),
                     if (existingNumber != null)
                       Text(
                         l10n.completesYourDive(existingNumber!),
@@ -405,7 +490,10 @@ class _DiveChoice extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(l10n.depthExactMeters(d.maxDepth.round()), style: theme.textTheme.titleMedium?.copyWith(fontSize: 17)),
+              Text(
+                l10n.depthExactMeters(d.maxDepth.round()),
+                style: theme.textTheme.titleMedium?.copyWith(fontSize: 17),
+              ),
             ],
           ),
         ),
@@ -482,7 +570,9 @@ class _Centered extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Container(decoration: BoxDecoration(color: theme.colorScheme.primaryContainer, shape: BoxShape.circle)),
+              Container(
+                decoration: BoxDecoration(color: theme.colorScheme.primaryContainer, shape: BoxShape.circle),
+              ),
               if (isBusy)
                 SizedBox.square(
                   dimension: 108,
@@ -573,9 +663,7 @@ class _Card extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
               child: Text(
                 title!,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(fontSize: 13, color: scheme.onSurfaceVariant),
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 13, color: scheme.onSurfaceVariant),
               ),
             ),
           for (final (i, child) in children.indexed) ...[

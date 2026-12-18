@@ -2343,4 +2343,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String sitesInCountryLabel(String country) {
     return 'Sitios en $country';
   }
+
+  @override
+  String get chooseDivesToLoadTitle => '¿Qué inmersiones cargar?';
+
+  @override
+  String get chooseDivesToLoadBody =>
+      'Las inmersiones nuevas desde la última carga ya están marcadas. Las que ya están en tu registro aparecen indicadas.';
+
+  @override
+  String get inLogLabel => 'En el registro';
+
+  @override
+  String get pickAllAction => 'Seleccionar todas';
+
+  @override
+  String get pickNoneAction => 'Quitar todas';
+
+  @override
+  String loadPickedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cargar $count inmersiones',
+      one: 'Cargar $count inmersión',
+      zero: 'Elige inmersiones',
+    );
+    return '$_temp0';
+  }
 }

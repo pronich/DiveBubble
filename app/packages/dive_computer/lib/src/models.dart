@@ -51,14 +51,30 @@ class ComputerDive {
   /// Only the dive itself, without the minutes recorded back on the surface.
   final List<ComputerSample> samples;
 
-  double? get averageDepth =>
-      samples.isEmpty ? null : samples.fold(0.0, (sum, s) => sum + s.depth) / samples.length;
+  double? get averageDepth => samples.isEmpty ? null : samples.fold(0.0, (sum, s) => sum + s.depth) / samples.length;
 
   double? get minTemperature {
     final values = samples.map((s) => s.temperature).nonNulls;
     return values.isEmpty ? null : values.reduce((a, b) => a < b ? a : b);
   }
 }
+
+/// A dive in the computer's list, before it is read.
+class ListedDive {
+  const ListedDive({required this.id, required this.start, this.seconds});
+
+  /// The same id the dive gets once read.
+  final String id;
+
+  /// The computer's wall clock.
+  final DateTime start;
+
+  /// Null when the computer's list doesn't say.
+  final int? seconds;
+}
+
+/// Given the computer's list, newest first, returns the ids to read, or null to stop.
+typedef ChooseDives = Future<List<String>?> Function(List<ListedDive> dives);
 
 enum SearchProblem { bluetoothOff, notAllowed, notSupported }
 
@@ -98,5 +114,6 @@ abstract interface class DiveComputerReader {
     void Function(ComputerInfo info)? onInfo,
     void Function(ComputerDive dive)? onDive,
     void Function(double fraction)? onProgress,
+    ChooseDives? choose,
   });
 }

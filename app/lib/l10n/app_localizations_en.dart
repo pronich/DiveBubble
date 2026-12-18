@@ -2325,4 +2325,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String sitesInCountryLabel(String country) {
     return 'Sites in $country';
   }
+
+  @override
+  String get chooseDivesToLoadTitle => 'Which dives to load?';
+
+  @override
+  String get chooseDivesToLoadBody =>
+      'New dives since the last load are ticked. Dives already in your log are marked.';
+
+  @override
+  String get inLogLabel => 'In log';
+
+  @override
+  String get pickAllAction => 'Select all';
+
+  @override
+  String get pickNoneAction => 'Clear';
+
+  @override
+  String loadPickedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Load $count dives',
+      one: 'Load $count dive',
+      zero: 'Choose dives',
+    );
+    return '$_temp0';
+  }
 }

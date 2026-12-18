@@ -636,5 +636,11 @@
   "guestLogOnPhone": "Ton carnet reste sur ce téléphone",
   "guestAccountBody": "Un compte gratuit les garde quand tu changes de téléphone, et te permet de lier des plongées avec tes buddies, montrer ton QR et partager ton profil.",
   "importNeedsConnection": "Pas de connexion. Les fichiers sont lus sur notre serveur, l'import a donc besoin d'internet. Réessaie une fois en ligne.",
-  "sitesInCountryLabel": "Sites : {country}"
+  "sitesInCountryLabel": "Sites : {country}",
+  "chooseDivesToLoadTitle": "Quelles plongées charger ?",
+  "chooseDivesToLoadBody": "Les nouvelles plongées depuis le dernier chargement sont cochées. Celles déjà dans ton carnet sont indiquées.",
+  "inLogLabel": "Dans le carnet",
+  "pickAllAction": "Tout sélectionner",
+  "pickNoneAction": "Tout désélectionner",
+  "loadPickedCount": "{count, plural, =0{Choisis des plongées} one{Charger {count} plongée} other{Charger {count} plongées}}"
 }

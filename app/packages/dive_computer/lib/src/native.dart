@@ -75,6 +75,10 @@ external void _push(Pointer<_Session> session, Pointer<Uint8> data, int size);
 external void _writeDone(Pointer<_Session> session, int ok);
 @Native<Void Function(Pointer<_Session>, Uint32, Uint32)>(symbol: 'dp_known')
 external void _known(Pointer<_Session> session, int serial, int dive);
+@Native<Void Function(Pointer<_Session>)>(symbol: 'dp_ask')
+external void _ask(Pointer<_Session> session);
+@Native<Void Function(Pointer<_Session>, Pointer<Uint32>, Int32)>(symbol: 'dp_choose')
+external void _choose(Pointer<_Session> session, Pointer<Uint32> dives, int count);
 @Native<Void Function(Pointer<_Session>)>(symbol: 'dp_lost')
 external void _lost(Pointer<_Session> session);
 @Native<Void Function(Pointer<_Session>)>(symbol: 'dp_cancel')
@@ -117,6 +121,7 @@ class Download {
     required this.model,
     this.limit = 0x7FFFFFFF,
     this.newestKnown = const {},
+    this.choose,
     this.onDive,
     this.onProgress,
     this.onInfo,
@@ -129,6 +134,9 @@ class Download {
 
   /// Serial number to the id of the newest dive already loaded from it.
   final Map<int, String> newestKnown;
+
+  /// When set, the computer's list comes first and only the dives picked here are read.
+  final ChooseDives? choose;
   final void Function(String id, Uint8List raw)? onDive;
   final void Function(double fraction)? onProgress;
   final void Function(ComputerInfo info)? onInfo;
@@ -144,6 +152,7 @@ class Download {
   /// Runs the whole download; returns libdivecomputer's status and the number of dives read.
   Future<(int, int)> run() async {
     final done = Completer<(int, int)>();
+    final listed = <ListedDive>[];
     void onEvent(int kind, int a, int b, int c, Pointer<Uint8> data, int size) {
       final bytes = size > 0 ? Uint8List.fromList(data.asTypedList(size)) : Uint8List(0);
       if (data != nullptr) _free(data.cast());
@@ -151,7 +160,7 @@ class Download {
         case 1:
           _send(bytes);
         case 2:
-          onDive?.call((a & 0xFFFFFFFF).toRadixString(16).padLeft(8, '0'), bytes);
+          onDive?.call(_id(a), bytes);
         case 3:
           if (b > 0) onProgress?.call(a / b);
         case 4:
@@ -160,6 +169,10 @@ class Download {
           onLog?.call(String.fromCharCodes(bytes));
         case 6:
           done.complete((a, b));
+        case 7:
+          listed.add(_listed(a, b));
+        case 8:
+          unawaited(_answer(listed));
       }
     }
 
@@ -171,15 +184,18 @@ class Download {
     }
     _session = session;
     newestKnown.forEach((serial, id) => _known(session, serial, int.parse(id, radix: 16)));
+    if (choose != null) _ask(session);
     final packets = link.packets.listen((packet) {
       if (packet.isEmpty) return;
       final data = _copy(packet);
       _push(session, data, packet.length);
       _free(data.cast());
     });
-    unawaited(link.lost.then((_) {
-      if (_session != null) _lost(session);
-    }));
+    unawaited(
+      link.lost.then((_) {
+        if (_session != null) _lost(session);
+      }),
+    );
 
     final address = session.address, model = this.model, limit = this.limit;
     try {
@@ -192,6 +208,37 @@ class Download {
       callback.close();
       _delete(session);
     }
+  }
+
+  static String _id(int mark) => (mark & 0xFFFFFFFF).toRadixString(16).padLeft(8, '0');
+
+  // Shearwater counts seconds of its own wall clock as if it were UTC.
+  static ListedDive _listed(int start, int end) {
+    final at = DateTime.fromMillisecondsSinceEpoch(start * 1000, isUtc: true);
+    final seconds = end - start;
+    return ListedDive(
+      id: _id(start),
+      start: DateTime(at.year, at.month, at.day, at.hour, at.minute, at.second),
+      seconds: seconds > 0 && seconds < 24 * 3600 ? seconds : null,
+    );
+  }
+
+  Future<void> _answer(List<ListedDive> listed) async {
+    List<String>? ids;
+    try {
+      ids = await choose!(List.unmodifiable(listed));
+    } catch (error) {
+      onLog?.call('choosing dives: $error');
+    }
+    final session = _session;
+    if (session == null) return;
+    if (ids == null) return _cancel(session);
+    final marks = _alloc(ids.length * 4 + 4).cast<Uint32>();
+    for (final (i, id) in ids.indexed) {
+      marks[i] = int.parse(id, radix: 16);
+    }
+    _choose(session, marks, ids.length);
+    _free(marks.cast());
   }
 
   static Future<int> _runBlocking(int address, int model, int limit) =>
@@ -228,7 +275,10 @@ ComputerDive parseDive(String id, int model, Uint8List raw) {
       if (s.time <= seconds && !s.depth.isNaN && isLater) underwater.add(s);
     }
     final deepest = underwater.fold(0.0, (max, s) => s.depth > max ? s.depth : max);
-    final used = {for (final s in underwater) if (s.gas >= 0 && s.gas < dive.gasCount) s.gas};
+    final used = {
+      for (final s in underwater)
+        if (s.gas >= 0 && s.gas < dive.gasCount) s.gas,
+    };
     // A computer with a single gas set up doesn't have to say that it was the one used.
     if (used.isEmpty && dive.gasCount == 1) used.add(0);
     return ComputerDive(
@@ -238,8 +288,7 @@ ComputerDive parseDive(String id, int model, Uint8List raw) {
       maxDepth: dive.maxDepth.isNaN ? deepest : dive.maxDepth,
       gases: [
         for (final i in used)
-          if ((dive.oxygen[i] * 100).round() case final o2 when o2 > 0)
-            (o2: o2, he: (dive.helium[i] * 100).round()),
+          if ((dive.oxygen[i] * 100).round() case final o2 when o2 > 0) (o2: o2, he: (dive.helium[i] * 100).round()),
       ],
       samples: [
         for (final (i, s) in underwater.indexed)

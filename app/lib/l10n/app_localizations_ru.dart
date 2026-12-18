@@ -2371,4 +2371,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String sitesInCountryLabel(String country) {
     return 'Места: $country';
   }
+
+  @override
+  String get chooseDivesToLoadTitle => 'Какие дайвы загрузить?';
+
+  @override
+  String get chooseDivesToLoadBody =>
+      'Новые дайвы с прошлой загрузки уже отмечены. Дайвы, которые есть в логбуке, помечены.';
+
+  @override
+  String get inLogLabel => 'В логбуке';
+
+  @override
+  String get pickAllAction => 'Выбрать все';
+
+  @override
+  String get pickNoneAction => 'Снять все';
+
+  @override
+  String loadPickedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Загрузить $count дайва',
+      many: 'Загрузить $count дайвов',
+      few: 'Загрузить $count дайва',
+      one: 'Загрузить $count дайв',
+      zero: 'Выберите дайвы',
+    );
+    return '$_temp0';
+  }
 }

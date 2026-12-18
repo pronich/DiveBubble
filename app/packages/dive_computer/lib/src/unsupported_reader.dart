@@ -13,5 +13,6 @@ class ShearwaterReader implements DiveComputerReader {
     void Function(ComputerInfo info)? onInfo,
     void Function(ComputerDive dive)? onDive,
     void Function(double fraction)? onProgress,
+    ChooseDives? choose,
   }) => throw UnsupportedError('No Bluetooth here');
 }

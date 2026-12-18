@@ -64,14 +64,19 @@ class BleLink implements DiveLink {
       await Future<void>.delayed(const Duration(seconds: 1));
       await UniversalBle.connect(_id, timeout: const Duration(seconds: 20));
     }
-    _subscriptions.add(UniversalBle.connectionChangeStream(_id).listen((change) {
-      if (change.isConnected || _lost.isCompleted) return;
-      _log('Connection lost: ${change.error ?? 'no reason given'}');
-      _lost.complete();
-    }));
+    _subscriptions.add(
+      UniversalBle.connectionChangeStream(_id).listen((change) {
+        if (change.isConnected || _lost.isCompleted) return;
+        _log('Connection lost: ${change.error ?? 'no reason given'}');
+        _lost.complete();
+      }),
+    );
     if (Platform.isAndroid) {
       await _optional('MTU', () => UniversalBle.requestMtu(_id, 247));
-      await _optional('fast connection', () => UniversalBle.requestConnectionPriority(_id, BleConnectionPriority.highPerformance));
+      await _optional(
+        'fast connection',
+        () => UniversalBle.requestConnectionPriority(_id, BleConnectionPriority.highPerformance),
+      );
     }
 
     final services = await UniversalBle.discoverServices(_id);
@@ -91,7 +96,9 @@ class BleLink implements DiveLink {
     _service = service.uuid;
     _writeTo = writer.uuid;
     _withoutResponse = can(writer, CharacteristicProperty.writeWithoutResponse);
-    _subscriptions.add(UniversalBle.characteristicValueStream(_id, reader.uuid, serviceId: _service).listen(_packets.add));
+    _subscriptions.add(
+      UniversalBle.characteristicValueStream(_id, reader.uuid, serviceId: _service).listen(_packets.add),
+    );
     if (can(reader, CharacteristicProperty.notify)) {
       await UniversalBle.subscribeNotifications(_id, _service, reader.uuid);
     } else {
@@ -109,8 +116,14 @@ class BleLink implements DiveLink {
   }
 
   @override
-  Future<void> write(Uint8List bytes) =>
-      UniversalBle.write(_id, _service, _writeTo, bytes, withoutResponse: _withoutResponse, timeout: const Duration(seconds: 4));
+  Future<void> write(Uint8List bytes) => UniversalBle.write(
+    _id,
+    _service,
+    _writeTo,
+    bytes,
+    withoutResponse: _withoutResponse,
+    timeout: const Duration(seconds: 4),
+  );
 
   Future<void> close() async {
     for (final s in _subscriptions) {

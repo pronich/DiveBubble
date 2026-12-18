@@ -3929,6 +3929,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sites in {country}'**
   String sitesInCountryLabel(String country);
+
+  /// No description provided for @chooseDivesToLoadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which dives to load?'**
+  String get chooseDivesToLoadTitle;
+
+  /// No description provided for @chooseDivesToLoadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New dives since the last load are ticked. Dives already in your log are marked.'**
+  String get chooseDivesToLoadBody;
+
+  /// No description provided for @inLogLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'In log'**
+  String get inLogLabel;
+
+  /// No description provided for @pickAllAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get pickAllAction;
+
+  /// No description provided for @pickNoneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get pickNoneAction;
+
+  /// No description provided for @loadPickedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Choose dives} one{Load {count} dive} other{Load {count} dives}}'**
+  String loadPickedCount(int count);
 }
 
 class _AppLocalizationsDelegate

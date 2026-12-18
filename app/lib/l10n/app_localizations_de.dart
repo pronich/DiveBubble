@@ -2342,4 +2342,32 @@ class AppLocalizationsDe extends AppLocalizations {
   String sitesInCountryLabel(String country) {
     return 'Tauchplätze in $country';
   }
+
+  @override
+  String get chooseDivesToLoadTitle => 'Welche Tauchgänge laden?';
+
+  @override
+  String get chooseDivesToLoadBody =>
+      'Neue Tauchgänge seit dem letzten Laden sind angehakt. Tauchgänge, die schon im Logbuch sind, sind markiert.';
+
+  @override
+  String get inLogLabel => 'Im Logbuch';
+
+  @override
+  String get pickAllAction => 'Alle auswählen';
+
+  @override
+  String get pickNoneAction => 'Alle abwählen';
+
+  @override
+  String loadPickedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge laden',
+      one: '$count Tauchgang laden',
+      zero: 'Tauchgänge wählen',
+    );
+    return '$_temp0';
+  }
 }

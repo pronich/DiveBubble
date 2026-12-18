@@ -15,6 +15,10 @@
 #include <libdivecomputer/iterator.h>
 #include <libdivecomputer/parser.h>
 
+// libdivecomputer's own Shearwater protocol, used as is: reading the list of dives on its own isn't in its public API.
+#include "array.h"
+#include "shearwater_common.h"
+
 #define WRITE_TIMEOUT_MS 5000
 #define MAX_KNOWN 16
 
@@ -33,6 +37,8 @@ struct dp_session {
 	int limit, count;
 	int known_count;
 	uint32_t known_serial[MAX_KNOWN], known_dive[MAX_KNOWN];
+	int ask, answered, chosen_count;
+	uint32_t *chosen;
 	dp_event_cb callback;
 };
 
@@ -257,6 +263,7 @@ void dp_delete(dp_session *s)
 {
 	if (!s) return;
 	clear_packets(s);
+	free(s->chosen);
 	pthread_cond_destroy(&s->changed);
 	pthread_mutex_destroy(&s->mutex);
 	free(s);
@@ -302,6 +309,121 @@ void dp_known(dp_session *s, uint32_t serial, uint32_t dive)
 	s->known_dive[s->known_count++] = dive;
 }
 
+void dp_ask(dp_session *s) { s->ask = 1; }
+
+void dp_choose(dp_session *s, const uint32_t *dives, int32_t count)
+{
+	uint32_t *copy = count > 0 ? malloc(sizeof(*copy) * (size_t)count) : NULL;
+	if (copy) memcpy(copy, dives, sizeof(*copy) * (size_t)count);
+	pthread_mutex_lock(&s->mutex);
+	free(s->chosen);
+	s->chosen = copy;
+	s->chosen_count = copy ? count : 0;
+	s->answered = 1;
+	pthread_cond_broadcast(&s->changed);
+	pthread_mutex_unlock(&s->mutex);
+}
+
+static int wait_choice(dp_session *s)
+{
+	pthread_mutex_lock(&s->mutex);
+	while (!s->answered && !s->cancelled && !s->lost) pthread_cond_wait(&s->changed, &s->mutex);
+	int ok = s->answered && !s->cancelled && !s->lost;
+	pthread_mutex_unlock(&s->mutex);
+	return ok;
+}
+
+static int is_chosen(dp_session *s, uint32_t dive)
+{
+	if (!s->ask) return 1;
+	for (int i = 0; i < s->chosen_count; i++) {
+		if (s->chosen[i] == dive) return 1;
+	}
+	return 0;
+}
+
+// The same steps as libdivecomputer's shearwater_petrel_device_foreach, with a pause to pick dives between the list
+// and the dives themselves.
+#define MANIFEST_ADDR 0xE0000000
+#define MANIFEST_SIZE 0x600
+#define DIVE_SIZE 0xFFFFFF
+#define RECORD_SIZE 0x20
+#define RECORD_COUNT (MANIFEST_SIZE / RECORD_SIZE)
+
+static dc_status_t read_dives(dp_session *s, dc_device_t *abstract)
+{
+	shearwater_common_device_t *device = (shearwater_common_device_t *) abstract;
+	unsigned char serial_text[8] = {0}, serial[4] = {0}, firmware_text[12] = {0}, model = 0, logupload[9] = {0};
+	unsigned int firmware_size = 0;
+	dc_status_t rc = shearwater_common_rdbi(device, ID_SERIAL, serial_text, sizeof(serial_text), NULL);
+	if (rc == DC_STATUS_SUCCESS && array_convert_hex2bin(serial_text, sizeof(serial_text), serial, sizeof(serial)) != 0) rc = DC_STATUS_DATAFORMAT;
+	if (rc == DC_STATUS_SUCCESS) rc = shearwater_common_rdbi(device, ID_FIRMWARE, firmware_text, sizeof(firmware_text), &firmware_size);
+	if (rc == DC_STATUS_SUCCESS) rc = shearwater_common_rdbi(device, ID_MODEL, &model, sizeof(model), NULL);
+	if (rc == DC_STATUS_SUCCESS) rc = shearwater_common_rdbi(device, ID_LOGUPLOAD, logupload, sizeof(logupload), NULL);
+	if (rc != DC_STATUS_SUCCESS) return rc;
+
+	unsigned int firmware = 0;
+	for (unsigned int i = 1; i < firmware_size && firmware_text[i] >= '0' && firmware_text[i] <= '9'; i++) firmware = firmware * 10 + firmware_text[i] - '0';
+	uint32_t serial_number = array_uint32_be(serial);
+	emit(s, DP_DEVICE, model, firmware, serial_number, NULL, 0);
+
+	unsigned int base = array_uint32_be(logupload + 1);
+	if (base == 0xDD000000 || base == 0xC0000000 || base == 0x90000000) base = 0xC0000000;
+	else if (base != 0x80000000) return DC_STATUS_DATAFORMAT;
+
+	// Without a list to pick from, reading stops at the newest dive loaded before.
+	uint32_t stop_at = 0;
+	for (int i = 0; i < s->known_count && !s->ask; i++) {
+		if (s->known_serial[i] == serial_number) stop_at = s->known_dive[i];
+	}
+
+	dc_buffer_t *page = dc_buffer_new(MANIFEST_SIZE), *records = dc_buffer_new(MANIFEST_SIZE);
+	if (!page || !records) rc = DC_STATUS_NOMEMORY;
+	while (rc == DC_STATUS_SUCCESS) {
+		rc = shearwater_common_download(device, page, MANIFEST_ADDR, MANIFEST_SIZE, 0, NULL);
+		if (rc != DC_STATUS_SUCCESS) break;
+		const unsigned char *data = dc_buffer_get_data(page);
+		unsigned int size = dc_buffer_get_size(page), count = 0, end = 0;
+		for (unsigned int offset = 0; offset + RECORD_SIZE <= size && !end; offset += RECORD_SIZE) {
+			unsigned int header = array_uint16_be(data + offset);
+			if (header == 0x5A23) count++; // deleted on the computer
+			else if (header != 0xA5C4 || (stop_at && array_uint32_be(data + offset + 4) == stop_at)) end = 1;
+			else if (dc_buffer_append(records, data + offset, RECORD_SIZE)) count++;
+			else rc = DC_STATUS_NOMEMORY, end = 1;
+		}
+		if (end || count != RECORD_COUNT) break;
+	}
+
+	const unsigned char *list = records ? dc_buffer_get_data(records) : NULL;
+	unsigned int total = records ? dc_buffer_get_size(records) / RECORD_SIZE : 0;
+	if (rc == DC_STATUS_SUCCESS && s->ask) {
+		// The record holds the start and, after it, the end of the dive, both as the computer's clock showed them.
+		for (unsigned int i = 0; i < total; i++) {
+			emit(s, DP_LISTED, array_uint32_be(list + i * RECORD_SIZE + 4), array_uint32_be(list + i * RECORD_SIZE + 8), i, NULL, 0);
+		}
+		emit(s, DP_CHOOSE, total, 0, 0, NULL, 0);
+		if (!wait_choice(s)) rc = is_cancelled(s) ? DC_STATUS_CANCELLED : DC_STATUS_IO;
+	}
+
+	unsigned int wanted = 0, done = 0;
+	for (unsigned int i = 0; i < total; i++) wanted += is_chosen(s, array_uint32_be(list + i * RECORD_SIZE + 4));
+	dc_event_progress_t progress = EVENT_PROGRESS_INITIALIZER;
+	for (unsigned int i = 0; i < total && rc == DC_STATUS_SUCCESS && s->count < s->limit; i++) {
+		const unsigned char *record = list + i * RECORD_SIZE;
+		if (!is_chosen(s, array_uint32_be(record + 4))) continue;
+		progress.current = NSTEPS * done;
+		progress.maximum = NSTEPS * wanted;
+		rc = shearwater_common_download(device, page, base + array_uint32_be(record + 20), DIVE_SIZE, 1, &progress);
+		if (rc != DC_STATUS_SUCCESS) break;
+		done++;
+		const unsigned char *dive = dc_buffer_get_data(page);
+		on_dive(dive, dc_buffer_get_size(page), dive + 12, 4, s);
+	}
+	dc_buffer_free(page);
+	dc_buffer_free(records);
+	return rc;
+}
+
 void dp_lost(dp_session *s) { raise_flag(s, &s->lost); }
 void dp_cancel(dp_session *s) { raise_flag(s, &s->cancelled); }
 
@@ -326,7 +448,7 @@ int32_t dp_download(dp_session *s, uint32_t model, int32_t limit)
 	if (status == DC_STATUS_SUCCESS) {
 		dc_device_set_cancel(device, is_cancelled, s);
 		dc_device_set_events(device, DC_EVENT_PROGRESS | DC_EVENT_DEVINFO, on_event, s);
-		status = dc_device_foreach(device, on_dive, s);
+		status = read_dives(s, device);
 	}
 	if (device) dc_device_close(device);
 	if (stream) dc_iostream_close(stream);

@@ -17,12 +17,14 @@ void main() {
     FakeDiveComputerReader reader, {
     Map<int, String> known = const {},
     int? stopAfter,
+    ChooseDives? choose,
   }) async {
     final dives = <ComputerDive>[];
     late final Reading reading;
     reading = reader.read(
       FakeDiveComputerReader.computer,
       newestKnown: known,
+      choose: choose,
       onInfo: (info) => expect(info, (model: 9, firmware: 86, serial: FakePeregrine.serial)),
       onDive: (dive) {
         dives.add(dive);
@@ -54,6 +56,26 @@ void main() {
     expect(none, isEmpty);
     final (_, other) = await read(FakeDiveComputerReader(raws), known: {1: all[0].id});
     expect(other, hasLength(3));
+  });
+
+  test('lists every dive first, then reads only the chosen ones', () async {
+    List<ListedDive> listed = const [];
+    final (end, dives) = await read(
+      FakeDiveComputerReader(raws),
+      known: {FakePeregrine.serial: 'ffffffff'},
+      choose: (all) async {
+        listed = all;
+        return [all.last.id];
+      },
+    );
+    expect(listed.map((d) => d.start), starts);
+    expect((end, dives.single.start, dives.single.id), (ReadingEnd.complete, starts[2], listed.last.id));
+  });
+
+  test('choosing nothing ends the reading', () async {
+    final (end, dives) = await read(FakeDiveComputerReader(raws), choose: (_) async => null);
+    expect(end, ReadingEnd.stopped);
+    expect(dives, isEmpty);
   });
 
   test('a lost connection keeps what was read', () async {

@@ -7,7 +7,7 @@ import '../../../../data/repositories/dive_computer_repository.dart';
 import '../../../../domain/computer_dives.dart';
 import 'profile_view_model.dart';
 
-enum LoadStep { search, help, reading, review, saved }
+enum LoadStep { search, help, reading, choose, review, saved }
 
 enum LoadProblem { notFound, couldNotConnect, connectionLost, bluetoothOff, notAllowed, notSupported }
 
@@ -41,6 +41,12 @@ class LoadDivesViewModel extends ChangeNotifier {
   List<NewComputerDive> dives = const [];
   final skipped = <NewComputerDive>{};
   List<String> addedIds = const [];
+
+  /// The computer's list, newest first, while the diver picks what to read.
+  List<ListedDive> listed = const [];
+  Set<String> inLog = const {};
+  final picked = <String>{};
+  Completer<List<String>?>? _choice;
   bool isSaving = false;
 
   StreamSubscription<FoundComputer>? _search;
@@ -50,10 +56,10 @@ class LoadDivesViewModel extends ChangeNotifier {
   String? _newestNextTime;
   bool _disposed = false;
 
-  /// The next read takes every dive: set by [readEverything] until the computer shows up again.
-  bool everythingNext = false;
-
-  List<NewComputerDive> get chosen => [for (final d in dives) if (!skipped.contains(d)) d];
+  List<NewComputerDive> get chosen => [
+    for (final d in dives)
+      if (!skipped.contains(d)) d,
+  ];
 
   Future<void> search() async {
     await _stopSearch();
@@ -64,11 +70,6 @@ class LoadDivesViewModel extends ChangeNotifier {
     _search = computers.reader.search().listen(
       (c) {
         _searchTimeout?.cancel();
-        // Back in Bluetooth mode after a load: carry on with reading everything.
-        if (everythingNext && c.deviceId == computer?.deviceId) {
-          unawaited(read(c, everything: true));
-          return;
-        }
         found = [...found, c];
         notifyListeners();
       },
@@ -99,17 +100,9 @@ class LoadDivesViewModel extends ChangeNotifier {
     await search?.cancel();
   }
 
-  /// The computer leaves Bluetooth mode after a load, so reading everything starts with a new search.
-  Future<void> readEverything() {
-    everythingNext = true;
-    return search();
-  }
-
   /// [everything] also reads dives that were loaded, skipped or deleted before.
   Future<void> read(FoundComputer from, {bool everything = false}) async {
     if (step == LoadStep.reading) return;
-    everything = everything || (everythingNext && from.deviceId == computer?.deviceId);
-    everythingNext = false;
     computer = from;
     step = LoadStep.reading;
     isConnected = false;
@@ -128,6 +121,7 @@ class LoadDivesViewModel extends ChangeNotifier {
     final reading = _reading = computers.reader.read(
       from,
       newestKnown: everything ? const {} : known,
+      choose: (all) => _choose(all, everything ? null : known[_serial]),
       onInfo: (info) {
         _serial = info.serial;
         isConnected = true;
@@ -154,10 +148,19 @@ class LoadDivesViewModel extends ChangeNotifier {
       return _fail(result == ReadingEnd.couldNotConnect ? LoadProblem.couldNotConnect : LoadProblem.connectionLost);
     }
     final previous = known[serial];
-    // A broken load is repeated from where it was; stopping the very first one means "the older ones aren't needed".
-    final isFinal = result == ReadingEnd.complete || (result == ReadingEnd.stopped && previous == null);
-    _newestNextTime = isFinal ? read.firstOrNull?.id ?? previous : previous;
+    // The diver saw the whole list, so next time only dives newer than it are ticked.
+    _newestNextTime = result == ReadingEnd.complete ? listed.firstOrNull?.id ?? previous : previous;
     dives = newComputerDives(read, serial, profile.diveLog);
+    // The dives were picked before reading, so there is nothing left to choose.
+    if (result == ReadingEnd.complete) {
+      if (dives.isEmpty) {
+        await _remember();
+        addedIds = const [];
+        step = LoadStep.saved;
+        return _changed();
+      }
+      return save();
+    }
     hasKnownDives = dives.length < read.length || (previous != null && !everything);
     step = LoadStep.review;
     // With nothing to save there will be no "Save" to remember this load.
@@ -166,6 +169,63 @@ class LoadDivesViewModel extends ChangeNotifier {
   }
 
   void stopReading() => _reading?.stop();
+
+  /// Ticks the dives that are new since the last load; on the first load, all those not in the log.
+  Future<List<String>?> _choose(List<ListedDive> all, String? newestBefore) {
+    listed = all;
+    inLog = {
+      for (final d in all)
+        if (isListedInLog(d, _serial!, profile.diveLog)) d.id,
+    };
+    final after = newestBefore == null ? null : int.tryParse(newestBefore, radix: 16);
+    picked
+      ..clear()
+      ..addAll([
+        for (final d in all)
+          if (!inLog.contains(d.id) && (after == null || int.parse(d.id, radix: 16) > after)) d.id,
+      ]);
+    final choice = _choice = Completer();
+    step = LoadStep.choose;
+    _changed();
+    return choice.future;
+  }
+
+  void togglePick(String id) {
+    if (inLog.contains(id)) return;
+    if (!picked.remove(id)) picked.add(id);
+    notifyListeners();
+  }
+
+  /// Picks every dive not in the log, or none when they are all picked already.
+  void toggleAll() {
+    final all = [
+      for (final d in listed)
+        if (!inLog.contains(d.id)) d.id,
+    ];
+    if (picked.length == all.length) {
+      picked.clear();
+    } else {
+      picked.addAll(all);
+    }
+    notifyListeners();
+  }
+
+  /// Leaves without reading anything, as when every dive is in the log already.
+  void cancelPicks() {
+    if (_choice case final c? when !c.isCompleted) c.complete(null);
+  }
+
+  void readPicked() {
+    final choice = _choice;
+    if (choice == null || choice.isCompleted || picked.isEmpty) return;
+    step = LoadStep.reading;
+    progress = null;
+    notifyListeners();
+    choice.complete([
+      for (final d in listed)
+        if (picked.contains(d.id)) d.id,
+    ]);
+  }
 
   void toggle(NewComputerDive dive) {
     if (!skipped.remove(dive)) skipped.add(dive);
@@ -192,6 +252,7 @@ class LoadDivesViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (_choice case final c? when !c.isCompleted) c.complete(null);
     unawaited(_stopSearch());
     _reading?.stop();
     super.dispose();

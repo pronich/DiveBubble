@@ -35,13 +35,13 @@ class FakeDiveComputerReader implements DiveComputerReader {
     void Function(ComputerInfo info)? onInfo,
     void Function(ComputerDive dive)? onDive,
     void Function(double fraction)? onProgress,
+    ChooseDives? choose,
   }) => LinkReading(
-    connect: () async => (
-      FakePeregrine(dives, dropAfterPackets: dropAfterPackets, replyDelay: packetDelay),
-      () async {},
-    ),
+    connect: () async =>
+        (FakePeregrine(dives, dropAfterPackets: dropAfterPackets, replyDelay: packetDelay), () async {}),
     model: 9,
     newestKnown: newestKnown,
+    choose: choose,
     onInfo: onInfo,
     onDive: onDive,
     onProgress: onProgress,
@@ -60,8 +60,8 @@ Uint8List buildPeregrineDive({
   bool decoStop = false,
 }) {
   final records = BytesBuilder();
-  final ticks = DateTime.utc(start.year, start.month, start.day, start.hour, start.minute, start.second)
-          .millisecondsSinceEpoch ~/
+  final ticks =
+      DateTime.utc(start.year, start.month, start.day, start.hour, start.minute, start.second).millisecondsSinceEpoch ~/
       1000;
   void record(int type, Map<int, List<int>> fields) {
     final block = Uint8List(32)..[0] = type;
@@ -73,11 +73,19 @@ Uint8List buildPeregrineDive({
 
   // Opening (0x10-0x17) and closing (0x20-0x27) records describe the settings.
   void settings(int base, Map<int, List<int>> first) {
-    record(base, {4: [40, 85], 20: [oxygen], ...first});
+    record(base, {
+      4: [40, 85],
+      20: [oxygen],
+      ...first,
+    });
     record(base + 1, {16: big(1013, 2)});
     record(base + 2, {});
     record(base + 3, {3: big(1020, 2)});
-    record(base + 4, {1: [6], 16: [13], 17: big(1, 2)});
+    record(base + 4, {
+      1: [6],
+      16: [13],
+      17: big(1, 2),
+    });
     // One point every ten seconds.
     record(base + 5, {23: big(10000, 2)});
     for (var i = 6; i < 8; i++) {
@@ -111,6 +119,10 @@ Uint8List buildPeregrineDive({
     });
   }
   settings(0x20, {4: big((maxDepth * 10).round(), 2), 6: big(minutes * 60, 3), 12: big(ticks + minutes * 60, 4)});
-  record(0xFF, {1: [0xFD], 10: [0x86], 13: [9]});
+  record(0xFF, {
+    1: [0xFD],
+    10: [0x86],
+    13: [9],
+  });
   return records.toBytes();
 }

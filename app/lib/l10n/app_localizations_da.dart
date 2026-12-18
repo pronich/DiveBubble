@@ -2326,4 +2326,32 @@ class AppLocalizationsDa extends AppLocalizations {
   String sitesInCountryLabel(String country) {
     return 'Steder i $country';
   }
+
+  @override
+  String get chooseDivesToLoadTitle => 'Hvilke dyk skal hentes?';
+
+  @override
+  String get chooseDivesToLoadBody =>
+      'Nye dyk siden sidste hentning er valgt. Dyk, der allerede er i din logbog, er markeret.';
+
+  @override
+  String get inLogLabel => 'I logbogen';
+
+  @override
+  String get pickAllAction => 'Vælg alle';
+
+  @override
+  String get pickNoneAction => 'Fravælg alle';
+
+  @override
+  String loadPickedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hent $count dyk',
+      one: 'Hent $count dyk',
+      zero: 'Vælg dyk',
+    );
+    return '$_temp0';
+  }
 }

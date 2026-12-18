@@ -54,10 +54,15 @@ void main() {
     );
     reader = FakeDiveComputerReader([nov12, nov09, sept]);
   });
-  tearDown(() => dir.delete(recursive: true));
+  // A save that is still running can recreate a file while the folder goes.
+  tearDown(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    if (dir.existsSync()) await dir.delete(recursive: true).catchError((_) => dir);
+  });
 
+  /// Reads with the dives the screen ticks, after [pick] changes them; with nothing ticked, leaves the list.
   Future<LoadDivesViewModel> load({
-    bool everything = false,
+    void Function(LoadDivesViewModel)? pick,
     void Function(LoadDivesViewModel)? onChange,
   }) async {
     final load = LoadDivesViewModel(
@@ -65,21 +70,28 @@ void main() {
       computers: DiveComputerRepository(store: store, diveLog: log, reader: reader),
     );
     addTearDown(load.dispose);
-    if (onChange != null) load.addListener(() => onChange(load));
-    await load.read(FakeDiveComputerReader.computer, everything: everything);
+    var answered = false;
+    load.addListener(() {
+      if (load.step == LoadStep.choose && !answered) {
+        answered = true;
+        pick?.call(load);
+        load.picked.isEmpty ? load.cancelPicks() : load.readPicked();
+      }
+      onChange?.call(load);
+    });
+    await load.read(FakeDiveComputerReader.computer);
     return load;
   }
 
-  test('saves new dives, completes the typed one, and the next load finds nothing', () async {
+  test('saves the ticked dives straight after reading, completes the typed one, and offers nothing twice', () async {
     await log.create(
       DiveDraft(divedAt: DateTime(2026, 9, 20, 13), maxDepthM: 15, siteName: 'Lillebælt', notes: 'crabs', buddies: [DiveBuddy(name: 'Mark')]),
     );
     final typed = log.entries.single.id;
 
     final first = await load();
-    expect(first.step, LoadStep.review);
-    expect(first.dives.map((d) => d.existingId), [null, null, typed]);
-    await first.save();
+    expect(first.listed, hasLength(3));
+    expect(first.step, LoadStep.saved);
     expect(first.addedIds, hasLength(2));
 
     final completed = log.entries.singleWhere((e) => e.id == typed);
@@ -94,57 +106,44 @@ void main() {
     expect(log.entries.every((e) => !e.isPending), isTrue);
 
     final again = await load();
-    expect((again.step, again.dives.length, again.readCount), (LoadStep.review, 0, 0));
-    // Reading from the very beginning doesn't offer the same dives twice either.
-    final everything = await load(everything: true);
-    expect((everything.dives.length, everything.readCount), (0, 3));
+    expect((again.inLog.length, again.picked.length, again.readCount), (3, 0, 0));
   });
 
-  test('a load broken off is repeated in full', () async {
+  test('reads only the dives picked, and next time ticks only newer ones', () async {
+    final first = await load(
+      pick: (l) => l
+        ..toggleAll()
+        ..togglePick(l.listed.last.id),
+    );
+    expect((first.readCount, first.addedIds.length), (1, 1));
+    expect(log.entries.single.localTime.month, 9);
+
+    final next = await load();
+    expect((next.inLog.length, next.picked.length), (1, 0));
+  });
+
+  test('a load broken off ticks the unread dives again', () async {
     reader.dropAfterPackets = 195;
     final broken = await load();
     expect((broken.step, broken.end), (LoadStep.review, ReadingEnd.interrupted));
     await broken.save();
     reader.dropAfterPackets = null;
     final again = await load();
-    expect(again.dives, hasLength(3 - broken.readCount));
+    expect(again.addedIds, hasLength(3 - broken.readCount));
   });
 
-  test('after stopping the very first load only newer dives are offered', () async {
-    reader.dives = [nov09, sept];
-    final first = await load(onChange: (l) => l.readCount == 1 ? l.stopReading() : null);
-    expect(first.end, ReadingEnd.stopped);
+  test('stopping halfway keeps what was read for review', () async {
+    final first = await load(onChange: (l) => l.readCount == 1 && l.step == LoadStep.reading ? l.stopReading() : null);
+    expect((first.step, first.end), (LoadStep.review, ReadingEnd.stopped));
     await first.save();
-    reader.dives = [nov12, nov09, sept];
-    final next = await load();
-    expect(next.dives.single.dive.start.hour, 12);
-  });
-
-  test('a skipped dive is not offered again by itself', () async {
-    final first = await load();
-    first.toggle(first.dives.first);
-    await first.save();
-    expect(log.entries, hasLength(2));
-    expect((await load()).dives, isEmpty);
-    expect((await load(everything: true)).dives, hasLength(1));
-  });
-
-  test('reading everything waits for the computer to come back in Bluetooth mode', () async {
-    final first = await load();
-    first.toggle(first.dives.first);
-    await first.save();
-    await first.readEverything();
-    expect(first.step, isNot(LoadStep.reading));
-    while (first.step != LoadStep.review) {
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    }
-    expect(first.dives, hasLength(1));
+    expect(log.entries, hasLength(first.readCount));
   });
 
   test('a new phone continues from the dives in the log', () async {
-    await (await load()).save();
+    await load();
     await store.delete('computers-anna');
-    expect((await load()).readCount, 0);
+    final next = await load();
+    expect((next.inLog.length, next.picked.length), (3, 0));
   });
 
   test('tells why there is nothing to load', () async {

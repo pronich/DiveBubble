@@ -2348,4 +2348,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String sitesInCountryLabel(String country) {
     return 'Sites : $country';
   }
+
+  @override
+  String get chooseDivesToLoadTitle => 'Quelles plongées charger ?';
+
+  @override
+  String get chooseDivesToLoadBody =>
+      'Les nouvelles plongées depuis le dernier chargement sont cochées. Celles déjà dans ton carnet sont indiquées.';
+
+  @override
+  String get inLogLabel => 'Dans le carnet';
+
+  @override
+  String get pickAllAction => 'Tout sélectionner';
+
+  @override
+  String get pickNoneAction => 'Tout désélectionner';
+
+  @override
+  String loadPickedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Charger $count plongées',
+      one: 'Charger $count plongée',
+      zero: 'Choisis des plongées',
+    );
+    return '$_temp0';
+  }
 }

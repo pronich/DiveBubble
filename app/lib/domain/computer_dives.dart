@@ -29,7 +29,10 @@ const _typedIn = Duration(minutes: 60);
 /// Leaves out dives the log already has and pairs the others with entries typed in by hand.
 List<NewComputerDive> newComputerDives(List<ComputerDive> dives, int serial, List<DiveLogEntry> log) {
   final ids = {for (final e in log) ?e.computerDiveId};
-  final charts = [for (final e in log) if (e.profileSamples.isNotEmpty) e];
+  final charts = [
+    for (final e in log)
+      if (e.profileSamples.isNotEmpty) e,
+  ];
   final fresh = [
     for (final d in dives)
       if (!ids.contains('${_prefix(serial)}${d.id}') && !charts.any((e) => isSameDive(d, e))) d,
@@ -39,7 +42,7 @@ List<NewComputerDive> newComputerDives(List<ComputerDive> dives, int serial, Lis
   final pairs = [
     for (final d in fresh)
       for (final e in log)
-        if (e.profileSamples.isEmpty && _apart(d, e) <= _typedIn) (dive: d, entry: e, apart: _apart(d, e)),
+        if (e.profileSamples.isEmpty && _apart(d.start, e) <= _typedIn) (dive: d, entry: e, apart: _apart(d.start, e)),
   ]..sort((a, b) => a.apart.compareTo(b.apart));
   final entryFor = <ComputerDive, String>{};
   for (final p in pairs) {
@@ -53,22 +56,31 @@ List<NewComputerDive> newComputerDives(List<ComputerDive> dives, int serial, Lis
 
 /// A dive the log already has with a chart: nearly the same start, or a start a little apart with a matching
 /// length and depth (from another computer on the same dive). Mirrors the server's SameDive.
-bool isSameDive(ComputerDive dive, DiveLogEntry entry) {
-  final gap = _apart(dive, entry);
+bool isSameDive(ComputerDive dive, DiveLogEntry entry) => _same(dive.start, dive.seconds, dive.maxDepth, entry);
+
+/// A dive in the computer's list that the log already has, so it isn't offered for loading.
+bool isListedInLog(ListedDive dive, int serial, List<DiveLogEntry> log) => log.any(
+  (e) =>
+      e.computerDiveId == '${_prefix(serial)}${dive.id}' ||
+      (e.profileSamples.isNotEmpty && _same(dive.start, dive.seconds, null, e)),
+);
+
+bool _same(DateTime start, int? seconds, double? depth, DiveLogEntry entry) {
+  final gap = _apart(start, entry);
   if (gap <= _sameDive) return true;
   final minutes = entry.durationMinutes;
-  if (gap > _otherComputer || minutes == null) return false;
-  if (gap >= Duration(seconds: min(dive.seconds, minutes * 60))) return false;
+  if (gap > _otherComputer || minutes == null || seconds == null) return false;
+  if (gap >= Duration(seconds: min(seconds, minutes * 60))) return false;
   bool near(double a, double b, double absolute, double share) => (a - b).abs() <= max(absolute, share * max(a, b));
-  if (!near(dive.seconds / 60, minutes.toDouble(), 5, 0.15)) return false;
-  final depth = entry.maxDepthM;
-  return depth == null || near(dive.maxDepth, depth, 2, 0.10);
+  if (!near(seconds / 60, minutes.toDouble(), 5, 0.15)) return false;
+  final logged = entry.maxDepthM;
+  return depth == null || logged == null || near(depth, logged, 2, 0.10);
 }
 
 /// Compares wall clocks, since the computer knows no time zone.
-Duration _apart(ComputerDive dive, DiveLogEntry entry) {
+Duration _apart(DateTime start, DiveLogEntry entry) {
   DateTime plain(DateTime t) => DateTime.utc(t.year, t.month, t.day, t.hour, t.minute, t.second);
-  return plain(dive.start).difference(plain(entry.localTime)).abs();
+  return plain(start).difference(plain(entry.localTime)).abs();
 }
 
 /// The newest logged dive of every computer, by serial number: on a new phone this is all there is to go by.
