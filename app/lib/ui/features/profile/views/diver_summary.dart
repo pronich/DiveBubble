@@ -4,7 +4,7 @@ import '../../../../domain/certification_level.dart';
 import '../../../../domain/entities/profile.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'buddy_chip.dart';
-import 'dive_log_detail_page.dart';
+import 'profile_overview_card.dart';
 
 /// Photo, name, city and languages at the top of a diver's page.
 class DiverHeader extends StatelessWidget {
@@ -19,10 +19,7 @@ class DiverHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final p = profile;
-    final place = [
-      if (p?.location?.isNotEmpty ?? false) p!.location!,
-      if (p?.languages.isNotEmpty ?? false) p!.languages,
-    ].join(' · ');
+    final place = p?.location ?? '';
     Widget avatar = BuddyAvatar(name: name, url: p?.avatarUrl, radius: 38);
     if (uploading) {
       avatar = Stack(
@@ -57,38 +54,102 @@ class DiverHeader extends StatelessWidget {
   }
 }
 
-/// Dive count, level and bio on a white card.
+/// Bio, then dive count and level as two equal tiles, then languages and member since: the layout from the first release.
 class DiverSummaryCard extends StatelessWidget {
-  const DiverSummaryCard({super.key, required this.diveCount, this.level, this.bio});
+  const DiverSummaryCard({super.key, required this.profile, required this.diveCount, this.onAddLevel});
 
+  final Profile profile;
   final int diveCount;
-  final String? level;
-  final String? bio;
+
+  /// Only on the diver's own profile: an empty level tile then invites adding one.
+  final VoidCallback? onAddLevel;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final text = bio?.trim() ?? '';
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: theme.colorScheme.surface, borderRadius: BorderRadius.circular(18)),
+    final bio = profile.bio?.trim() ?? '';
+    final level = profile.certificationLevel;
+    final hasLevel = level?.isNotEmpty ?? false;
+    final box = BoxDecoration(color: theme.colorScheme.surface, borderRadius: BorderRadius.circular(16));
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (bio.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: box,
+              child: Text(bio, style: theme.textTheme.bodyMedium?.copyWith(height: 1.5)),
+            ),
+            const SizedBox(height: 12),
+          ],
           Row(
             children: [
-              Expanded(child: DiveMetric('$diveCount', l10n.divesLabel)),
-              if (level?.isNotEmpty ?? false)
-                Expanded(flex: 2, child: DiveMetric(certificationLevelAbbreviation(level), l10n.level)),
+              Expanded(child: _StatTile(value: '$diveCount', label: l10n.divesLabel)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _StatTile(
+                  value: hasLevel ? certificationLevelAbbreviation(level) : (onAddLevel != null ? l10n.addCertificate : '—'),
+                  label: l10n.level,
+                  onTap: hasLevel ? null : onAddLevel,
+                ),
+              ),
             ],
           ),
-          if (text.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(text, style: theme.textTheme.bodyMedium?.copyWith(height: 1.5)),
-          ],
+          const SizedBox(height: 12),
+          DecoratedBox(
+            decoration: box,
+            child: Column(
+              children: [
+                ProfileInfoRow(label: l10n.languagesLabel, value: profile.languages.isNotEmpty ? profile.languages : '—'),
+                Divider(height: 1, color: theme.colorScheme.outlineVariant.withValues(alpha: .5)),
+                ProfileInfoRow(label: l10n.memberSinceLabel, value: '${profile.memberSince.year}'),
+              ],
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({required this.value, required this.label, this.onTap});
+
+  final String value;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+          child: Column(
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  style: onTap != null
+                      ? theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w600)
+                      : theme.textTheme.titleLarge?.copyWith(fontSize: 28, fontWeight: FontWeight.w600, height: 1.2),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(label, style: theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: theme.colorScheme.onSurfaceVariant)),
+            ],
+          ),
+        ),
       ),
     );
   }

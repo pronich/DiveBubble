@@ -68,7 +68,7 @@ class _BuddyPageState extends State<BuddyPage> {
           padding: const EdgeInsets.only(bottom: 24),
           children: [
             DiverHeader(name: name, profile: p),
-            if (p != null) DiverSummaryCard(diveCount: p.diveCount, level: p.certificationLevel, bio: p.bio),
+            if (p != null) DiverSummaryCard(profile: p, diveCount: p.diveCount),
             ..._together(context, l10n),
             ..._theirLog(context, l10n, name),
           ],

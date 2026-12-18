@@ -325,7 +325,11 @@ class _SignedInBody extends StatelessWidget {
           onAvatarTap: () => _showAvatarOptions(context),
           uploading: viewModel.isUploadingPhoto,
         ),
-        DiverSummaryCard(diveCount: viewModel.totalDiveCount, level: level, bio: profile.bio),
+        DiverSummaryCard(
+          profile: profile,
+          diveCount: viewModel.totalDiveCount,
+          onAddLevel: () => openUpdateLevel(context, viewModel),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: SizedBox(

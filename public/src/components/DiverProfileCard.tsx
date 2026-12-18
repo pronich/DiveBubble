@@ -29,11 +29,20 @@ const LEVEL_SHORT: Record<string, string> = {
   Instructor: "Instructor",
 };
 
-function Metric({ value, label }: { value: string; label: string }) {
+function Tile({ value, label }: { value: string; label: string }) {
   return (
-    <div>
-      <p className="font-serif text-2xl font-semibold leading-tight">{value}</p>
-      <p className="text-sm text-[#536985]">{label}</p>
+    <div className="rounded-2xl bg-white px-2 py-4 text-center text-[#0C1F3F] shadow-lg">
+      <p className="truncate text-2xl font-semibold leading-tight">{value}</p>
+      <p className="mt-0.5 text-sm text-[#536985]">{label}</p>
+    </div>
+  );
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 px-5 py-3.5">
+      <span className="text-[#536985]">{label}</span>
+      <span className="text-right font-semibold">{value}</span>
     </div>
   );
 }
@@ -70,7 +79,7 @@ export function DiverProfileCard({ id, onName }: { id: string; onName?: (name: s
     return <div className="h-72 animate-pulse rounded-2xl bg-white/10" aria-label="Loading" />;
   }
 
-  const place = [profile.location, profile.languages].filter(Boolean).join(" · ");
+  const place = profile.location;
   const lastDive = profile.lastDiveAt
     ? new Date(profile.lastDiveAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
     : undefined;
@@ -89,11 +98,18 @@ export function DiverProfileCard({ id, onName }: { id: string; onName?: (name: s
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-4 rounded-2xl bg-white p-5 text-[#0C1F3F] shadow-lg">
-        <Metric value={String(profile.diveCount ?? 0)} label="Dives" />
-        {profile.certificationLevel && <Metric value={LEVEL_SHORT[profile.certificationLevel] ?? profile.certificationLevel} label="Level" />}
-        {profile.maxDepthM != null && <Metric value={`${Math.round(profile.maxDepthM)} m`} label="Max depth" />}
-        {lastDive && <Metric value={lastDive} label="Last dive" />}
+      <div className="mt-5 grid grid-cols-2 gap-3">
+        <Tile value={String(profile.diveCount ?? 0)} label="Dives" />
+        <Tile
+          value={profile.certificationLevel ? (LEVEL_SHORT[profile.certificationLevel] ?? profile.certificationLevel) : "—"}
+          label="Level"
+        />
+      </div>
+
+      <div className="mt-3 divide-y divide-[#E3EAF4] overflow-hidden rounded-2xl bg-white text-[#0C1F3F]">
+        <InfoRow label="Languages" value={profile.languages || "—"} />
+        {profile.maxDepthM != null && <InfoRow label="Max depth" value={`${Math.round(profile.maxDepthM)} m`} />}
+        {lastDive && <InfoRow label="Last dive" value={lastDive} />}
       </div>
 
       {certifications.length > 0 && (
