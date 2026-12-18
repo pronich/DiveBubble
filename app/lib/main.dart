@@ -78,6 +78,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerDiveComputerLicense();
   await Firebase.initializeApp();
+  await TokenStorageService().forgetPreviousInstall();
   runApp(const MyApp());
 }
 
