@@ -2396,4 +2396,15 @@ class AppLocalizationsDa extends AppLocalizations {
   String blockBuddyBody(String name) {
     return '$name forsvinder fra dine buddies og kan ikke sende dig anmodninger eller foreslå dyk. Du kan fortryde det under Blokerede brugere.';
   }
+
+  @override
+  String specialtiesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count specialkurser',
+      one: '$count specialkursus',
+    );
+    return '$_temp0';
+  }
 }

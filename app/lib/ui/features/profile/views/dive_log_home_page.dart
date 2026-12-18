@@ -9,6 +9,7 @@ import '../../buddies/views/buddy_actions.dart';
 import '../../buddies/views/shared_dive_page.dart';
 import '../view_models/profile_view_model.dart';
 import 'buddy_chip.dart';
+import 'certifications_page.dart';
 import 'dive_log_actions.dart';
 import 'dive_log_list_page.dart';
 import 'dive_log_row.dart';
@@ -79,7 +80,11 @@ class DiveLogHomePage extends StatelessWidget {
           if (total > 0)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _StatsCard(total: total, stats: DiveLogStats.from(viewModel.diveLog)),
+              child: _StatsCard(
+                total: total,
+                stats: DiveLogStats.from(viewModel.diveLog),
+                onCards: signedIn ? () => openCertifications(context, viewModel) : null,
+              ),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
@@ -204,10 +209,13 @@ class _OfflineNotice extends StatelessWidget {
 }
 
 class _StatsCard extends StatelessWidget {
-  const _StatsCard({required this.total, required this.stats});
+  const _StatsCard({required this.total, required this.stats, this.onCards});
 
   final int total;
   final DiveLogStats stats;
+
+  /// Opens the diver's cards, for showing them at a dive center.
+  final VoidCallback? onCards;
 
   @override
   Widget build(BuildContext context) {
@@ -235,6 +243,14 @@ class _StatsCard extends StatelessWidget {
               Text('$total', style: theme.textTheme.displayLarge?.copyWith(fontSize: 58, height: 1, color: ink)),
               const SizedBox(width: 10),
               Text(l10n.diveWordPlural(total), style: theme.textTheme.bodyLarge?.copyWith(fontSize: 17, color: ink)),
+              const Spacer(),
+              if (onCards != null)
+                IconButton(
+                  tooltip: l10n.certificationsSectionTitle,
+                  onPressed: onCards,
+                  icon: Icon(Icons.badge_outlined, color: ink),
+                  style: IconButton.styleFrom(backgroundColor: ink.withValues(alpha: 0.12)),
+                ),
             ],
           ),
           if (items.isNotEmpty) ...[

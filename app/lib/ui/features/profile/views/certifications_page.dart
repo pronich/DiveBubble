@@ -7,7 +7,7 @@ import '../../../core/widgets/pick_image.dart';
 import '../view_models/profile_view_model.dart';
 import 'add_specialty_sheet.dart';
 import 'level_card.dart';
-import 'specialties_section.dart';
+import 'specialty_card.dart';
 import 'update_level_sheet.dart';
 
 String specialtyName(SpecialtyCertification s) =>
@@ -35,6 +35,9 @@ void openAddSpecialty(BuildContext context, ProfileViewModel viewModel) {
   );
 }
 
+void openCertifications(BuildContext context, ProfileViewModel viewModel) =>
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CertificationsPage(viewModel: viewModel)));
+
 /// Level and specialty cards with their numbers and photos, as a dive center would check them.
 class CertificationsPage extends StatefulWidget {
   const CertificationsPage({super.key, required this.viewModel});
@@ -46,8 +49,6 @@ class CertificationsPage extends StatefulWidget {
 }
 
 class _CertificationsPageState extends State<CertificationsPage> {
-  bool _expanded = false;
-
   ProfileViewModel get _vm => widget.viewModel;
 
   Future<void> _upload(Future<bool> Function(String path) send) async {
@@ -101,15 +102,19 @@ class _CertificationsPageState extends State<CertificationsPage> {
                       )
                     : null,
               ),
-              SpecialtiesSection(
-                specialties: _vm.specialties,
-                expanded: _expanded,
-                onToggle: (v) => setState(() => _expanded = v),
-                onAdd: () => openAddSpecialty(context, _vm),
-                onRemove: _vm.removeSpecialty,
-                onPhotoTap: (id) => _upload((path) => _vm.uploadSpecialtyPhoto(id, path)),
-                uploadingPhotoId: _vm.uploadingSpecialtyId,
-              ),
+              if (_vm.specialties.isEmpty)
+                AddSpecialtyCard(onTap: () => openAddSpecialty(context, _vm))
+              else
+                for (final s in _vm.specialties)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: SpecialtyCard(
+                      specialty: s,
+                      onRemove: () => _vm.removeSpecialty(s.id),
+                      onPhotoTap: () => _upload((path) => _vm.uploadSpecialtyPhoto(s.id, path)),
+                      isUploadingPhoto: _vm.uploadingSpecialtyId == s.id,
+                    ),
+                  ),
             ],
           );
         },

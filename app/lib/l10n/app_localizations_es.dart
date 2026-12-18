@@ -2413,4 +2413,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String blockBuddyBody(String name) {
     return '$name sale de tus buddies y no podrá enviarte solicitudes ni sugerirte inmersiones. Puedes deshacerlo en Usuarios bloqueados.';
   }
+
+  @override
+  String specialtiesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count especialidades',
+      one: '$count especialidad',
+    );
+    return '$_temp0';
+  }
 }

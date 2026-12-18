@@ -2397,4 +2397,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String blockBuddyBody(String name) {
     return '$name försvinner från dina buddies och kan inte skicka förfrågningar eller föreslå dyk. Du kan ångra det under Blockerade användare.';
   }
+
+  @override
+  String specialtiesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count specialkurser',
+      one: '$count specialkurs',
+    );
+    return '$_temp0';
+  }
 }

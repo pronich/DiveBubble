@@ -2418,4 +2418,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String blockBuddyBody(String name) {
     return '$name quitte tes buddies et ne peut plus t\'envoyer de demandes ni te suggérer de plongées. Tu peux annuler cela dans Utilisateurs bloqués.';
   }
+
+  @override
+  String specialtiesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spécialités',
+      one: '$count spécialité',
+    );
+    return '$_temp0';
+  }
 }

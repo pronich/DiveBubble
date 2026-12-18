@@ -4025,6 +4025,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} leaves your buddies and can\'t send you requests or suggest dives. You can undo this in Blocked users.'**
   String blockBuddyBody(String name);
+
+  /// No description provided for @specialtiesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} specialty} other{{count} specialties}}'**
+  String specialtiesCount(int count);
 }
 
 class _AppLocalizationsDelegate

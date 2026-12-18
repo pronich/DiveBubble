@@ -2411,4 +2411,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String blockBuddyBody(String name) {
     return '$name ist dann nicht mehr dein Buddy und kann dir keine Anfragen oder Tauchgänge mehr schicken. Rückgängig machen kannst du das unter Blockierte Nutzer.';
   }
+
+  @override
+  String specialtiesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Spezialkurse',
+      one: '$count Spezialkurs',
+    );
+    return '$_temp0';
+  }
 }

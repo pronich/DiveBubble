@@ -5,9 +5,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../ui/core/theme/app_colors.dart';
 import '../../../core/widgets/card_photo_picker.dart';
 
-const double kSpecialtyCardWidth = 220;
-
-/// Drawn from the existing AppColors palette (no new hexes) so the stack reads as distinct cards rather than a flat gray pile.
+/// Drawn from the existing AppColors palette (no new hexes) so the cards read as distinct rather than a flat gray pile.
 const Map<String, Color> _kSpecialtyColors = {
   'Enriched Air (Nitrox)': AppColors.success,
   'Deep Diver': AppColors.buttonPrimary,
@@ -32,7 +30,7 @@ class SpecialtyCard extends StatelessWidget {
   final SpecialtyCertification specialty;
   final VoidCallback? onRemove;
 
-  /// Same null-hides-the-affordance posture as onRemove — never rendered on a collapsed peeking sliver.
+  /// Null hides the photo button, like onRemove.
   final VoidCallback? onPhotoTap;
   final bool isUploadingPhoto;
 
@@ -45,8 +43,9 @@ class SpecialtyCard extends StatelessWidget {
     final color = colorForSpecialty(specialty.specialty);
 
     return Container(
-      width: kSpecialtyCardWidth,
-      padding: const EdgeInsets.all(14),
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 110),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(14)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

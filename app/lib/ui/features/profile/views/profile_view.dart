@@ -4,6 +4,7 @@ import '../../../../data/repositories/auth_repository.dart';
 import '../../../../data/repositories/profile_repository.dart';
 import '../../../../data/repositories/push_repository.dart';
 import '../../../../data/services/locale_controller.dart';
+import '../../../../domain/certification_level.dart';
 import '../../../../data/services/location_service.dart';
 import '../../../../domain/entities/profile.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -359,7 +360,7 @@ class _SignedInBody extends StatelessWidget {
     final level = profile.certificationLevel;
     final hasLevel = level?.isNotEmpty ?? false;
     final buddies = viewModel.buddies;
-    final certifications = CertificationsPage(viewModel: viewModel);
+    final specialties = viewModel.specialties.length;
 
     return ListView(
       padding: const EdgeInsets.only(top: 8, bottom: 24),
@@ -388,27 +389,18 @@ class _SignedInBody extends StatelessWidget {
           ),
         ),
         ProfileSection(
-          title: l10n.certificationsSectionTitle,
-          action: TextButton(
-            onPressed: () => hasLevel ? openAddSpecialty(context, viewModel) : openUpdateLevel(context, viewModel),
-            child: Text(l10n.add),
-          ),
           children: [
-            if (hasLevel)
-              ProfileRow(
-                title: level!,
-                subtitle: profile.certificationAgency,
-                onTap: () => _push(context, certifications),
-              )
-            else
-              ProfileRow(title: l10n.addLevelRow, onTap: () => openUpdateLevel(context, viewModel)),
-            for (final s in viewModel.specialties)
-              ProfileRow(title: specialtyName(s), subtitle: s.agency, onTap: () => _push(context, certifications)),
-          ],
-        ),
-        const SizedBox(height: 20),
-        ProfileSection(
-          children: [
+            ProfileRow(
+              icon: Icons.badge_outlined,
+              title: l10n.certificationsSectionTitle,
+              subtitle: hasLevel || specialties > 0
+                  ? [
+                      if (hasLevel) certificationLevelAbbreviation(level),
+                      if (specialties > 0) l10n.specialtiesCount(specialties),
+                    ].join(' · ')
+                  : l10n.addLevelRow,
+              onTap: () => openCertifications(context, viewModel),
+            ),
             ProfileRow(
               icon: Icons.people_outline,
               title: l10n.buddiesPageTitle,

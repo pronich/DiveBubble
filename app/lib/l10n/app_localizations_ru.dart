@@ -2445,4 +2445,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String blockBuddyBody(String name) {
     return '$name пропадёт из ваших бадди и не сможет присылать запросы и предлагать дайвы. Отменить можно в разделе «Заблокированные».';
   }
+
+  @override
+  String specialtiesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count специализации',
+      many: '$count специализаций',
+      few: '$count специализации',
+      one: '$count специализация',
+    );
+    return '$_temp0';
+  }
 }

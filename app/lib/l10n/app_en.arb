@@ -2962,5 +2962,13 @@
         "type": "String"
       }
     }
+  },
+  "specialtiesCount": "{count, plural, one{{count} specialty} other{{count} specialties}}",
+  "@specialtiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
