@@ -3015,7 +3015,7 @@ abstract class AppLocalizations {
   /// No description provided for @keepComputerNear.
   ///
   /// In en, this message translates to:
-  /// **'Keep the computer next to the phone. It takes about 10 seconds a dive.'**
+  /// **'Keep the computer next to the phone. It takes about 10 seconds per dive.'**
   String get keepComputerNear;
 
   /// No description provided for @firstLoadHint.
@@ -3873,7 +3873,7 @@ abstract class AppLocalizations {
   /// No description provided for @anotherComputerBody.
   ///
   /// In en, this message translates to:
-  /// **'Bluetooth works with Shearwater for now. For others, import a file from their app'**
+  /// **'Bluetooth works with Shearwater for now. Tell us yours, so we know which to add next'**
   String get anotherComputerBody;
 
   /// No description provided for @tellComputerTitle.
@@ -3881,12 +3881,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Which computer do you have?'**
   String get tellComputerTitle;
-
-  /// No description provided for @tellComputerBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Tell us, so we know which to add next'**
-  String get tellComputerBody;
 
   /// No description provided for @tellComputerHint.
   ///
@@ -3923,6 +3917,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A free account keeps them safe when you change phones, and lets you link dives with buddies, show your QR and share your profile.'**
   String get guestAccountBody;
+
+  /// No description provided for @importNeedsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Files are read on our server, so import needs the internet. Try again when you\'re online.'**
+  String get importNeedsConnection;
 }
 
 class _AppLocalizationsDelegate

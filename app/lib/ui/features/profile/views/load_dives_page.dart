@@ -136,14 +136,14 @@ class _Search extends StatelessWidget {
           children: [
             _Line(
               icon: Icons.insert_drive_file_outlined,
-              title: l10n.anotherComputerTitle,
-              body: l10n.anotherComputerBody,
+              title: l10n.importFileAction,
+              body: l10n.importFormatsSubtitle,
               onTap: () => onInstead(LoadInstead.file),
             ),
             _Line(
               icon: Icons.watch_outlined,
-              title: l10n.tellComputerTitle,
-              body: l10n.tellComputerBody,
+              title: l10n.anotherComputerTitle,
+              body: l10n.anotherComputerBody,
               onTap: onTellComputer,
             ),
             _Line(
@@ -341,7 +341,7 @@ class _Review extends StatelessWidget {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(
-                onPressed: () => load.read(load.computer!, everything: true),
+                onPressed: load.readEverything,
                 child: Text(l10n.checkAllDivesAction),
               ),
             ),

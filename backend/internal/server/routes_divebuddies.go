@@ -3,12 +3,14 @@ package server
 import (
 	"context"
 	"errors"
+	"log"
 	"net/http"
 	"time"
 
 	"divebubble_be/internal/auth"
 	"divebubble_be/internal/divelog"
 	"divebubble_be/internal/push"
+	"divebubble_be/internal/realtime"
 
 	"github.com/google/uuid"
 )
@@ -16,7 +18,18 @@ import (
 // maxSharedPoints keeps the public chart light; it only draws the shape of the dive.
 const maxSharedPoints = 240
 
-func registerDiveBuddyRoutes(mux *http.ServeMux, svc *divelog.Service, authIssuer *auth.TokenIssuer, pushSvc *push.Service) {
+func registerDiveBuddyRoutes(mux *http.ServeMux, svc *divelog.Service, authIssuer *auth.TokenIssuer, pushSvc *push.Service, publisher *realtime.Publisher) {
+	svc.OnChanged = func(ctx context.Context, userIDs ...uuid.UUID) {
+		ctx = context.WithoutCancel(ctx)
+		go func() {
+			for _, id := range userIDs {
+				// Only that diver may subscribe to their own "#id" channel.
+				if err := publisher.Publish(ctx, "diver:#"+id.String(), map[string]string{"event": "dive_log_changed"}); err != nil {
+					log.Printf("realtime: dive log change for %s: %v", id, err)
+				}
+			}
+		}()
+	}
 	svc.OnProposed = func(ctx context.Context, from uuid.UUID, e divelog.Entry, to []uuid.UUID) {
 		name := senderName(ctx, svc, from)
 		body := name + " tagged you on a dive. Add it to your log?"

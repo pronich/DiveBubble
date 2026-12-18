@@ -2302,13 +2302,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get anotherComputerBody =>
-      'Por ahora el Bluetooth solo funciona con Shearwater. Para otros, importa un archivo desde su app';
+      'Por Bluetooth, de momento solo Shearwater. Dinos cuál tienes para saber cuál añadir después';
 
   @override
   String get tellComputerTitle => '¿Qué ordenador tienes?';
-
-  @override
-  String get tellComputerBody => 'Cuéntanoslo para saber cuáles añadir después';
 
   @override
   String get tellComputerHint => 'p. ej. Suunto D5';
@@ -2337,4 +2334,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get guestAccountBody =>
       'Una cuenta gratis las conserva al cambiar de teléfono y te permite vincular inmersiones con tus buddies, mostrar tu QR y compartir tu perfil.';
+
+  @override
+  String get importNeedsConnection =>
+      'Sin conexión. Los archivos se leen en nuestro servidor, así que la importación necesita internet. Inténtalo cuando tengas conexión.';
 }

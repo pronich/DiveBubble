@@ -201,11 +201,15 @@ func TestSameDive(t *testing.T) {
 		"next dive after a surface break":  {dive(at(13, 30), 30, 60), false},
 		"starts close, much shorter":       {dive(at(12, 15), 30, 35), false},
 		"starts close, much shallower":     {dive(at(12, 15), 12, 62), false},
-		"another computer beyond 15 min":   {dive(at(12, 25), 30.5, 62), false},
+		"another computer 15 min off":      {dive(at(12, 21), 30.6, 60), true},
+		"another computer beyond 20 min":   {dive(at(12, 27), 30.5, 62), false},
 		"no length to compare, 10 min off": {DiveShape{Start: at(12, 16)}, false},
 	} {
 		if got := SameDive(oceanic, c.other); got != c.same {
 			t.Errorf("%s: SameDive = %v, want %v", name, got, c.same)
 		}
+	}
+	if SameDive(dive(at(12, 0), 6, 10), dive(at(12, 12), 6, 10)) {
+		t.Error("two 10 min dives 12 min apart don't overlap, so they are two dives")
 	}
 }

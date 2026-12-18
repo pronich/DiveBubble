@@ -21,6 +21,8 @@ type Service struct {
 	OnProposed func(ctx context.Context, from uuid.UUID, e Entry, to []uuid.UUID)
 	// OnBuddyRequested is told when a diver asks someone to be their buddy.
 	OnBuddyRequested func(ctx context.Context, from, to uuid.UUID)
+	// OnChanged is told whose dive log or buddies just changed because of someone else, so their open app can refresh.
+	OnChanged func(ctx context.Context, userIDs ...uuid.UUID)
 }
 
 func NewService(repo *Repository) *Service {
@@ -205,8 +207,8 @@ type DiveShape struct {
 const (
 	// Exports of one computer differ by seconds or a rounded minute.
 	sameClockWindow = 3 * time.Minute
-	// Two computers on one dive can disagree on the time by this much.
-	otherComputerWindow = 15 * time.Minute
+	// Two computers on one dive can disagree on the time by this much (a watch drifting for years).
+	otherComputerWindow = 20 * time.Minute
 )
 
 // SameDive is true for two records of one dive: nearly the same start, or a start a little apart with a matching
@@ -217,6 +219,10 @@ func SameDive(a, b DiveShape) bool {
 		return true
 	}
 	if gap > otherComputerWindow || a.DurationMinutes == nil || b.DurationMinutes == nil {
+		return false
+	}
+	// The two must overlap in time: a diver can't be on two dives at once.
+	if gap >= time.Duration(min(*a.DurationMinutes, *b.DurationMinutes))*time.Minute {
 		return false
 	}
 	near := func(x, y, absolute, share float64) bool {

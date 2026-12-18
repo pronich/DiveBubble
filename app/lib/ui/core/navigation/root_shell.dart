@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:centrifuge/centrifuge.dart' as centrifuge;
 import 'package:flutter/material.dart';
 
 import '../../../data/repositories/auth_repository.dart';
@@ -9,8 +12,10 @@ import '../../../data/repositories/profile_repository.dart';
 import '../../../data/repositories/push_repository.dart';
 import '../../../data/repositories/specialty_repository.dart';
 import '../../../data/services/locale_controller.dart';
+import '../../../data/services/realtime_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../features/buddies/dive_inbox.dart';
+import '../../features/buddies/views/shared_dive_page.dart';
 import '../../features/profile/views/dive_log_actions.dart';
 import '../../features/buddies/views/buddy_actions.dart';
 import '../../features/profile/view_models/profile_view_model.dart';
@@ -33,6 +38,7 @@ class RootShell extends StatefulWidget {
     required this.pushRepository,
     required this.localeController,
     required this.currentUserId,
+    required this.realtimeService,
   });
 
   final AuthRepository authRepository;
@@ -48,6 +54,7 @@ class RootShell extends StatefulWidget {
   final PushRepository pushRepository;
   final LocaleController localeController;
   final String currentUserId;
+  final RealtimeService realtimeService;
 
   @override
   State<RootShell> createState() => _RootShellState();
@@ -73,6 +80,7 @@ class _RootShellState extends State<RootShell> {
     // A guest's dives are on the phone from the start; a signed-in diver's open again when the profile loads.
     widget.diveLogRepository.open();
     widget.diveInbox.addListener(_openInbox);
+    _profileViewModel.addListener(_watchDiver);
     // A link that opened the app arrived before this screen existed.
     WidgetsBinding.instance.addPostFrameCallback((_) => _openInbox());
   }
@@ -80,7 +88,43 @@ class _RootShellState extends State<RootShell> {
   @override
   void dispose() {
     widget.diveInbox.removeListener(_openInbox);
+    _profileViewModel.removeListener(_watchDiver);
+    unawaited(_unwatchDiver());
     super.dispose();
+  }
+
+  String? _watchedDiver;
+  centrifuge.Subscription? _diverChannel;
+  StreamSubscription<centrifuge.PublicationEvent>? _diverEvents;
+
+  /// A buddy linking a dive, suggesting one or answering a request refreshes this phone straight away.
+  Future<void> _watchDiver() async {
+    final userId = _profileViewModel.userId;
+    if (userId == _watchedDiver) return;
+    await _unwatchDiver();
+    _watchedDiver = userId;
+    if (userId == null) return;
+    try {
+      final channel = await widget.realtimeService.subscribe('diver:#$userId');
+      if (_watchedDiver != userId || !mounted) return widget.realtimeService.unsubscribe(channel);
+      _diverChannel = channel;
+      _diverEvents = channel.publication.listen((_) {
+        _profileViewModel.load(quietly: true);
+        widget.diveBuddiesRepository.refreshQuietly();
+      });
+    } catch (e) {
+      // Without it the log still refreshes on pull and on return to the app.
+      debugPrint('realtime: could not watch the dive log: $e');
+    }
+  }
+
+  Future<void> _unwatchDiver() async {
+    _watchedDiver = null;
+    await _diverEvents?.cancel();
+    _diverEvents = null;
+    final channel = _diverChannel;
+    _diverChannel = null;
+    if (channel != null) await widget.realtimeService.unsubscribe(channel);
   }
 
   Future<bool> _signIn(String reason) async {
@@ -118,9 +162,16 @@ class _RootShellState extends State<RootShell> {
       case ImportDiveFile(:final path):
         setState(() => _index = 0);
         await importDiveFile(context, _profileViewModel, path);
-      case OpenProposals():
+      case OpenProposals(:final entryId):
         setState(() => _index = 0);
         await widget.diveBuddiesRepository.refreshQuietly();
+        final proposal = widget.diveBuddiesRepository.proposals.where((p) => p.dive.id == entryId).firstOrNull;
+        if (proposal == null || !mounted) return;
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => SharedDivePage(viewModel: _profileViewModel, dive: proposal.dive, proposalId: proposal.id),
+          ),
+        );
       case null:
         break;
     }

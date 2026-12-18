@@ -21,7 +21,10 @@ class OpenBuddies extends DiveInboxItem {
 
 /// A buddy suggested a dive.
 class OpenProposals extends DiveInboxItem {
-  const OpenProposals();
+  const OpenProposals({this.entryId});
+
+  /// The suggested dive, opened straight away when it's known.
+  final String? entryId;
 }
 
 /// A dive log file shared into the app from another one, such as Garmin Connect.

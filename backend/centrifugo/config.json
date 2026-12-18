@@ -1,6 +1,7 @@
 {
   "namespaces": [
-    { "name": "trip", "allow_subscribe_for_client": true }
+    { "name": "trip", "allow_subscribe_for_client": true },
+    { "name": "diver", "allow_user_limited_channels": true }
   ],
   "allowed_origins": ["*"]
 }

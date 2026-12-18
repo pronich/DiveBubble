@@ -2328,14 +2328,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get anotherComputerBody =>
-      'По Bluetooth пока только Shearwater. Для других импортируйте файл из их приложения';
+      'По Bluetooth пока только Shearwater. Расскажите, какой у вас, чтобы мы знали, что добавить дальше';
 
   @override
   String get tellComputerTitle => 'Какой у вас компьютер?';
-
-  @override
-  String get tellComputerBody =>
-      'Расскажите, чтобы мы знали, какие добавить дальше';
 
   @override
   String get tellComputerHint => 'Например, Suunto D5';
@@ -2366,4 +2362,8 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get guestAccountBody =>
       'Бесплатный аккаунт сохранит их при смене телефона, а ещё позволит связывать дайвы с бадди, показывать QR и делиться профилем.';
+
+  @override
+  String get importNeedsConnection =>
+      'Нет соединения. Файлы читаются на нашем сервере, поэтому для импорта нужен интернет. Попробуйте, когда будете онлайн.';
 }

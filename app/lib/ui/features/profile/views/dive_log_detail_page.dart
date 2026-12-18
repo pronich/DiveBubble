@@ -33,22 +33,33 @@ class DiveLogDetailPage extends StatelessWidget {
         final entry = viewModel.diveLog[index];
         final number = viewModel.diveNumberAt(index);
         return Scaffold(
-          body: CustomScrollView(
-            slivers: [
-              _DiveAppBar(
-                entry: entry,
-                header: _Header(entry: entry, number: number, onPhoto: entry.hasPhoto),
-                onShare: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => ShareDivePage(viewModel: viewModel, entry: entry, number: number)),
+          body: RefreshIndicator(
+            onRefresh: () => viewModel.load(quietly: true),
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                _DiveAppBar(
+                  entry: entry,
+                  header: _Header(entry: entry, number: number, onPhoto: entry.hasPhoto),
+                  onShare: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => ShareDivePage(viewModel: viewModel, entry: entry, number: number),
+                    ),
+                  ),
+                  onAddPhoto: () => _addPhoto(context),
+                  onEdit: () => _edit(context, entry),
                 ),
-                onAddPhoto: () => _addPhoto(context),
-                onEdit: () => _edit(context, entry),
-              ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(16, entry.hasPhoto ? 22 : 0, 16, 32 + MediaQuery.paddingOf(context).bottom),
-                sliver: SliverList.list(children: _content(context, entry, number)),
-              ),
-            ],
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    entry.hasPhoto ? 22 : 0,
+                    16,
+                    32 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  sliver: SliverList.list(children: _content(context, entry, number)),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -91,7 +102,9 @@ class DiveLogDetailPage extends StatelessWidget {
   Future<void> _edit(BuildContext context, DiveLogEntry entry) async {
     final navigator = Navigator.of(context);
     await navigator.push(
-      MaterialPageRoute(builder: (_) => AddEditDiveLogEntryPage(viewModel: viewModel, existing: entry)),
+      MaterialPageRoute(
+        builder: (_) => AddEditDiveLogEntryPage(viewModel: viewModel, existing: entry),
+      ),
     );
     if (navigator.mounted && !viewModel.diveLog.any((e) => e.id == entryId)) navigator.pop();
   }
@@ -124,7 +137,12 @@ class _DiveAppBar extends StatelessWidget {
         : Center(
             child: SizedBox.square(
               dimension: 44,
-              child: Material(color: Colors.white, shape: const CircleBorder(), clipBehavior: Clip.antiAlias, child: child),
+              child: Material(
+                color: Colors.white,
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: child,
+              ),
             ),
           );
 
@@ -172,9 +190,21 @@ class _DiveAppBar extends StatelessWidget {
             tooltip: l10n.addPhotoAction,
             onPressed: onAddPhoto,
           ),
-        onPicture(IconButton(icon: Icon(Icons.ios_share, color: ink), tooltip: l10n.shareDiveTitle, onPressed: onShare)),
+        onPicture(
+          IconButton(
+            icon: Icon(Icons.ios_share, color: ink),
+            tooltip: l10n.shareDiveTitle,
+            onPressed: onShare,
+          ),
+        ),
         if (photo) const SizedBox(width: 8),
-        onPicture(IconButton(icon: Icon(Icons.edit_outlined, color: ink), tooltip: l10n.editDiveTitle, onPressed: onEdit)),
+        onPicture(
+          IconButton(
+            icon: Icon(Icons.edit_outlined, color: ink),
+            tooltip: l10n.editDiveTitle,
+            onPressed: onEdit,
+          ),
+        ),
         SizedBox(width: photo ? 12 : 4),
       ],
     );
@@ -228,11 +258,9 @@ class _Header extends StatelessWidget {
     final site = entry.siteName?.trim() ?? '';
     final country = entry.country?.trim() ?? '';
     final title = site.isNotEmpty ? site : country;
-    final when = '${formatDiveDate(entry.localTime, l10n.localeName)}, '
-        '${MaterialLocalizations.of(context).formatTimeOfDay(
-          TimeOfDay.fromDateTime(entry.localTime),
-          alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-        )}';
+    final when =
+        '${formatDiveDate(entry.localTime, l10n.localeName)}, '
+        '${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(entry.localTime), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))}';
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -244,7 +272,8 @@ class _Header extends StatelessWidget {
         ],
         Text(
           title.isNotEmpty ? title : numberText,
-          style: theme.textTheme.titleLarge?.copyWith(fontSize: 28,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontSize: 28,
             height: 1.2,
             fontWeight: FontWeight.w700,
             color: onPhoto ? Colors.white : null,
@@ -363,8 +392,7 @@ class _Buddies extends StatelessWidget {
       for (final b in entry.buddies)
         if (b.userId == null) ...[
           if (!linkedNames.contains(b.name.toLowerCase())) BuddyChip(name: b.name),
-        ]
-        else if (!linked.contains(b.userId))
+        ] else if (!linked.contains(b.userId))
           BuddyChip(name: b.name, note: l10n.suggestedLabel),
     ];
     return Column(
@@ -390,7 +418,10 @@ class _Buddies extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: TextButton(
-              style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: Theme.of(context).colorScheme.error),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
               onPressed: () => _leave(context),
               child: Text(l10n.leaveDiveAction),
             ),

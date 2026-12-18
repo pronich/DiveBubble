@@ -627,13 +627,13 @@
   "savedOnThisPhoneTitle": "Guardado en este teléfono",
   "savedOnThisPhoneBody": "Sin cuenta, tus inmersiones se quedan solo aquí: no pasan a un teléfono nuevo y se pierden si borras la app. Inicia sesión para guardarlas en tu cuenta, es gratis.",
   "continueWithoutAccount": "Seguir sin cuenta",
-  "anotherComputerBody": "Por ahora el Bluetooth solo funciona con Shearwater. Para otros, importa un archivo desde su app",
+  "anotherComputerBody": "Por Bluetooth, de momento solo Shearwater. Dinos cuál tienes para saber cuál añadir después",
   "tellComputerTitle": "¿Qué ordenador tienes?",
-  "tellComputerBody": "Cuéntanoslo para saber cuáles añadir después",
   "tellComputerHint": "p. ej. Suunto D5",
   "tellComputerThanks": "¡Gracias! Nos ayuda a elegir qué ordenadores añadir después.",
   "sendAction": "Enviar",
   "guestDivesOnPhone": "{count, plural, one{1 inmersión está solo en este teléfono} other{{count} inmersiones están solo en este teléfono}}",
   "guestLogOnPhone": "Tu bitácora se queda en este teléfono",
-  "guestAccountBody": "Una cuenta gratis las conserva al cambiar de teléfono y te permite vincular inmersiones con tus buddies, mostrar tu QR y compartir tu perfil."
+  "guestAccountBody": "Una cuenta gratis las conserva al cambiar de teléfono y te permite vincular inmersiones con tus buddies, mostrar tu QR y compartir tu perfil.",
+  "importNeedsConnection": "Sin conexión. Los archivos se leen en nuestro servidor, así que la importación necesita internet. Inténtalo cuando tengas conexión."
 }

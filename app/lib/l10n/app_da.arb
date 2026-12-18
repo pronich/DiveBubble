@@ -627,13 +627,13 @@
   "savedOnThisPhoneTitle": "Gemt på denne telefon",
   "savedOnThisPhoneBody": "Uden konto bliver dine dyk kun her: De flytter ikke med til en ny telefon og forsvinder, hvis du sletter appen. Log ind for at gemme dem på din konto, det er gratis.",
   "continueWithoutAccount": "Fortsæt uden konto",
-  "anotherComputerBody": "Bluetooth virker indtil videre kun med Shearwater. For andre, importér en fil fra deres app",
+  "anotherComputerBody": "Bluetooth virker indtil videre kun med Shearwater. Fortæl os, hvilken du har, så vi ved, hvad vi skal tilføje",
   "tellComputerTitle": "Hvilken computer har du?",
-  "tellComputerBody": "Fortæl os det, så vi ved, hvilke vi skal tilføje",
   "tellComputerHint": "fx Suunto D5",
   "tellComputerThanks": "Tak! Det hjælper os med at vælge, hvilke computere vi tilføjer næste gang.",
   "sendAction": "Send",
   "guestDivesOnPhone": "{count, plural, one{1 dyk er kun på denne telefon} other{{count} dyk er kun på denne telefon}}",
   "guestLogOnPhone": "Din log bliver på denne telefon",
-  "guestAccountBody": "En gratis konto gemmer dem, når du skifter telefon, og lader dig forbinde dyk med buddies, vise din QR og dele din profil."
+  "guestAccountBody": "En gratis konto gemmer dem, når du skifter telefon, og lader dig forbinde dyk med buddies, vise din QR og dele din profil.",
+  "importNeedsConnection": "Ingen forbindelse. Filer læses på vores server, så import kræver internet. Prøv igen, når du er online."
 }

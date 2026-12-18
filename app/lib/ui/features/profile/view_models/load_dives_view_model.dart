@@ -50,6 +50,9 @@ class LoadDivesViewModel extends ChangeNotifier {
   String? _newestNextTime;
   bool _disposed = false;
 
+  /// The next read takes every dive: set by [readEverything] until the computer shows up again.
+  bool everythingNext = false;
+
   List<NewComputerDive> get chosen => [for (final d in dives) if (!skipped.contains(d)) d];
 
   Future<void> search() async {
@@ -61,6 +64,11 @@ class LoadDivesViewModel extends ChangeNotifier {
     _search = computers.reader.search().listen(
       (c) {
         _searchTimeout?.cancel();
+        // Back in Bluetooth mode after a load: carry on with reading everything.
+        if (everythingNext && c.deviceId == computer?.deviceId) {
+          unawaited(read(c, everything: true));
+          return;
+        }
         found = [...found, c];
         notifyListeners();
       },
@@ -91,9 +99,17 @@ class LoadDivesViewModel extends ChangeNotifier {
     await search?.cancel();
   }
 
+  /// The computer leaves Bluetooth mode after a load, so reading everything starts with a new search.
+  Future<void> readEverything() {
+    everythingNext = true;
+    return search();
+  }
+
   /// [everything] also reads dives that were loaded, skipped or deleted before.
   Future<void> read(FoundComputer from, {bool everything = false}) async {
     if (step == LoadStep.reading) return;
+    everything = everything || (everythingNext && from.deviceId == computer?.deviceId);
+    everythingNext = false;
     computer = from;
     step = LoadStep.reading;
     isConnected = false;

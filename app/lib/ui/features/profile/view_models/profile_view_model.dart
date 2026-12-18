@@ -83,6 +83,11 @@ class ProfileViewModel extends ChangeNotifier {
   /// The last load found no connection, so what's shown is the copy kept on the phone.
   bool get isOffline => _isOffline;
 
+  bool _importFailedOffline = false;
+
+  /// The last file import never reached the server, so it needs a connection, not a different file.
+  bool get importFailedOffline => _importFailedOffline;
+
   /// diveCount alone under-counts once anything's logged (most visibly after zeroing it out via "All my dives are logged").
   /// The name links and web pages show: the one chosen in privacy, or the first name.
   String get nameInLinks {
@@ -441,8 +446,10 @@ class ProfileViewModel extends ChangeNotifier {
       final wasEmpty = diveLog.isEmpty;
       final result = await _diveLogRepository!.importFile(filePath);
       if (wasEmpty && result.imported > 0) _justLoggedFirstEntry = true;
+      _importFailedOffline = false;
       return result;
     } catch (e) {
+      _importFailedOffline = isConnectionError(e);
       _error = friendlyError(e);
       return null;
     } finally {

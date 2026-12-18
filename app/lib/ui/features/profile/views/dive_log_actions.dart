@@ -141,7 +141,13 @@ Future<void> importDiveFile(BuildContext context, ProfileViewModel viewModel, St
 
   if (result == null) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.couldNotImport(viewModel.error ?? l10n.unknownError))),
+      SnackBar(
+        content: Text(
+          viewModel.importFailedOffline
+              ? l10n.importNeedsConnection
+              : l10n.couldNotImport(viewModel.error ?? l10n.unknownError),
+        ),
+      ),
     );
     return;
   }

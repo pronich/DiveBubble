@@ -25,6 +25,7 @@ func (s *Service) afterSave(ctx context.Context, e Entry) (Entry, error) {
 			return Entry{}, err
 		}
 		inGroup = others
+		s.changed(ctx, others...)
 	}
 
 	var tagged []uuid.UUID
@@ -65,6 +66,7 @@ func (s *Service) afterSave(ctx context.Context, e Entry) (Entry, error) {
 	if len(proposed) > 0 && s.OnProposed != nil {
 		s.OnProposed(ctx, e.UserID, e, proposed)
 	}
+	s.changed(ctx, proposed...)
 	return e, nil
 }
 
@@ -128,15 +130,32 @@ func (s *Service) RequestBuddy(ctx context.Context, userID, buddyID uuid.UUID) (
 	if err == nil && !accepted && s.OnBuddyRequested != nil {
 		s.OnBuddyRequested(ctx, userID, buddyID)
 	}
+	if err == nil {
+		s.changed(ctx, buddyID)
+	}
 	return accepted, err
 }
 
 func (s *Service) AcceptBuddy(ctx context.Context, userID, buddyID uuid.UUID) error {
-	return s.Repo.acceptBuddy(ctx, userID, buddyID)
+	err := s.Repo.acceptBuddy(ctx, userID, buddyID)
+	if err == nil {
+		s.changed(ctx, buddyID)
+	}
+	return err
 }
 
 func (s *Service) RemoveBuddy(ctx context.Context, userID, buddyID uuid.UUID) error {
-	return s.Repo.removeBuddy(ctx, userID, buddyID)
+	err := s.Repo.removeBuddy(ctx, userID, buddyID)
+	if err == nil {
+		s.changed(ctx, buddyID)
+	}
+	return err
+}
+
+func (s *Service) changed(ctx context.Context, userIDs ...uuid.UUID) {
+	if len(userIDs) > 0 && s.OnChanged != nil {
+		s.OnChanged(ctx, userIDs...)
+	}
 }
 
 func (s *Service) SharedEntries(ctx context.Context, userID, buddyID uuid.UUID) ([]SharedEntry, error) {

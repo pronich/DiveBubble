@@ -2251,7 +2251,7 @@
       }
     }
   },
-  "keepComputerNear": "Keep the computer next to the phone. It takes about 10 seconds a dive.",
+  "keepComputerNear": "Keep the computer next to the phone. It takes about 10 seconds per dive.",
   "firstLoadHint": "Newest dives come first, so you can stop at any time.",
   "stopReadingAction": "Stop",
   "newDivesCount": "{count, plural, =0{No new dives} one{{count} new dive} other{{count} new dives}}",
@@ -2902,9 +2902,8 @@
   "savedOnThisPhoneTitle": "Saved on this phone",
   "savedOnThisPhoneBody": "Without an account your dives stay only here: they won't move to a new phone and are gone if you delete the app. Sign in to keep them in your account, it's free.",
   "continueWithoutAccount": "Continue without an account",
-  "anotherComputerBody": "Bluetooth works with Shearwater for now. For others, import a file from their app",
+  "anotherComputerBody": "Bluetooth works with Shearwater for now. Tell us yours, so we know which to add next",
   "tellComputerTitle": "Which computer do you have?",
-  "tellComputerBody": "Tell us, so we know which to add next",
   "tellComputerHint": "e.g. Suunto D5",
   "tellComputerThanks": "Thanks! It helps us choose which computers to add next.",
   "sendAction": "Send",
@@ -2917,5 +2916,6 @@
     }
   },
   "guestLogOnPhone": "Your log stays on this phone",
-  "guestAccountBody": "A free account keeps them safe when you change phones, and lets you link dives with buddies, show your QR and share your profile."
+  "guestAccountBody": "A free account keeps them safe when you change phones, and lets you link dives with buddies, show your QR and share your profile.",
+  "importNeedsConnection": "No connection. Files are read on our server, so import needs the internet. Try again when you're online."
 }

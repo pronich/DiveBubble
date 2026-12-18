@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 )
@@ -59,7 +60,8 @@ func (s *Service) SendTemplate(ctx context.Context, to, templateAlias string, va
 	defer res.Body.Close()
 
 	if res.StatusCode >= 300 {
-		return fmt.Errorf("email: resend returned status %d", res.StatusCode)
+		detail, _ := io.ReadAll(io.LimitReader(res.Body, 512))
+		return fmt.Errorf("email: resend returned status %d: %s", res.StatusCode, detail)
 	}
 	return nil
 }

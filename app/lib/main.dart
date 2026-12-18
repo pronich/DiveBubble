@@ -393,7 +393,7 @@ class _MyAppState extends State<MyApp> {
   Future<void> _openTripFromPush(RemoteMessage message) async {
     switch (message.data['type']) {
       case 'dive_proposal':
-        return _diveInbox.post(const OpenProposals());
+        return _diveInbox.post(OpenProposals(entryId: message.data['entryId']));
       case 'dive_buddy_request':
         return _diveInbox.post(const OpenBuddies());
     }
@@ -471,6 +471,7 @@ class _MyAppState extends State<MyApp> {
             pushRepository: _pushRepository,
             localeController: _localeController,
             currentUserId: currentUserId,
+            realtimeService: _realtimeService,
           ),
         ),
       ),

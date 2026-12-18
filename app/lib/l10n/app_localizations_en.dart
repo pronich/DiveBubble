@@ -1728,7 +1728,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keepComputerNear =>
-      'Keep the computer next to the phone. It takes about 10 seconds a dive.';
+      'Keep the computer next to the phone. It takes about 10 seconds per dive.';
 
   @override
   String get firstLoadHint =>
@@ -2284,13 +2284,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get anotherComputerBody =>
-      'Bluetooth works with Shearwater for now. For others, import a file from their app';
+      'Bluetooth works with Shearwater for now. Tell us yours, so we know which to add next';
 
   @override
   String get tellComputerTitle => 'Which computer do you have?';
-
-  @override
-  String get tellComputerBody => 'Tell us, so we know which to add next';
 
   @override
   String get tellComputerHint => 'e.g. Suunto D5';
@@ -2319,4 +2316,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guestAccountBody =>
       'A free account keeps them safe when you change phones, and lets you link dives with buddies, show your QR and share your profile.';
+
+  @override
+  String get importNeedsConnection =>
+      'No connection. Files are read on our server, so import needs the internet. Try again when you\'re online.';
 }

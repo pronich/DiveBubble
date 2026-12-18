@@ -21,7 +21,7 @@ String _prefix(int serial) => 'shearwater:$serial:';
 const _sameDive = Duration(minutes: 3);
 
 // Two computers on one dive can disagree on the time by this much; length and depth must match then.
-const _otherComputer = Duration(minutes: 15);
+const _otherComputer = Duration(minutes: 20);
 
 // People round the time they type in from memory; the next dive rarely starts this soon.
 const _typedIn = Duration(minutes: 60);
@@ -58,6 +58,7 @@ bool isSameDive(ComputerDive dive, DiveLogEntry entry) {
   if (gap <= _sameDive) return true;
   final minutes = entry.durationMinutes;
   if (gap > _otherComputer || minutes == null) return false;
+  if (gap >= Duration(seconds: min(dive.seconds, minutes * 60))) return false;
   bool near(double a, double b, double absolute, double share) => (a - b).abs() <= max(absolute, share * max(a, b));
   if (!near(dive.seconds / 60, minutes.toDouble(), 5, 0.15)) return false;
   final depth = entry.maxDepthM;

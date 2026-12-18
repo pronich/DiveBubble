@@ -2285,14 +2285,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get anotherComputerBody =>
-      'Bluetooth virker indtil videre kun med Shearwater. For andre, importér en fil fra deres app';
+      'Bluetooth virker indtil videre kun med Shearwater. Fortæl os, hvilken du har, så vi ved, hvad vi skal tilføje';
 
   @override
   String get tellComputerTitle => 'Hvilken computer har du?';
-
-  @override
-  String get tellComputerBody =>
-      'Fortæl os det, så vi ved, hvilke vi skal tilføje';
 
   @override
   String get tellComputerHint => 'fx Suunto D5';
@@ -2321,4 +2317,8 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get guestAccountBody =>
       'En gratis konto gemmer dem, når du skifter telefon, og lader dig forbinde dyk med buddies, vise din QR og dele din profil.';
+
+  @override
+  String get importNeedsConnection =>
+      'Ingen forbindelse. Filer læses på vores server, så import kræver internet. Prøv igen, når du er online.';
 }

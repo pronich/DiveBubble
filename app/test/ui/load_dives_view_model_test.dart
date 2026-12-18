@@ -129,6 +129,18 @@ void main() {
     expect((await load(everything: true)).dives, hasLength(1));
   });
 
+  test('reading everything waits for the computer to come back in Bluetooth mode', () async {
+    final first = await load();
+    first.toggle(first.dives.first);
+    await first.save();
+    await first.readEverything();
+    expect(first.step, isNot(LoadStep.reading));
+    while (first.step != LoadStep.review) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(first.dives, hasLength(1));
+  });
+
   test('a new phone continues from the dives in the log', () async {
     await (await load()).save();
     await store.delete('computers-anna');
