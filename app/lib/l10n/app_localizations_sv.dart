@@ -2266,4 +2266,7 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get garminImportBody =>
       'Open the dive on connect.garmin.com in a browser, click the gear icon and choose Export Original. Then import the downloaded file here, or share it to DiveBubble from your phone.';
+
+  @override
+  String get openSourceLicenses => 'Open source licenses';
 }

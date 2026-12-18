@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introSubtitle =>
-      'Create dive trips, meet your buddies, and plan the logistics together.';
+      'A simple dive log. Load dives from your computer and link them with your buddies.';
 
   @override
   String get diveIn => 'Dive in';
@@ -2261,4 +2261,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get garminImportBody =>
       'Open the dive on connect.garmin.com in a browser, click the gear icon and choose Export Original. Then import the downloaded file here, or share it to DiveBubble from your phone.';
+
+  @override
+  String get openSourceLicenses => 'Open source licenses';
 }

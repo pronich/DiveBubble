@@ -114,10 +114,10 @@ abstract class AppLocalizations {
   /// **'DiveBubble'**
   String get appTitle;
 
-  /// Subtitle under the DiveBubble wordmark on the animated first-run intro screen.
+  /// Tagline on the intro screen and the About page.
   ///
   /// In en, this message translates to:
-  /// **'Create dive trips, meet your buddies, and plan the logistics together.'**
+  /// **'A simple dive log. Load dives from your computer and link them with your buddies.'**
   String get introSubtitle;
 
   /// Primary CTA button that opens the sign-in sheet — used on the intro screen and the guest Profile tab.
@@ -3833,6 +3833,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open the dive on connect.garmin.com in a browser, click the gear icon and choose Export Original. Then import the downloaded file here, or share it to DiveBubble from your phone.'**
   String get garminImportBody;
+
+  /// About page link to the licenses of libraries the app uses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source licenses'**
+  String get openSourceLicenses;
 }
 
 class _AppLocalizationsDelegate
