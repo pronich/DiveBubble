@@ -14,13 +14,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BuddyRequest {
 
- String get id; String get tripId; String get userId; DateTime get createdAt; int get joinedCount; bool get joined;// Whole-group size cap including the creator — sent by the backend rather than
-// hardcoded here, even though it's fixed today (see buddy.MaxMembers server-side).
- int get maxMembers;// Enriched server-side so the list is scannable at a glance with no per-row profile
-// fetch — see routes_buddy.go's toBuddyRequestResponse.
- String get creatorName; String? get creatorLevel; int get creatorDiveCount;// True when this group's own chat has a message the caller hasn't seen yet — distinct
-// from BuddyViewModel.hasAlert (a dissolved group you'd joined), this is about ordinary
-// new activity in a chat you're still part of.
+ String get id; String get tripId; String get userId; DateTime get createdAt; int get joinedCount; bool get joined;// Sent by the backend rather than hardcoded here, even though it's fixed today (buddy.MaxMembers server-side).
+ int get maxMembers;// Enriched server-side (routes_buddy.go's toBuddyRequestResponse) so the list needs no per-row profile fetch.
+ String get creatorName; String? get creatorLevel; int get creatorDiveCount;// Distinct from BuddyViewModel.hasAlert (a dissolved group you'd joined) — this is ordinary new activity in a chat you're still part of.
  bool get hasUnreadMessages;
 /// Create a copy of BuddyRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -232,17 +228,13 @@ class _BuddyRequest implements BuddyRequest {
 @override final  DateTime createdAt;
 @override@JsonKey() final  int joinedCount;
 @override@JsonKey() final  bool joined;
-// Whole-group size cap including the creator — sent by the backend rather than
-// hardcoded here, even though it's fixed today (see buddy.MaxMembers server-side).
+// Sent by the backend rather than hardcoded here, even though it's fixed today (buddy.MaxMembers server-side).
 @override@JsonKey() final  int maxMembers;
-// Enriched server-side so the list is scannable at a glance with no per-row profile
-// fetch — see routes_buddy.go's toBuddyRequestResponse.
+// Enriched server-side (routes_buddy.go's toBuddyRequestResponse) so the list needs no per-row profile fetch.
 @override@JsonKey() final  String creatorName;
 @override final  String? creatorLevel;
 @override@JsonKey() final  int creatorDiveCount;
-// True when this group's own chat has a message the caller hasn't seen yet — distinct
-// from BuddyViewModel.hasAlert (a dissolved group you'd joined), this is about ordinary
-// new activity in a chat you're still part of.
+// Distinct from BuddyViewModel.hasAlert (a dissolved group you'd joined) — this is ordinary new activity in a chat you're still part of.
 @override@JsonKey() final  bool hasUnreadMessages;
 
 /// Create a copy of BuddyRequest

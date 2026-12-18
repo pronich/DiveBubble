@@ -14,31 +14,15 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ChatMessage {
 
- String get id; String get tripId; String get userId; String get body; DateTime get createdAt;// True only when this specific sender is an actual member of the trip's dive center —
-// not just "this trip was organized by a dive center" (see ChatView._MessageRow, which
-// used to apply the "Name | Dive Center" label to every non-own message regardless).
- bool get isDiveCenterStaff;// Diver-armed "@DiveCenter" flag on this specific message — see ChatView's mention
-// chip. Only ever true on a business trip; Stage 2 push will gate staff notifications
-// on it instead of pushing every message.
- bool get mentionsDiveCenter;// 'user' for a normal message; a system kind (e.g. 'feedback_prompt') renders as a
-// centered row instead of a bubble — see ChatView's _SystemMessageRow.
- String get kind;// Per-viewer: has the current user already submitted feedback for this trip? Only
-// meaningful when kind is 'feedback_prompt'.
- bool get feedbackProvided;// Up to 9 (server-enforced too), mixed image/video/pdf — `body` doubles as a shared
-// caption when both are present. See ChatAttachment for the pending/upload-in-flight shape.
- List<ChatAttachment> get attachments;// Optimistic local echo, shown the instant "send" is tapped and replaced once the server
-// confirms it (see ChatViewModel.send/uploadAndSend) — never true for a message that came
-// from the REST list or realtime.
- bool get isPending;// Id of the message this one replies to, if any — the client resolves it against the
-// already-loaded message list rather than the server denormalizing sender/body onto every
-// reply (see ChatViewModel).
- String? get replyToId;// Non-null means this message was deleted — body/attachment are already blanked by the
-// server by the time this is set (see backend's toMessageResponse), so the bubble just
-// renders a placeholder instead of trying to hide real content client-side.
- DateTime? get deletedAt;// Keyed by emoji, fixed 8-emoji set (see chat_view.dart's _reactionEmojis) — empty when
-// nobody's reacted. A realtime "reaction_update" event patches only the Count half of each
-// entry in place (see ChatViewModel._applyReactionUpdate); ReactedByMe only ever changes via
-// this viewer's own PUT/DELETE .../reaction call.
+ String get id; String get tripId; String get userId; String get body; DateTime get createdAt;// True only when this sender is an actual dive-center member, not just "this trip was organized by a dive center".
+ bool get isDiveCenterStaff;// Diver-armed "@DiveCenter" flag on this message, business trips only; Stage 2 push will gate staff notifications on it instead of pushing every message.
+ bool get mentionsDiveCenter;// 'user' for a normal message; a system kind like 'feedback_prompt' renders as a centered row instead of a bubble.
+ String get kind;// Per-viewer; only meaningful when kind is 'feedback_prompt'.
+ bool get feedbackProvided;// `body` doubles as a shared caption when attachments are also present.
+ List<ChatAttachment> get attachments;// Optimistic local echo shown the instant "send" is tapped, replaced once the server confirms it; never true for a message from the REST list or realtime.
+ bool get isPending;// The client resolves this against the already-loaded message list rather than the server denormalizing sender/body onto every reply.
+ String? get replyToId;// Non-null means deleted — body/attachment are already blanked server-side by the time this is set, so the bubble just renders a placeholder.
+ DateTime? get deletedAt;// Keyed by emoji; a realtime "reaction_update" event patches only each entry's count in place, while reactedByMe only ever changes via this viewer's own PUT/DELETE call.
  Map<String, ChatReaction> get reactions;
 /// Create a copy of ChatMessage
 /// with the given fields replaced by the non-null parameter values.
@@ -252,52 +236,32 @@ class _ChatMessage implements ChatMessage {
 @override final  String userId;
 @override final  String body;
 @override final  DateTime createdAt;
-// True only when this specific sender is an actual member of the trip's dive center —
-// not just "this trip was organized by a dive center" (see ChatView._MessageRow, which
-// used to apply the "Name | Dive Center" label to every non-own message regardless).
+// True only when this sender is an actual dive-center member, not just "this trip was organized by a dive center".
 @override@JsonKey() final  bool isDiveCenterStaff;
-// Diver-armed "@DiveCenter" flag on this specific message — see ChatView's mention
-// chip. Only ever true on a business trip; Stage 2 push will gate staff notifications
-// on it instead of pushing every message.
+// Diver-armed "@DiveCenter" flag on this message, business trips only; Stage 2 push will gate staff notifications on it instead of pushing every message.
 @override@JsonKey() final  bool mentionsDiveCenter;
-// 'user' for a normal message; a system kind (e.g. 'feedback_prompt') renders as a
-// centered row instead of a bubble — see ChatView's _SystemMessageRow.
+// 'user' for a normal message; a system kind like 'feedback_prompt' renders as a centered row instead of a bubble.
 @override@JsonKey() final  String kind;
-// Per-viewer: has the current user already submitted feedback for this trip? Only
-// meaningful when kind is 'feedback_prompt'.
+// Per-viewer; only meaningful when kind is 'feedback_prompt'.
 @override@JsonKey() final  bool feedbackProvided;
-// Up to 9 (server-enforced too), mixed image/video/pdf — `body` doubles as a shared
-// caption when both are present. See ChatAttachment for the pending/upload-in-flight shape.
+// `body` doubles as a shared caption when attachments are also present.
  final  List<ChatAttachment> _attachments;
-// Up to 9 (server-enforced too), mixed image/video/pdf — `body` doubles as a shared
-// caption when both are present. See ChatAttachment for the pending/upload-in-flight shape.
+// `body` doubles as a shared caption when attachments are also present.
 @override@JsonKey() List<ChatAttachment> get attachments {
   if (_attachments is EqualUnmodifiableListView) return _attachments;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_attachments);
 }
 
-// Optimistic local echo, shown the instant "send" is tapped and replaced once the server
-// confirms it (see ChatViewModel.send/uploadAndSend) — never true for a message that came
-// from the REST list or realtime.
+// Optimistic local echo shown the instant "send" is tapped, replaced once the server confirms it; never true for a message from the REST list or realtime.
 @override@JsonKey() final  bool isPending;
-// Id of the message this one replies to, if any — the client resolves it against the
-// already-loaded message list rather than the server denormalizing sender/body onto every
-// reply (see ChatViewModel).
+// The client resolves this against the already-loaded message list rather than the server denormalizing sender/body onto every reply.
 @override final  String? replyToId;
-// Non-null means this message was deleted — body/attachment are already blanked by the
-// server by the time this is set (see backend's toMessageResponse), so the bubble just
-// renders a placeholder instead of trying to hide real content client-side.
+// Non-null means deleted — body/attachment are already blanked server-side by the time this is set, so the bubble just renders a placeholder.
 @override final  DateTime? deletedAt;
-// Keyed by emoji, fixed 8-emoji set (see chat_view.dart's _reactionEmojis) — empty when
-// nobody's reacted. A realtime "reaction_update" event patches only the Count half of each
-// entry in place (see ChatViewModel._applyReactionUpdate); ReactedByMe only ever changes via
-// this viewer's own PUT/DELETE .../reaction call.
+// Keyed by emoji; a realtime "reaction_update" event patches only each entry's count in place, while reactedByMe only ever changes via this viewer's own PUT/DELETE call.
  final  Map<String, ChatReaction> _reactions;
-// Keyed by emoji, fixed 8-emoji set (see chat_view.dart's _reactionEmojis) — empty when
-// nobody's reacted. A realtime "reaction_update" event patches only the Count half of each
-// entry in place (see ChatViewModel._applyReactionUpdate); ReactedByMe only ever changes via
-// this viewer's own PUT/DELETE .../reaction call.
+// Keyed by emoji; a realtime "reaction_update" event patches only each entry's count in place, while reactedByMe only ever changes via this viewer's own PUT/DELETE call.
 @override@JsonKey() Map<String, ChatReaction> get reactions {
   if (_reactions is EqualUnmodifiableMapView) return _reactions;
   // ignore: implicit_dynamic_type

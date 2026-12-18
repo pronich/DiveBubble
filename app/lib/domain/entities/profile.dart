@@ -19,5 +19,9 @@ abstract class Profile with _$Profile {
     @Default('') String languages,
     required DateTime memberSince,
     @Default(false) bool isProductObserver,
+    @Default('buddies') String profileVisibility,
+    @Default('private') String logVisibility,
+    String? linkName,
+    @Default('') String nameInLinks,
   }) = _Profile;
 }

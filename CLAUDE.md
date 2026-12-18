@@ -161,6 +161,10 @@ phone's setting; dark tokens (`AppColorsDark`) come from the dive log mockups. U
   sends a request the other side confirms; tagging a buddy from the list sends a `dive_proposals`
   suggestion they take or decline. `GET /shared-dives/{id}` (no auth, notes left out) feeds the web
   page `public/src/app/d/[id]`.
+- **Profile privacy and sharing**: `users.profile_visibility` (buddies | link), `log_visibility` (private |
+  buddies, opens a diver's whole log to accepted buddies, notes never) and `link_name` (name on links and web
+  pages, defaults to the first name). `GET /public-profiles/{id}` (no auth) feeds `public/src/app/u/[id]`.
+  Dive share card (`share_dive_page.dart`): 4:5 PNG over the photo or the depth chart, buddy names off by default.
 - **Strings during the dive log work**: add new ones to `app_en.arb` only; the other six
   languages are translated together before release.
 

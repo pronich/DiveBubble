@@ -10,6 +10,7 @@ import '../../profile/views/dive_log_detail_page.dart';
 import 'add_buddy_page.dart';
 import 'buddies_page.dart';
 import 'buddy_page.dart';
+import 'share_profile_page.dart';
 import 'dive_qr_page.dart';
 import 'shared_dive_page.dart';
 
@@ -23,6 +24,9 @@ Future<void> openDiveQr(BuildContext context, ProfileViewModel viewModel, {Strin
 Future<void> openBuddies(BuildContext context, ProfileViewModel viewModel) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => BuddiesPage(viewModel: viewModel)));
 
+Future<void> openMyBuddyCode(BuildContext context, ProfileViewModel viewModel) =>
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ShareProfilePage(viewModel: viewModel)));
+
 Future<void> openBuddy(BuildContext context, ProfileViewModel viewModel, {required String userId, required String name}) =>
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => BuddyPage(viewModel: viewModel, userId: userId, name: name)),
@@ -33,7 +37,7 @@ SharedDive sharedDiveOf(ProfileViewModel viewModel, DiveLogEntry e, String group
   id: e.id,
   groupId: groupId,
   userId: viewModel.userId ?? '',
-  name: viewModel.profile?.displayName ?? '',
+  name: viewModel.nameInLinks,
   divedAt: e.divedAt,
   utcOffsetMinutes: e.utcOffsetMinutes,
   country: e.country,

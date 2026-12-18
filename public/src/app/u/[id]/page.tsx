@@ -1,8 +1,9 @@
-import Image from "next/image";
 import type { Metadata } from "next";
 import { BubbleBackground } from "@/components/BubbleBackground";
 import { AppQrCode } from "@/components/AppQrCode";
 import { StoreBadge } from "@/components/StoreBadge";
+import { BuddyInviteText } from "@/components/BuddyInviteText";
+import { DiverProfileCard } from "@/components/DiverProfileCard";
 import { APP_LINKS_LIVE, APP_STORE_URL, GOOGLE_PLAY_URL } from "@/config/appLaunch";
 
 export const metadata: Metadata = {
@@ -10,18 +11,16 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-// A diver's buddy code opened without the app; the public profile page comes later, so this only points to the app.
-export default function BuddyInvitePage() {
+// A diver's profile link opened without the app: their profile if they opened it, and a way to get the app.
+export default async function BuddyInvitePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   return (
     <>
       <BubbleBackground />
       <main className="relative flex flex-1 items-center justify-center px-6 py-20">
         <div className="flex w-full max-w-sm flex-col items-center text-center">
-          <Image src="/images/logo.png" alt="" width={72} height={72} className="rounded-2xl shadow-lg" />
-          <h1 className="mt-6 font-serif text-3xl font-semibold">Let&apos;s be dive buddies</h1>
-          <p className="mt-3 text-white/75">
-            Install DiveBubble and open this link again to add each other and link the dives you do together.
-          </p>
+          <DiverProfileCard id={id} />
+          <BuddyInviteText id={id} />
 
           <div className="mt-10 hidden flex-col items-center gap-3 md:flex">
             <div className="rounded-2xl bg-white p-3">

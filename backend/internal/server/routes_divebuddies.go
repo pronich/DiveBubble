@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"strings"
 	"time"
 
 	"divebubble_be/internal/auth"
@@ -53,14 +52,6 @@ func senderName(ctx context.Context, svc *divelog.Service, id uuid.UUID) string 
 	return "A buddy"
 }
 
-// firstName keeps surnames off pages anyone with the link can open.
-func firstName(name string) string {
-	if f := strings.Fields(name); len(f) > 0 {
-		return f[0]
-	}
-	return ""
-}
-
 type sharedDiveResponse struct {
 	ID               uuid.UUID    `json:"id"`
 	GroupID          uuid.UUID    `json:"groupId"`
@@ -103,7 +94,7 @@ func handleGetSharedDive(svc *divelog.Service) http.HandlerFunc {
 			writeDiveLogError(w, err)
 			return
 		}
-		writeJSON(w, http.StatusOK, toSharedDive(e, firstName(name)))
+		writeJSON(w, http.StatusOK, toSharedDive(e, name))
 	}
 }
 
@@ -248,7 +239,7 @@ func handleRemoveDiveBuddy(svc *divelog.Service) func(http.ResponseWriter, *http
 }
 
 type sharedWithBuddyResponse struct {
-	MyEntryID uuid.UUID            `json:"myEntryId"`
+	MyEntryID *uuid.UUID           `json:"myEntryId,omitempty"`
 	Dive      diveLogEntryResponse `json:"dive"`
 }
 
@@ -268,7 +259,10 @@ func handleListSharedDives(svc *divelog.Service) func(http.ResponseWriter, *http
 			dive := toDiveLogEntryResponse(s.Entry)
 			// Notes and the names they typed stay theirs.
 			dive.Notes, dive.Buddies = nil, nil
-			out[i] = sharedWithBuddyResponse{MyEntryID: s.MyEntryID, Dive: dive}
+			out[i] = sharedWithBuddyResponse{Dive: dive}
+			if s.MyEntryID.Valid {
+				out[i].MyEntryID = &s.MyEntryID.UUID
+			}
 		}
 		writeJSON(w, http.StatusOK, out)
 	}

@@ -40,6 +40,9 @@ class ProfileRepository {
     String? certificationAgency,
     String? certificationNumber,
     String? languages,
+    String? profileVisibility,
+    String? logVisibility,
+    String? linkName,
   }) async {
     final apiModel = await _service.updateProfile(
       displayName: displayName,
@@ -51,6 +54,9 @@ class ProfileRepository {
       certificationAgency: certificationAgency,
       certificationNumber: certificationNumber,
       languages: languages,
+      profileVisibility: profileVisibility,
+      logVisibility: logVisibility,
+      linkName: linkName,
     );
     return _remember(apiModel);
   }

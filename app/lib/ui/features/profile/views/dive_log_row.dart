@@ -17,8 +17,10 @@ class DiveLogRow extends StatelessWidget {
   });
 
   final DiveLogEntry entry;
-  final int diveNumber;
-  final VoidCallback onTap;
+
+  /// Null for someone else's dive, which has no number in this log.
+  final int? diveNumber;
+  final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
   /// Null outside multi-select, where the number tile shows instead of a checkbox.
@@ -29,9 +31,13 @@ class DiveLogRow extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
-    final secondary = theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, fontSize: 13);
+    final secondary = theme.textTheme.bodySmall?.copyWith(
+      color: scheme.onSurfaceVariant,
+      fontSize: 13,
+    );
     final details = [
-      if (entry.durationMinutes != null) l10n.minutesShort(entry.durationMinutes!),
+      if (entry.durationMinutes != null)
+        l10n.minutesShort(entry.durationMinutes!),
       if (entry.minTemperatureC != null) '${entry.minTemperatureC!.round()}°C',
     ].join(' · ');
 
@@ -42,7 +48,9 @@ class DiveLogRow extends StatelessWidget {
         onLongPress: onLongPress,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: scheme.outlineVariant))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+          ),
           child: Row(
             children: [
               SizedBox.square(
@@ -51,7 +59,12 @@ class DiveLogRow extends StatelessWidget {
                     ? entry.hasPhoto
                           ? _PhotoTile(entry: entry, number: diveNumber)
                           : _NumberTile(number: diveNumber)
-                    : Center(child: Checkbox(value: selected, onChanged: (_) => onTap())),
+                    : Center(
+                        child: Checkbox(
+                          value: selected,
+                          onChanged: (_) => onTap?.call(),
+                        ),
+                      ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -63,13 +76,19 @@ class DiveLogRow extends StatelessWidget {
                       children: [
                         Text(
                           formatDiveDate(entry.localTime, l10n.localeName),
-                          style: theme.textTheme.titleSmall?.copyWith(fontSize: 15),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontSize: 15,
+                          ),
                         ),
                         if (entry.isPending)
                           Icon(
-                            entry.syncError == null ? Icons.cloud_upload_outlined : Icons.cloud_off_outlined,
+                            entry.syncError == null
+                                ? Icons.cloud_upload_outlined
+                                : Icons.cloud_off_outlined,
                             size: 16,
-                            color: entry.syncError == null ? scheme.onSurfaceVariant : scheme.error,
+                            color: entry.syncError == null
+                                ? scheme.onSurfaceVariant
+                                : scheme.error,
                             semanticLabel: entry.syncError == null
                                 ? l10n.waitingToUpload
                                 : l10n.diveNotUploaded(entry.syncError!),
@@ -78,9 +97,17 @@ class DiveLogRow extends StatelessWidget {
                     ),
                     if (entry.locationText != null) ...[
                       const SizedBox(height: 2),
-                      Text(entry.locationText!, maxLines: 1, overflow: TextOverflow.ellipsis, style: secondary),
+                      Text(
+                        entry.locationText!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: secondary,
+                      ),
                     ],
-                    if (details.isNotEmpty) ...[const SizedBox(height: 2), Text(details, style: secondary)],
+                    if (details.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(details, style: secondary),
+                    ],
                   ],
                 ),
               ),
@@ -103,7 +130,7 @@ class _PhotoTile extends StatelessWidget {
   const _PhotoTile({required this.entry, required this.number});
 
   final DiveLogEntry entry;
-  final int number;
+  final int? number;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
@@ -112,22 +139,26 @@ class _PhotoTile extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         DivePhoto(entry: entry, decodeWidth: 120),
-        Align(
-          alignment: Alignment.bottomLeft,
-          child: Container(
-            margin: const EdgeInsets.all(4),
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-            decoration: BoxDecoration(
-              // Fixed colours: the label sits on a photo, not on the theme's surface.
-              color: const Color(0xFF061F4A).withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              '$number',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Colors.white, letterSpacing: 0),
+        if (number != null)
+          Align(
+            alignment: Alignment.bottomLeft,
+            child: Container(
+              margin: const EdgeInsets.all(4),
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+              decoration: BoxDecoration(
+                // Fixed colours: the label sits on a photo, not on the theme's surface.
+                color: const Color(0xFF061F4A).withValues(alpha: 0.85),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                '$number',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Colors.white,
+                  letterSpacing: 0,
+                ),
+              ),
             ),
           ),
-        ),
       ],
     ),
   );
@@ -136,7 +167,7 @@ class _PhotoTile extends StatelessWidget {
 class _NumberTile extends StatelessWidget {
   const _NumberTile({required this.number});
 
-  final int number;
+  final int? number;
 
   @override
   Widget build(BuildContext context) {
@@ -148,13 +179,21 @@ class _NumberTile extends StatelessWidget {
         color: theme.colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          '$number',
-          style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onPrimaryContainer, fontSize: 15),
-        ),
-      ),
+      child: number == null
+          ? Icon(
+              Icons.scuba_diving_outlined,
+              color: theme.colorScheme.onPrimaryContainer,
+            )
+          : FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$number',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: theme.colorScheme.onPrimaryContainer,
+                  fontSize: 15,
+                ),
+              ),
+            ),
     );
   }
 }

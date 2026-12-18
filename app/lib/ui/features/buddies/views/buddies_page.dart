@@ -9,7 +9,7 @@ import '../../../core/widgets/empty_state_view.dart';
 import '../../profile/view_models/profile_view_model.dart';
 import '../../profile/views/buddy_chip.dart';
 import 'buddy_actions.dart';
-import 'my_buddy_code_page.dart';
+import 'share_profile_page.dart';
 
 /// Everyone the diver dives with: requests first, then people they dived with, then the rest.
 class BuddiesPage extends StatefulWidget {
@@ -39,7 +39,7 @@ class _BuddiesPageState extends State<BuddiesPage> {
             icon: const Icon(Icons.add),
             label: Text(l10n.addToListAction),
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => MyBuddyCodePage(viewModel: widget.viewModel)),
+              MaterialPageRoute(builder: (_) => ShareProfilePage(viewModel: widget.viewModel)),
             ),
           ),
           const SizedBox(width: 8),
@@ -131,7 +131,7 @@ class _BuddiesPageState extends State<BuddiesPage> {
                   onPressed: () => shareText(
                     context,
                     l10n.inviteMessage(
-                      profileLink(widget.viewModel.userId ?? '', widget.viewModel.profile?.displayName ?? ''),
+                      profileLink(widget.viewModel.userId ?? '', widget.viewModel.nameInLinks),
                     ),
                   ),
                   child: Text(l10n.inviteAction),

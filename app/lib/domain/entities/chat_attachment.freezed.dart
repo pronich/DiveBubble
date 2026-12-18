@@ -14,13 +14,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ChatAttachment {
 
-// Null only for a pending item still uploading (see localPath/isUploaded below) — every
-// attachment that came from the REST list or realtime always has this set.
+// Null only for a pending item still uploading; always set once it came from the REST list or realtime.
  String? get url; String get type;// 'image' | 'video' | 'pdf'
  String? get filename; int? get sizeBytes;// Video only.
- int? get durationSeconds;// Set only on a pending item, before url exists — lets the bubble render the picked file
-// immediately (thumbnail/filename) while the upload is in flight. Mirrors what
-// ChatMessage.localAttachmentPath used to do for the single-attachment case.
+ int? get durationSeconds;// Set only on a pending item, before url exists — lets the bubble render the picked file immediately while the upload is in flight.
  String? get localPath;// False only for a pending item whose upload hasn't completed yet.
  bool get isUploaded;
 /// Create a copy of ChatAttachment
@@ -223,8 +220,7 @@ class _ChatAttachment implements ChatAttachment {
   const _ChatAttachment({this.url, required this.type, this.filename, this.sizeBytes, this.durationSeconds, this.localPath, this.isUploaded = true});
   
 
-// Null only for a pending item still uploading (see localPath/isUploaded below) — every
-// attachment that came from the REST list or realtime always has this set.
+// Null only for a pending item still uploading; always set once it came from the REST list or realtime.
 @override final  String? url;
 @override final  String type;
 // 'image' | 'video' | 'pdf'
@@ -232,9 +228,7 @@ class _ChatAttachment implements ChatAttachment {
 @override final  int? sizeBytes;
 // Video only.
 @override final  int? durationSeconds;
-// Set only on a pending item, before url exists — lets the bubble render the picked file
-// immediately (thumbnail/filename) while the upload is in flight. Mirrors what
-// ChatMessage.localAttachmentPath used to do for the single-attachment case.
+// Set only on a pending item, before url exists — lets the bubble render the picked file immediately while the upload is in flight.
 @override final  String? localPath;
 // False only for a pending item whose upload hasn't completed yet.
 @override@JsonKey() final  bool isUploaded;

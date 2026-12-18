@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { API_URL } from "@/lib/constants";
+
+type Certification = { name: string; agency?: string };
+
+type WebProfile = {
+  name: string;
+  visible: boolean;
+  avatarUrl?: string;
+  location?: string;
+  languages?: string;
+  certificationLevel?: string;
+  certificationAgency?: string;
+  certifications?: Certification[];
+  diveCount?: number;
+  maxDepthM?: number;
+  lastDiveAt?: string;
+};
+
+function Metric({ value, label, wide }: { value: string; label: string; wide?: boolean }) {
+  return (
+    <div className={wide ? "col-span-2" : undefined}>
+      <p className="font-serif text-2xl font-semibold leading-tight">{value}</p>
+      <p className="text-sm text-[#536985]">{label}</p>
+    </div>
+  );
+}
+
+function Avatar({ profile }: { profile: WebProfile }) {
+  if (profile.avatarUrl) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={profile.avatarUrl} alt="" className="h-[76px] w-[76px] flex-none rounded-full object-cover" />;
+  }
+  return (
+    <span className="flex h-[76px] w-[76px] flex-none items-center justify-center rounded-full bg-[#1F7A63] text-3xl font-semibold text-white">
+      {profile.name.charAt(0).toUpperCase() || "?"}
+    </span>
+  );
+}
+
+// Fetched in the browser; the server sends only the name unless the diver opened their profile to link holders.
+export function DiverProfileCard({ id, onName }: { id: string; onName?: (name: string) => void }) {
+  const [profile, setProfile] = useState<WebProfile | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    fetch(`${API_URL}/public-profiles/${encodeURIComponent(id)}`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+      .then((p: WebProfile) => {
+        setProfile(p);
+        onName?.(p.name);
+      })
+      .catch(() => setFailed(true));
+  }, [id, onName]);
+
+  if (failed || (profile && !profile.visible)) return null;
+  if (!profile) {
+    return <div className="h-72 animate-pulse rounded-2xl bg-white/10" aria-label="Loading" />;
+  }
+
+  const place = [profile.location, profile.languages].filter(Boolean).join(" · ");
+  const lastDive = profile.lastDiveAt
+    ? new Date(profile.lastDiveAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    : undefined;
+  const certifications: Certification[] = [
+    ...(profile.certificationLevel ? [{ name: profile.certificationLevel, agency: profile.certificationAgency }] : []),
+    ...(profile.certifications ?? []),
+  ];
+
+  return (
+    <section className="text-left">
+      <div className="flex items-center gap-4">
+        <Avatar profile={profile} />
+        <div>
+          <h1 className="text-3xl font-bold leading-tight">{profile.name}</h1>
+          {place && <p className="mt-1 text-white/75">{place}</p>}
+        </div>
+      </div>
+
+      <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-4 rounded-2xl bg-white p-5 text-[#0C1F3F] shadow-lg">
+        {profile.certificationLevel && <Metric value={profile.certificationLevel} label="Level" wide />}
+        <Metric value={String(profile.diveCount ?? 0)} label="Dives" />
+        {profile.maxDepthM != null && <Metric value={`${Math.round(profile.maxDepthM)} m`} label="Max depth" />}
+        {lastDive && <Metric value={lastDive} label="Last dive" />}
+      </div>
+
+      {certifications.length > 0 && (
+        <>
+          <h2 className="mt-6 text-lg font-semibold">Certifications</h2>
+          <ul className="mt-2 divide-y divide-[#E3EAF4] overflow-hidden rounded-2xl bg-white text-[#0C1F3F]">
+            {certifications.map((c, i) => (
+              <li key={i} className="px-5 py-3">
+                <p className="font-semibold">{c.name}</p>
+                {c.agency && <p className="text-sm text-[#536985]">{c.agency}</p>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className="mt-4 text-sm text-white/60">Shared by the diver. DiveBubble doesn&apos;t verify it.</p>
+    </section>
+  );
+}

@@ -137,11 +137,12 @@ class DiveProposal {
 class DiveWithBuddy {
   const DiveWithBuddy({required this.myEntryId, required this.dive});
 
-  final String myEntryId;
+  /// Null for a dive from the buddy's open log that the diver wasn't on.
+  final String? myEntryId;
   final DiveLogEntry dive;
 
   factory DiveWithBuddy.fromJson(Map<String, dynamic> json) => DiveWithBuddy(
-    myEntryId: json['myEntryId'] as String,
+    myEntryId: json['myEntryId'] as String?,
     dive: DiveLogEntry.fromJson(json['dive'] as Map<String, dynamic>),
   );
 }

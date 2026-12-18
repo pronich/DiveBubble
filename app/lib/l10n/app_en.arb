@@ -2732,5 +2732,168 @@
   "suggestedLabel": "Suggested",
   "@suggestedLabel": {
     "description": "Chip note for a buddy who has not taken the dive yet."
+  },
+  "showProfileAction": "Show profile",
+  "@showProfileAction": {
+    "description": "Button on the profile that opens the profile QR and link."
+  },
+  "addLevelRow": "Add your level",
+  "@addLevelRow": {
+    "description": "Certifications row when no level is set."
+  },
+  "gearItemsCount": "{count, plural, =0{Nothing added yet} =1{1 item} other{{count} items}}",
+  "@gearItemsCount": {
+    "description": "Subtitle of the Gear row on the profile.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "privacyTitle": "Who sees what",
+  "@privacyTitle": {
+    "description": "Title of the privacy page and its row on the profile."
+  },
+  "privacyRowSubtitle": "Profile, log and name in links",
+  "@privacyRowSubtitle": {
+    "description": "Subtitle of the privacy row."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings page and its row on the profile."
+  },
+  "settingsRowSubtitle": "Language, notifications, account",
+  "@settingsRowSubtitle": {
+    "description": "Subtitle of the settings row."
+  },
+  "privacyProfileSection": "My profile",
+  "@privacyProfileSection": {
+    "description": "Privacy section about the profile."
+  },
+  "privacyBuddiesOption": "Buddies",
+  "@privacyBuddiesOption": {
+    "description": "Privacy option: buddies."
+  },
+  "privacyProfileBuddiesHint": "Everyone in your buddy list",
+  "@privacyProfileBuddiesHint": {
+    "description": "Under the Buddies option for the profile."
+  },
+  "privacyAnyoneWithLink": "Anyone with the link",
+  "@privacyAnyoneWithLink": {
+    "description": "Privacy option: anyone with the profile link, also in a browser."
+  },
+  "privacyAnyoneWithLinkHint": "Handy for showing a dive center",
+  "@privacyAnyoneWithLinkHint": {
+    "description": "Under the Anyone with the link option."
+  },
+  "privacyLogSection": "My log",
+  "@privacyLogSection": {
+    "description": "Privacy section about the dive log."
+  },
+  "privacyOnlyMe": "Only me",
+  "@privacyOnlyMe": {
+    "description": "Privacy option: only the diver."
+  },
+  "privacyOnlyMeHint": "Buddies see only the dives you did together",
+  "@privacyOnlyMeHint": {
+    "description": "Under Only me for the log."
+  },
+  "privacyLogBuddiesHint": "All my dives, without notes",
+  "@privacyLogBuddiesHint": {
+    "description": "Under Buddies for the log."
+  },
+  "linkNameLabel": "Name in links",
+  "@linkNameLabel": {
+    "description": "Label of the name shown on links and web pages."
+  },
+  "linkNameHint": "People you give a link or a QR see it in a browser. A nickname works too.",
+  "@linkNameHint": {
+    "description": "Hint under the name in links."
+  },
+  "couldNotSave": "Couldn't save. Check the connection and try again.",
+  "@couldNotSave": {
+    "description": "A setting failed to save."
+  },
+  "openInBrowserTitle": "Open in a browser",
+  "@openInBrowserTitle": {
+    "description": "Switch on Show profile: the profile link opens in a browser."
+  },
+  "openInBrowserSubtitle": "To show your profile to a dive center",
+  "@openInBrowserSubtitle": {
+    "description": "Under Open in a browser."
+  },
+  "browserShowsTitle": "What a browser shows",
+  "@browserShowsTitle": {
+    "description": "Heading on Show profile."
+  },
+  "browserShowsProfile": "Name from links, city, languages, level, certifications, dive count, max depth and last dive date. Your log and certificate numbers stay hidden.",
+  "@browserShowsProfile": {
+    "description": "What the web profile shows when open."
+  },
+  "browserShowsName": "Only the name from links and an invitation to install the app.",
+  "@browserShowsName": {
+    "description": "What the web profile shows when closed."
+  },
+  "seeHowItLooks": "See how it looks",
+  "@seeHowItLooks": {
+    "description": "Opens the profile link in a browser."
+  },
+  "buddyLogSection": "{name}'s log",
+  "@buddyLogSection": {
+    "description": "Heading over a buddy's open log on their page.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareDiveTitle": "Share dive",
+  "@shareDiveTitle": {
+    "description": "Title of the share card page and tooltip of its button."
+  },
+  "shareCardPhoto": "Photo",
+  "@shareCardPhoto": {
+    "description": "Share card style: over the photo."
+  },
+  "shareCardChart": "Chart",
+  "@shareCardChart": {
+    "description": "Share card style: over the depth chart."
+  },
+  "buddyNamesOnCard": "Buddy names on the card",
+  "@buddyNamesOnCard": {
+    "description": "Switch on the share card page."
+  },
+  "hiddenByDefault": "Hidden by default",
+  "@hiddenByDefault": {
+    "description": "Under the buddy names switch."
+  },
+  "shareImageAction": "Share image",
+  "@shareImageAction": {
+    "description": "Shares the dive card picture."
+  },
+  "divedTogetherShowQr": "Dived together? Show QR",
+  "@divedTogetherShowQr": {
+    "description": "Link from the share card page to the dive QR."
+  },
+  "cardDepthLabel": "depth",
+  "@cardDepthLabel": {
+    "description": "Label under max depth on the share card."
+  },
+  "cardTimeLabel": "time",
+  "@cardTimeLabel": {
+    "description": "Label under dive time on the share card."
+  },
+  "cardWaterLabel": "water",
+  "@cardWaterLabel": {
+    "description": "Label under water temperature on the share card."
+  },
+  "cardTogether": "Together: {names}",
+  "@cardTogether": {
+    "description": "Buddy names on the share card.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
   }
 }

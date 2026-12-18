@@ -20,6 +20,10 @@ abstract class ProfileApiModel with _$ProfileApiModel {
     @Default('') String languages,
     required DateTime memberSince,
     @Default(false) bool isProductObserver,
+    @Default('buddies') String profileVisibility,
+    @Default('private') String logVisibility,
+    String? linkName,
+    @Default('') String nameInLinks,
   }) = _ProfileApiModel;
 
   factory ProfileApiModel.fromJson(Map<String, dynamic> json) =>

@@ -17,5 +17,9 @@ extension ProfileApiMapper on ProfileApiModel {
         languages: languages,
         memberSince: memberSince,
         isProductObserver: isProductObserver,
+        profileVisibility: profileVisibility,
+        logVisibility: logVisibility,
+        linkName: linkName,
+        nameInLinks: nameInLinks,
       );
 }

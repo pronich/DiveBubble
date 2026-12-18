@@ -3599,6 +3599,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggested'**
   String get suggestedLabel;
+
+  /// Button on the profile that opens the profile QR and link.
+  ///
+  /// In en, this message translates to:
+  /// **'Show profile'**
+  String get showProfileAction;
+
+  /// Certifications row when no level is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your level'**
+  String get addLevelRow;
+
+  /// Subtitle of the Gear row on the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing added yet} =1{1 item} other{{count} items}}'**
+  String gearItemsCount(int count);
+
+  /// Title of the privacy page and its row on the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees what'**
+  String get privacyTitle;
+
+  /// Subtitle of the privacy row.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile, log and name in links'**
+  String get privacyRowSubtitle;
+
+  /// Title of the settings page and its row on the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Subtitle of the settings row.
+  ///
+  /// In en, this message translates to:
+  /// **'Language, notifications, account'**
+  String get settingsRowSubtitle;
+
+  /// Privacy section about the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get privacyProfileSection;
+
+  /// Privacy option: buddies.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies'**
+  String get privacyBuddiesOption;
+
+  /// Under the Buddies option for the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in your buddy list'**
+  String get privacyProfileBuddiesHint;
+
+  /// Privacy option: anyone with the profile link, also in a browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link'**
+  String get privacyAnyoneWithLink;
+
+  /// Under the Anyone with the link option.
+  ///
+  /// In en, this message translates to:
+  /// **'Handy for showing a dive center'**
+  String get privacyAnyoneWithLinkHint;
+
+  /// Privacy section about the dive log.
+  ///
+  /// In en, this message translates to:
+  /// **'My log'**
+  String get privacyLogSection;
+
+  /// Privacy option: only the diver.
+  ///
+  /// In en, this message translates to:
+  /// **'Only me'**
+  String get privacyOnlyMe;
+
+  /// Under Only me for the log.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies see only the dives you did together'**
+  String get privacyOnlyMeHint;
+
+  /// Under Buddies for the log.
+  ///
+  /// In en, this message translates to:
+  /// **'All my dives, without notes'**
+  String get privacyLogBuddiesHint;
+
+  /// Label of the name shown on links and web pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in links'**
+  String get linkNameLabel;
+
+  /// Hint under the name in links.
+  ///
+  /// In en, this message translates to:
+  /// **'People you give a link or a QR see it in a browser. A nickname works too.'**
+  String get linkNameHint;
+
+  /// A setting failed to save.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Check the connection and try again.'**
+  String get couldNotSave;
+
+  /// Switch on Show profile: the profile link opens in a browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in a browser'**
+  String get openInBrowserTitle;
+
+  /// Under Open in a browser.
+  ///
+  /// In en, this message translates to:
+  /// **'To show your profile to a dive center'**
+  String get openInBrowserSubtitle;
+
+  /// Heading on Show profile.
+  ///
+  /// In en, this message translates to:
+  /// **'What a browser shows'**
+  String get browserShowsTitle;
+
+  /// What the web profile shows when open.
+  ///
+  /// In en, this message translates to:
+  /// **'Name from links, city, languages, level, certifications, dive count, max depth and last dive date. Your log and certificate numbers stay hidden.'**
+  String get browserShowsProfile;
+
+  /// What the web profile shows when closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the name from links and an invitation to install the app.'**
+  String get browserShowsName;
+
+  /// Opens the profile link in a browser.
+  ///
+  /// In en, this message translates to:
+  /// **'See how it looks'**
+  String get seeHowItLooks;
+
+  /// Heading over a buddy's open log on their page.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s log'**
+  String buddyLogSection(String name);
+
+  /// Title of the share card page and tooltip of its button.
+  ///
+  /// In en, this message translates to:
+  /// **'Share dive'**
+  String get shareDiveTitle;
+
+  /// Share card style: over the photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get shareCardPhoto;
+
+  /// Share card style: over the depth chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart'**
+  String get shareCardChart;
+
+  /// Switch on the share card page.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy names on the card'**
+  String get buddyNamesOnCard;
+
+  /// Under the buddy names switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden by default'**
+  String get hiddenByDefault;
+
+  /// Shares the dive card picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Share image'**
+  String get shareImageAction;
+
+  /// Link from the share card page to the dive QR.
+  ///
+  /// In en, this message translates to:
+  /// **'Dived together? Show QR'**
+  String get divedTogetherShowQr;
+
+  /// Label under max depth on the share card.
+  ///
+  /// In en, this message translates to:
+  /// **'depth'**
+  String get cardDepthLabel;
+
+  /// Label under dive time on the share card.
+  ///
+  /// In en, this message translates to:
+  /// **'time'**
+  String get cardTimeLabel;
+
+  /// Label under water temperature on the share card.
+  ///
+  /// In en, this message translates to:
+  /// **'water'**
+  String get cardWaterLabel;
+
+  /// Buddy names on the share card.
+  ///
+  /// In en, this message translates to:
+  /// **'Together: {names}'**
+  String cardTogether(String names);
 }
 
 class _AppLocalizationsDelegate

@@ -14,6 +14,7 @@ import '../../../../data/repositories/specialty_repository.dart';
 import '../../../../data/services/auth_required_exception.dart';
 import '../../../../domain/computer_dives.dart';
 import '../../../../domain/entities/dive_buddies.dart';
+import '../../../../domain/dive_links.dart';
 import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../domain/entities/gear_ownership.dart';
 import '../../../../domain/entities/profile.dart';
@@ -64,6 +65,12 @@ class ProfileViewModel extends ChangeNotifier {
   bool get isOffline => _isOffline;
 
   /// diveCount alone under-counts once anything's logged (most visibly after zeroing it out via "All my dives are logged").
+  /// The name links and web pages show: the one chosen in privacy, or the first name.
+  String get nameInLinks {
+    final chosen = _profile?.nameInLinks.trim() ?? '';
+    return chosen.isNotEmpty ? chosen : firstNameOf(_profile?.displayName ?? '');
+  }
+
   int get totalDiveCount => (_profile?.diveCount ?? 0) + diveLog.length;
 
   /// Unlogged dives are assumed to come before the log, so the newest dive's number matches the total shown above the list.
@@ -204,6 +211,32 @@ class ProfileViewModel extends ChangeNotifier {
       return true;
     } catch (e) {
       _error = friendlyError(e);
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Who sees the profile and the log, and the name links show; null leaves a setting as it is.
+  Future<bool> updatePrivacy({String? profileVisibility, String? logVisibility, String? linkName}) async {
+    final before = _profile;
+    if (before != null) {
+      _profile = before.copyWith(
+        profileVisibility: profileVisibility ?? before.profileVisibility,
+        logVisibility: logVisibility ?? before.logVisibility,
+      );
+      notifyListeners();
+    }
+    try {
+      _profile = await _repository.updateProfile(
+        profileVisibility: profileVisibility,
+        logVisibility: logVisibility,
+        linkName: linkName,
+      );
+      notifyListeners();
+      return true;
+    } catch (_) {
+      // No _error here: it would swap the whole profile for an error screen; the caller shows a snackbar.
+      _profile = before;
       notifyListeners();
       return false;
     }

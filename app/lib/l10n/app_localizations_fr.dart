@@ -2139,4 +2139,132 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get suggestedLabel => 'Suggested';
+
+  @override
+  String get showProfileAction => 'Show profile';
+
+  @override
+  String get addLevelRow => 'Add your level';
+
+  @override
+  String gearItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+      zero: 'Nothing added yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get privacyTitle => 'Who sees what';
+
+  @override
+  String get privacyRowSubtitle => 'Profile, log and name in links';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsRowSubtitle => 'Language, notifications, account';
+
+  @override
+  String get privacyProfileSection => 'My profile';
+
+  @override
+  String get privacyBuddiesOption => 'Buddies';
+
+  @override
+  String get privacyProfileBuddiesHint => 'Everyone in your buddy list';
+
+  @override
+  String get privacyAnyoneWithLink => 'Anyone with the link';
+
+  @override
+  String get privacyAnyoneWithLinkHint => 'Handy for showing a dive center';
+
+  @override
+  String get privacyLogSection => 'My log';
+
+  @override
+  String get privacyOnlyMe => 'Only me';
+
+  @override
+  String get privacyOnlyMeHint => 'Buddies see only the dives you did together';
+
+  @override
+  String get privacyLogBuddiesHint => 'All my dives, without notes';
+
+  @override
+  String get linkNameLabel => 'Name in links';
+
+  @override
+  String get linkNameHint =>
+      'People you give a link or a QR see it in a browser. A nickname works too.';
+
+  @override
+  String get couldNotSave =>
+      'Couldn\'t save. Check the connection and try again.';
+
+  @override
+  String get openInBrowserTitle => 'Open in a browser';
+
+  @override
+  String get openInBrowserSubtitle => 'To show your profile to a dive center';
+
+  @override
+  String get browserShowsTitle => 'What a browser shows';
+
+  @override
+  String get browserShowsProfile =>
+      'Name from links, city, languages, level, certifications, dive count, max depth and last dive date. Your log and certificate numbers stay hidden.';
+
+  @override
+  String get browserShowsName =>
+      'Only the name from links and an invitation to install the app.';
+
+  @override
+  String get seeHowItLooks => 'See how it looks';
+
+  @override
+  String buddyLogSection(String name) {
+    return '$name\'s log';
+  }
+
+  @override
+  String get shareDiveTitle => 'Share dive';
+
+  @override
+  String get shareCardPhoto => 'Photo';
+
+  @override
+  String get shareCardChart => 'Chart';
+
+  @override
+  String get buddyNamesOnCard => 'Buddy names on the card';
+
+  @override
+  String get hiddenByDefault => 'Hidden by default';
+
+  @override
+  String get shareImageAction => 'Share image';
+
+  @override
+  String get divedTogetherShowQr => 'Dived together? Show QR';
+
+  @override
+  String get cardDepthLabel => 'depth';
+
+  @override
+  String get cardTimeLabel => 'time';
+
+  @override
+  String get cardWaterLabel => 'water';
+
+  @override
+  String cardTogether(String names) {
+    return 'Together: $names';
+  }
 }

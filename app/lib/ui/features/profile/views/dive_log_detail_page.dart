@@ -11,6 +11,7 @@ import '../../buddies/views/buddy_actions.dart';
 import 'add_edit_dive_log_entry_page.dart';
 import 'buddy_chip.dart';
 import 'dive_photo.dart';
+import 'share_dive_page.dart';
 import 'dive_profile_chart.dart';
 
 /// One dive, top to bottom: photo, where and when, up to six metrics, the chart, buddies, notes.
@@ -37,6 +38,9 @@ class DiveLogDetailPage extends StatelessWidget {
               _DiveAppBar(
                 entry: entry,
                 header: _Header(entry: entry, number: number, onPhoto: entry.hasPhoto),
+                onShare: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => ShareDivePage(viewModel: viewModel, entry: entry, number: number)),
+                ),
                 onAddPhoto: () => _addPhoto(context),
                 onEdit: () => _edit(context, entry),
               ),
@@ -95,10 +99,17 @@ class DiveLogDetailPage extends StatelessWidget {
 
 /// With a photo it opens as a 300 pt picture that folds into a plain bar; without one it is just the bar.
 class _DiveAppBar extends StatelessWidget {
-  const _DiveAppBar({required this.entry, required this.header, required this.onAddPhoto, required this.onEdit});
+  const _DiveAppBar({
+    required this.entry,
+    required this.header,
+    required this.onShare,
+    required this.onAddPhoto,
+    required this.onEdit,
+  });
 
   final DiveLogEntry entry;
   final Widget header;
+  final VoidCallback onShare;
   final VoidCallback onAddPhoto;
   final VoidCallback onEdit;
 
@@ -161,6 +172,8 @@ class _DiveAppBar extends StatelessWidget {
             tooltip: l10n.addPhotoAction,
             onPressed: onAddPhoto,
           ),
+        onPicture(IconButton(icon: Icon(Icons.ios_share, color: ink), tooltip: l10n.shareDiveTitle, onPressed: onShare)),
+        if (photo) const SizedBox(width: 8),
         onPicture(IconButton(icon: Icon(Icons.edit_outlined, color: ink), tooltip: l10n.editDiveTitle, onPressed: onEdit)),
         SizedBox(width: photo ? 12 : 4),
       ],

@@ -146,11 +146,18 @@ func (r *Repository) DeleteProposal(ctx context.Context, id, toUserID uuid.UUID)
 
 // SharedEntries lists the buddy's entries that share a group with one of the diver's, each with the diver's own entry id.
 func (r *Repository) SharedEntries(ctx context.Context, userID, buddyID uuid.UUID) ([]SharedEntry, error) {
+	// A buddy who opened their log to buddies shows every dive; otherwise only the shared ones.
 	rows, err := r.DB.QueryContext(ctx, `
-		SELECT mine.id, `+prefixed("theirs", entryColumns)+`
-		FROM dive_log_entries mine
-		JOIN dive_log_entries theirs ON theirs.group_id = mine.group_id AND theirs.user_id = $2
-		WHERE mine.user_id = $1 AND mine.group_id IS NOT NULL
+		SELECT (SELECT mine.id FROM dive_log_entries mine WHERE mine.user_id = $1 AND mine.group_id = theirs.group_id LIMIT 1),
+			`+prefixed("theirs", entryColumns)+`
+		FROM dive_log_entries theirs
+		WHERE theirs.user_id = $2 AND (
+			EXISTS (SELECT 1 FROM dive_log_entries mine WHERE mine.user_id = $1 AND mine.group_id = theirs.group_id)
+			OR (
+				EXISTS (SELECT 1 FROM users WHERE id = $2 AND log_visibility = 'buddies')
+				AND EXISTS (SELECT 1 FROM dive_buddies WHERE user_id = $2 AND buddy_id = $1 AND accepted)
+			)
+		)
 		ORDER BY theirs.dived_at DESC
 	`, userID, buddyID)
 	if err != nil {
@@ -170,7 +177,7 @@ func (r *Repository) SharedEntries(ctx context.Context, userID, buddyID uuid.UUI
 
 // SharedEntry is a buddy's entry seen from a dive the diver shares with them.
 type SharedEntry struct {
-	MyEntryID uuid.UUID
+	MyEntryID uuid.NullUUID // invalid for a dive from their open log they weren't on
 	Entry     Entry
 }
 
@@ -320,6 +327,19 @@ func (r *Repository) dropProposalsExcept(ctx context.Context, entryID uuid.UUID,
 func (r *Repository) UserName(ctx context.Context, id uuid.UUID) (string, error) {
 	var name string
 	err := r.DB.QueryRowContext(ctx, `SELECT COALESCE(display_name, '') FROM users WHERE id = $1`, id).Scan(&name)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return name, err
+}
+
+// LinkName is the name pages opened from a link show: the diver's chosen one, or their first name.
+func (r *Repository) LinkName(ctx context.Context, id uuid.UUID) (string, error) {
+	var name string
+	err := r.DB.QueryRowContext(ctx, `
+		SELECT COALESCE(NULLIF(btrim(link_name), ''), split_part(btrim(COALESCE(display_name, '')), ' ', 1))
+		FROM users WHERE id = $1
+	`, id).Scan(&name)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}

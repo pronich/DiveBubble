@@ -2,8 +2,10 @@ package server
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -17,6 +19,7 @@ func registerProfileRoutes(mux *http.ServeMux, svc *profile.Service, authIssuer 
 	mux.HandleFunc("GET /me", withAuth(authIssuer, handleGetProfile(svc)))
 	mux.HandleFunc("PATCH /me", withAuth(authIssuer, handleUpdateProfile(svc)))
 	mux.HandleFunc("GET /users/{id}", withAuth(authIssuer, handleGetPublicProfile(svc)))
+	mux.HandleFunc("GET /public-profiles/{id}", handleGetWebProfile(svc))
 }
 
 type profileResponse struct {
@@ -33,6 +36,10 @@ type profileResponse struct {
 	CertificationVerified bool      `json:"certificationVerified"`
 	Languages             string    `json:"languages"`
 	MemberSince           time.Time `json:"memberSince"`
+	ProfileVisibility     string    `json:"profileVisibility"`
+	LogVisibility         string    `json:"logVisibility"`
+	LinkName              *string   `json:"linkName,omitempty"`
+	NameInLinks           string    `json:"nameInLinks"`
 }
 
 func toProfileResponse(p profile.Profile) profileResponse {
@@ -50,6 +57,10 @@ func toProfileResponse(p profile.Profile) profileResponse {
 		CertificationVerified: p.CertificationVerified,
 		Languages:             p.Languages,
 		MemberSince:           p.MemberSince,
+		ProfileVisibility:     p.ProfileVisibility,
+		LogVisibility:         p.LogVisibility,
+		LinkName:              nullStringPtr(p.LinkName),
+		NameInLinks:           p.NameInLinks(),
 	}
 }
 
@@ -105,6 +116,10 @@ func handleGetPublicProfile(svc *profile.Service) func(http.ResponseWriter, *htt
 			writeError(w, http.StatusNotFound, ErrCodeUserNotFound)
 			return
 		}
+		// Others see the same total as the diver: typed-in count plus the log.
+		if logged, err := svc.Repo.LoggedDiveCount(r.Context(), targetID); err == nil {
+			p.DiveCount += logged
+		}
 		writeJSON(w, http.StatusOK, toPublicProfileResponse(p))
 	}
 }
@@ -121,6 +136,9 @@ type updateProfileRequest struct {
 	CertificationPhotoURL *string `json:"certificationPhotoUrl"`
 	CertificationVerified *bool   `json:"certificationVerified"`
 	Languages             *string `json:"languages"`
+	ProfileVisibility     *string `json:"profileVisibility"`
+	LogVisibility         *string `json:"logVisibility"`
+	LinkName              *string `json:"linkName"`
 }
 
 func handleUpdateProfile(svc *profile.Service) func(http.ResponseWriter, *http.Request, uuid.UUID) {
@@ -148,6 +166,13 @@ func handleUpdateProfile(svc *profile.Service) func(http.ResponseWriter, *http.R
 			trimmed := strings.TrimSpace(*req.Bio)
 			req.Bio = &trimmed
 		}
+		badChoice := func(v *string, allowed ...string) bool { return v != nil && !slices.Contains(allowed, *v) }
+		if badChoice(req.ProfileVisibility, profile.ProfileForBuddies, profile.ProfileForLink) ||
+			badChoice(req.LogVisibility, profile.LogPrivate, profile.LogForBuddies) ||
+			(req.LinkName != nil && len([]rune(strings.TrimSpace(*req.LinkName))) > 40) {
+			writeError(w, http.StatusBadRequest, ErrCodeGeneric)
+			return
+		}
 
 		p, err := svc.Update(r.Context(), userID, profile.UpdateParams{
 			DisplayName:           req.DisplayName,
@@ -161,11 +186,71 @@ func handleUpdateProfile(svc *profile.Service) func(http.ResponseWriter, *http.R
 			CertificationPhotoURL: req.CertificationPhotoURL,
 			CertificationVerified: req.CertificationVerified,
 			Languages:             req.Languages,
+			ProfileVisibility:     req.ProfileVisibility,
+			LogVisibility:         req.LogVisibility,
+			LinkName:              req.LinkName,
 		})
 		if err != nil {
 			writeError(w, http.StatusInternalServerError, ErrCodeGeneric)
 			return
 		}
 		writeJSON(w, http.StatusOK, toProfileResponse(p))
+	}
+}
+
+type webCertificationResponse struct {
+	Name   string  `json:"name"`
+	Agency *string `json:"agency,omitempty"`
+}
+
+// webProfileResponse is what a browser may show; with Visible false only the name is filled in.
+type webProfileResponse struct {
+	Name                string                     `json:"name"`
+	Visible             bool                       `json:"visible"`
+	AvatarURL           *string                    `json:"avatarUrl,omitempty"`
+	Location            *string                    `json:"location,omitempty"`
+	Languages           string                     `json:"languages,omitempty"`
+	CertificationLevel  *string                    `json:"certificationLevel,omitempty"`
+	CertificationAgency *string                    `json:"certificationAgency,omitempty"`
+	Certifications      []webCertificationResponse `json:"certifications,omitempty"`
+	DiveCount           int                        `json:"diveCount,omitempty"`
+	MaxDepthM           *float64                   `json:"maxDepthM,omitempty"`
+	LastDiveAt          *time.Time                 `json:"lastDiveAt,omitempty"`
+}
+
+// handleGetWebProfile serves a profile link opened in a browser; nothing beyond the link name unless the diver opened it.
+func handleGetWebProfile(svc *profile.Service) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id, err := uuid.Parse(r.PathValue("id"))
+		if err != nil {
+			writeError(w, http.StatusNotFound, ErrCodeUserNotFound)
+			return
+		}
+		p, err := svc.Get(r.Context(), id)
+		if err != nil {
+			writeError(w, http.StatusNotFound, ErrCodeUserNotFound)
+			return
+		}
+		out := webProfileResponse{Name: p.NameInLinks()}
+		if p.ProfileVisibility != profile.ProfileForLink {
+			writeJSON(w, http.StatusOK, out)
+			return
+		}
+		ctx := r.Context()
+		logged, err1 := svc.Repo.LoggedDiveCount(ctx, id)
+		stats, err2 := svc.Repo.LogStats(ctx, id)
+		certs, err3 := svc.Repo.PublicCertifications(ctx, id)
+		if err := errors.Join(err1, err2, err3); err != nil {
+			writeError(w, http.StatusInternalServerError, ErrCodeGeneric)
+			return
+		}
+		out.Visible = true
+		out.AvatarURL, out.Location, out.Languages = nullStringPtr(p.AvatarURL), nullStringPtr(p.Location), p.Languages
+		out.CertificationLevel, out.CertificationAgency = nullStringPtr(p.CertificationLevel), nullStringPtr(p.CertificationAgency)
+		out.DiveCount, out.MaxDepthM, out.LastDiveAt = p.DiveCount+logged, stats.MaxDepthM, stats.LastDiveAt
+		for _, c := range certs {
+			out.Certifications = append(out.Certifications, webCertificationResponse{Name: c.Name, Agency: c.Agency})
+		}
+		writeJSON(w, http.StatusOK, out)
 	}
 }

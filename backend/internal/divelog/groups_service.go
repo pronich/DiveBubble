@@ -87,7 +87,7 @@ func (s *Service) Shared(ctx context.Context, id uuid.UUID) (Entry, string, erro
 	if !e.GroupID.Valid {
 		return Entry{}, "", ErrNotFound
 	}
-	name, err := s.Repo.UserName(ctx, e.UserID)
+	name, err := s.Repo.LinkName(ctx, e.UserID)
 	return e, name, err
 }
 
