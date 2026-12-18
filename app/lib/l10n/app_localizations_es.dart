@@ -2265,4 +2265,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String cardTogether(String names) {
     return 'Together: $names';
   }
+
+  @override
+  String get garminImportTitle => 'Dives from a Garmin watch';
+
+  @override
+  String get garminImportBody =>
+      'Open the dive on connect.garmin.com in a browser, click the gear icon and choose Export Original. Then import the downloaded file here, or share it to DiveBubble from your phone.';
 }

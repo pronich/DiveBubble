@@ -32,7 +32,7 @@ Future<void> openLoadDives(BuildContext context, ProfileViewModel viewModel) asy
 
 Future<void> openImport(BuildContext context, ProfileViewModel viewModel) async {
   final l10n = AppLocalizations.of(context);
-  final pickFile = await showModalBottomSheet<bool>(
+  final choice = await showModalBottomSheet<_ImportChoice>(
     context: context,
     builder: (context) => SafeArea(
       child: Column(
@@ -42,23 +42,45 @@ Future<void> openImport(BuildContext context, ProfileViewModel viewModel) async 
             leading: const Icon(Icons.upload_file_outlined),
             title: Text(l10n.importADiveLogFile),
             subtitle: Text(l10n.importFormatsSubtitle),
-            onTap: () => Navigator.of(context).pop(true),
+            onTap: () => Navigator.of(context).pop(_ImportChoice.file),
+          ),
+          ListTile(
+            leading: const Icon(Icons.watch_outlined),
+            title: Text(l10n.garminImportTitle),
+            onTap: () => Navigator.of(context).pop(_ImportChoice.garmin),
           ),
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text(l10n.csvColumnFormatTitle),
-            onTap: () => Navigator.of(context).pop(false),
+            onTap: () => Navigator.of(context).pop(_ImportChoice.csv),
           ),
         ],
       ),
     ),
   );
-  if (pickFile == null || !context.mounted) return;
-  if (pickFile) {
-    await _pickAndImportFile(context, viewModel);
-  } else {
-    _showCSVFormatInfo(context);
+  if (choice == null || !context.mounted) return;
+  switch (choice) {
+    case _ImportChoice.file:
+      await _pickAndImportFile(context, viewModel);
+    case _ImportChoice.garmin:
+      _showInfo(context, l10n.garminImportTitle, l10n.garminImportBody);
+    case _ImportChoice.csv:
+      _showCSVFormatInfo(context);
   }
+}
+
+enum _ImportChoice { file, garmin, csv }
+
+void _showInfo(BuildContext context, String title, String body) {
+  final l10n = AppLocalizations.of(context);
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: Text(body),
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.gotIt))],
+    ),
+  );
 }
 
 Future<void> openAddDive(BuildContext context, ProfileViewModel viewModel) async {
@@ -99,14 +121,20 @@ void _showCSVFormatInfo(BuildContext context) {
   );
 }
 
-Future<void> _pickAndImportFile(BuildContext context, ProfileViewModel viewModel) async {
-  final picked = await FilePicker.pickFile(
-    type: FileType.custom,
-    allowedExtensions: ['uddf', 'xml', 'csv', 'sql', 'db', 'sqlite'],
-  );
-  if (picked?.path == null || !context.mounted) return;
+/// Extensions of the dive log files the server can read; a ZIP is Garmin Connect's export.
+const diveFileExtensions = ['uddf', 'xml', 'fit', 'zip', 'csv', 'sql', 'db', 'sqlite'];
 
-  final result = await viewModel.importDiveLog(picked!.path!);
+bool isDiveFile(String path) => diveFileExtensions.contains(path.split('.').last.toLowerCase());
+
+Future<void> _pickAndImportFile(BuildContext context, ProfileViewModel viewModel) async {
+  final picked = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: diveFileExtensions);
+  if (picked?.path == null || !context.mounted) return;
+  await importDiveFile(context, viewModel, picked!.path!);
+}
+
+/// Uploads a dive log file and says how many dives it brought in.
+Future<void> importDiveFile(BuildContext context, ProfileViewModel viewModel, String path) async {
+  final result = await viewModel.importDiveLog(path);
   if (!context.mounted) return;
   final l10n = AppLocalizations.of(context);
 

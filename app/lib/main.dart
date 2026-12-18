@@ -11,6 +11,7 @@ import 'data/repositories/dive_buddies_repository.dart';
 import 'data/services/dive_buddies_api_service.dart';
 import 'domain/dive_links.dart';
 import 'ui/features/buddies/dive_inbox.dart';
+import 'ui/features/profile/views/dive_log_actions.dart' show isDiveFile;
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/buddy_repository.dart';
 import 'data/repositories/chat_repository.dart';
@@ -266,6 +267,12 @@ class _MyAppState extends State<MyApp> {
 
   Future<void> _handleSharedMedia(List<SharedMediaFile> files) async {
     if (files.isEmpty) return;
+    // A dive log file goes to the log, not to a trip chat.
+    final dive = files.where((f) => f.type == SharedMediaType.file && isDiveFile(f.path)).firstOrNull;
+    if (dive != null) {
+      _diveInbox.post(ImportDiveFile(dive.path));
+      return;
+    }
     final attachments = await classifySharedMedia(files);
     if (attachments.isEmpty) return;
 

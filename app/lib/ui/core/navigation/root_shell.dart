@@ -11,6 +11,7 @@ import '../../../data/repositories/specialty_repository.dart';
 import '../../../data/services/locale_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../features/buddies/dive_inbox.dart';
+import '../../features/profile/views/dive_log_actions.dart';
 import '../../features/buddies/views/buddy_actions.dart';
 import '../../features/profile/view_models/profile_view_model.dart';
 import '../auth/ensure_signed_in.dart';
@@ -90,6 +91,9 @@ class _RootShellState extends State<RootShell> {
         await openCode(context, _profileViewModel, code);
       case OpenBuddies():
         await openBuddies(context, _profileViewModel);
+      case ImportDiveFile(:final path):
+        setState(() => _index = 0);
+        await importDiveFile(context, _profileViewModel, path);
       case OpenProposals():
         setState(() => _index = 0);
         await widget.diveBuddiesRepository.refreshQuietly();

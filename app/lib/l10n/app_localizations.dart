@@ -1779,7 +1779,7 @@ abstract class AppLocalizations {
   /// Add-dive choice sheet option subtitle.
   ///
   /// In en, this message translates to:
-  /// **'UDDF, CSV, or a Diving Log 6 export'**
+  /// **'Garmin (FIT), UDDF, CSV or a Diving Log 6 export'**
   String get importFormatsSubtitle;
 
   /// Add-dive choice sheet option and info dialog title.
@@ -3821,6 +3821,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Together: {names}'**
   String cardTogether(String names);
+
+  /// Import sheet row and dialog title about Garmin dives.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives from a Garmin watch'**
+  String get garminImportTitle;
+
+  /// How to get a Garmin dive file.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the dive on connect.garmin.com in a browser, click the gear icon and choose Export Original. Then import the downloaded file here, or share it to DiveBubble from your phone.'**
+  String get garminImportBody;
 }
 
 class _AppLocalizationsDelegate

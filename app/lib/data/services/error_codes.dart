@@ -106,9 +106,11 @@ const _messages = <String, String>{
   'dive_log_entry_not_found': 'This dive could not be found.',
   'not_your_dive_log_entry': "This dive isn't yours to edit.",
   'invalid_uddf_file': "This doesn't look like a valid UDDF dive log file.",
-  'invalid_csv_file': 'Could not read this CSV file — check the column headers.',
+  'invalid_csv_file': 'Could not read this CSV file. Check the column headers.',
   'invalid_divinglog6_file': 'Could not read this file as a Diving Log 6 export.',
-  'unrecognized_dive_log_format': 'Unrecognized file format — expected UDDF, CSV, or a Diving Log 6 export.',
+  'unrecognized_dive_log_format': 'Unrecognized file format. Expected UDDF, FIT, CSV or a Diving Log 6 export.',
+  'invalid_fit_file': "This FIT file couldn't be read.",
+  'no_dives_in_fit_file': 'This FIT file has no dives. Export the dive activity from Garmin Connect.',
 
   // Upload (backend/internal/server/routes_upload.go) — shared by every photo/attachment upload in the app.
   'trip_photo_limit_reached': 'This trip already has the maximum number of photos.',

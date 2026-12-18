@@ -24,6 +24,13 @@ class OpenProposals extends DiveInboxItem {
   const OpenProposals();
 }
 
+/// A dive log file shared into the app from another one, such as Garmin Connect.
+class ImportDiveFile extends DiveInboxItem {
+  const ImportDiveFile(this.path);
+
+  final String path;
+}
+
 /// Handed from main.dart, which receives links and pushes, to the shell, which has the dive log.
 class DiveInbox extends ValueNotifier<DiveInboxItem?> {
   DiveInbox() : super(null);

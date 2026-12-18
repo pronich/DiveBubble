@@ -315,6 +315,10 @@ func handleImportDiveLog(svc *divelog.Service) func(http.ResponseWriter, *http.R
 				writeError(w, http.StatusBadRequest, ErrCodeInvalidCSVFile)
 			case errors.Is(err, divelog.ErrInvalidSQLite):
 				writeError(w, http.StatusBadRequest, ErrCodeInvalidDivingLog6File)
+			case errors.Is(err, divelog.ErrInvalidFIT):
+				writeError(w, http.StatusBadRequest, ErrCodeInvalidFITFile)
+			case errors.Is(err, divelog.ErrNoDivesInFIT):
+				writeError(w, http.StatusBadRequest, ErrCodeNoDivesInFITFile)
 			case errors.Is(err, divelog.ErrUnrecognizedFormat):
 				writeError(w, http.StatusBadRequest, ErrCodeUnrecognizedDiveLogFormat)
 			default:

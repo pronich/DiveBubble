@@ -1289,7 +1289,7 @@
   "@importADiveLogFile": {
     "description": "Add-dive choice sheet option."
   },
-  "importFormatsSubtitle": "UDDF, CSV, or a Diving Log 6 export",
+  "importFormatsSubtitle": "Garmin (FIT), UDDF, CSV or a Diving Log 6 export",
   "@importFormatsSubtitle": {
     "description": "Add-dive choice sheet option subtitle."
   },
@@ -2895,5 +2895,13 @@
         "type": "String"
       }
     }
+  },
+  "garminImportTitle": "Dives from a Garmin watch",
+  "@garminImportTitle": {
+    "description": "Import sheet row and dialog title about Garmin dives."
+  },
+  "garminImportBody": "Open the dive on connect.garmin.com in a browser, click the gear icon and choose Export Original. Then import the downloaded file here, or share it to DiveBubble from your phone.",
+  "@garminImportBody": {
+    "description": "How to get a Garmin dive file."
   }
 }
