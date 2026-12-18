@@ -111,18 +111,28 @@ func (r *Repository) Create(ctx context.Context, e Entry, onConflictSkip bool) (
 	return out, true, nil
 }
 
-// ExistsNear reports whether this diver already has an entry within tolerance of divedAt — a re-export of the same dive from a different tool (or a different precision, e.g. CSV's minute-only vs UDDF's seconds+offset) rarely lands on the exact same timestamp, so the exact (user_id, dived_at) unique index alone misses these as duplicates.
-// ExistsNear compares wall clocks (the time on the diver's wrist), since files and computers often know no time zone.
-func (r *Repository) ExistsNear(ctx context.Context, userID uuid.UUID, wallClock time.Time, tolerance time.Duration) (bool, error) {
-	var exists bool
-	err := r.DB.QueryRowContext(ctx, `
-		SELECT EXISTS(
-			SELECT 1 FROM dive_log_entries
-			WHERE user_id = $1
-			  AND dived_at + make_interval(mins => COALESCE(utc_offset_minutes, 0)) BETWEEN $2 AND $3
-		)
-	`, userID, wallClock.Add(-tolerance), wallClock.Add(tolerance)).Scan(&exists)
-	return exists, err
+// NearbyDives lists this diver's dives starting within window of wallClock, compared as wall clocks (the time on the
+// diver's wrist), since files and computers often know no time zone.
+func (r *Repository) NearbyDives(ctx context.Context, userID uuid.UUID, wallClock time.Time, window time.Duration) ([]DiveShape, error) {
+	rows, err := r.DB.QueryContext(ctx, `
+		SELECT dived_at + make_interval(mins => COALESCE(utc_offset_minutes, 0)), max_depth_m, duration_minutes
+		FROM dive_log_entries
+		WHERE user_id = $1
+		  AND dived_at + make_interval(mins => COALESCE(utc_offset_minutes, 0)) BETWEEN $2 AND $3
+	`, userID, wallClock.Add(-window), wallClock.Add(window))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []DiveShape
+	for rows.Next() {
+		var d DiveShape
+		if err := rows.Scan(&d.Start, &d.MaxDepthM, &d.DurationMinutes); err != nil {
+			return nil, err
+		}
+		out = append(out, d)
+	}
+	return out, rows.Err()
 }
 
 // Update replaces every editable field and the group but never source, avg_depth_m, or profile_samples: those only come from an importer or SetComputerData.

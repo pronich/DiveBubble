@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dive_computer/dive_computer.dart';
 
 import 'entities/dive_log_entry.dart';
@@ -18,6 +20,9 @@ String _prefix(int serial) => 'shearwater:$serial:';
 // The same dive loaded from a file can differ by seconds or a rounded minute.
 const _sameDive = Duration(minutes: 3);
 
+// Two computers on one dive can disagree on the time by this much; length and depth must match then.
+const _otherComputer = Duration(minutes: 15);
+
 // People round the time they type in from memory; the next dive rarely starts this soon.
 const _typedIn = Duration(minutes: 60);
 
@@ -27,7 +32,7 @@ List<NewComputerDive> newComputerDives(List<ComputerDive> dives, int serial, Lis
   final charts = [for (final e in log) if (e.profileSamples.isNotEmpty) e];
   final fresh = [
     for (final d in dives)
-      if (!ids.contains('${_prefix(serial)}${d.id}') && !charts.any((e) => _apart(d, e) <= _sameDive)) d,
+      if (!ids.contains('${_prefix(serial)}${d.id}') && !charts.any((e) => isSameDive(d, e))) d,
   ];
 
   // Closest pairs first, so two dives can't both claim the entry between them.
@@ -44,6 +49,19 @@ List<NewComputerDive> newComputerDives(List<ComputerDive> dives, int serial, Lis
     for (final d in fresh)
       NewComputerDive(dive: d, computerDiveId: '${_prefix(serial)}${d.id}', existingId: entryFor[d]),
   ];
+}
+
+/// A dive the log already has with a chart: nearly the same start, or a start a little apart with a matching
+/// length and depth (from another computer on the same dive). Mirrors the server's SameDive.
+bool isSameDive(ComputerDive dive, DiveLogEntry entry) {
+  final gap = _apart(dive, entry);
+  if (gap <= _sameDive) return true;
+  final minutes = entry.durationMinutes;
+  if (gap > _otherComputer || minutes == null) return false;
+  bool near(double a, double b, double absolute, double share) => (a - b).abs() <= max(absolute, share * max(a, b));
+  if (!near(dive.seconds / 60, minutes.toDouble(), 5, 0.15)) return false;
+  final depth = entry.maxDepthM;
+  return depth == null || near(dive.maxDepth, depth, 2, 0.10);
 }
 
 /// Compares wall clocks, since the computer knows no time zone.

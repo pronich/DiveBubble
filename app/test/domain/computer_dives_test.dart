@@ -30,4 +30,19 @@ void main() {
     expect(newComputerDives([dive('other', 10, 0)], 8, [imported]), isEmpty);
     expect(newestLoaded([imported]), {7: 'a'});
   });
+
+  test("the same dive from another computer, a few minutes off, is skipped; the next dive isn't", () {
+    DiveLogEntry fromFile(int minute, int seconds, double depth) => DiveLogEntry.fromComputer(
+      ComputerDive(
+        id: 'o$minute', start: DateTime(2026, 12, 1, 10, minute), seconds: seconds, maxDepth: depth, gases: [],
+        samples: [const ComputerSample(seconds: 10, depth: 2)],
+      ),
+      id: 'x$minute',
+      computerDiveId: 'oceanic:1:o$minute',
+    );
+    // The Shearwater dive starts 10:00, 40 min, 20 m.
+    expect(newComputerDives([dive('a', 10, 0)], 8, [fromFile(11, 2400, 20.4)]), isEmpty);
+    expect(newComputerDives([dive('a', 10, 0)], 8, [fromFile(11, 1200, 20)]), hasLength(1));
+    expect(newComputerDives([dive('a', 10, 0)], 8, [fromFile(11, 2400, 9)]), hasLength(1));
+  });
 }

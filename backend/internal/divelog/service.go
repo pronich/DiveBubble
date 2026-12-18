@@ -3,6 +3,7 @@ package divelog
 import (
 	"context"
 	"errors"
+	"math"
 	"regexp"
 	"slices"
 	"strings"
@@ -194,10 +195,40 @@ func wallClock(e Entry) time.Time {
 	return e.DivedAt.UTC().Add(time.Duration(offset) * time.Minute)
 }
 
-// importDedupTolerance covers the sub-minute drift between a dive's timestamp as recorded by different export tools/formats (e.g. CSV's minute-only precision vs UDDF's seconds-plus-offset), so the same real dive re-exported elsewhere still dedupes instead of landing as a near-duplicate.
-const importDedupTolerance = 3 * time.Minute
+// DiveShape is what tells two records of one dive apart from two dives: start, depth and length.
+type DiveShape struct {
+	Start           time.Time
+	MaxDepthM       *float64
+	DurationMinutes *int
+}
 
-// Import sniffs the file's actual content (not its filename/extension, since Diving Log 6's SQLite export is literally named ".sql") to pick a parser, then silently skips any dive within importDedupTolerance of one this diver already has so re-exporting "everything" (even from a different tool) doesn't create duplicates.
+const (
+	// Exports of one computer differ by seconds or a rounded minute.
+	sameClockWindow = 3 * time.Minute
+	// Two computers on one dive can disagree on the time by this much.
+	otherComputerWindow = 15 * time.Minute
+)
+
+// SameDive is true for two records of one dive: nearly the same start, or a start a little apart with a matching
+// length and depth (a diver can't be on two dives at once).
+func SameDive(a, b DiveShape) bool {
+	gap := a.Start.Sub(b.Start).Abs()
+	if gap <= sameClockWindow {
+		return true
+	}
+	if gap > otherComputerWindow || a.DurationMinutes == nil || b.DurationMinutes == nil {
+		return false
+	}
+	near := func(x, y, absolute, share float64) bool {
+		return math.Abs(x-y) <= math.Max(absolute, share*math.Max(x, y))
+	}
+	if !near(float64(*a.DurationMinutes), float64(*b.DurationMinutes), 5, 0.15) {
+		return false
+	}
+	return a.MaxDepthM == nil || b.MaxDepthM == nil || near(*a.MaxDepthM, *b.MaxDepthM, 2, 0.10)
+}
+
+// Import sniffs the file's actual content (not its filename/extension, since Diving Log 6's SQLite export is literally named ".sql") to pick a parser, then silently skips any dive this diver already has (see SameDive) so re-exporting "everything" (even from a different tool) doesn't create duplicates.
 func (s *Service) Import(ctx context.Context, userID uuid.UUID, data []byte) (ImportResult, error) {
 	entries, err := parseImportFile(data)
 	if err != nil {
@@ -211,11 +242,12 @@ func (s *Service) Import(ctx context.Context, userID uuid.UUID, data []byte) (Im
 		e.SiteName = cleanText(e.SiteName)
 		e.Country = cleanText(e.Country)
 
-		near, err := s.Repo.ExistsNear(ctx, userID, wallClock(e), importDedupTolerance)
+		mine := DiveShape{Start: wallClock(e), MaxDepthM: e.MaxDepthM, DurationMinutes: e.DurationMinutes}
+		nearby, err := s.Repo.NearbyDives(ctx, userID, mine.Start, otherComputerWindow)
 		if err != nil {
 			return result, err
 		}
-		if near {
+		if slices.ContainsFunc(nearby, func(d DiveShape) bool { return SameDive(mine, d) }) {
 			result.Skipped++
 			continue
 		}

@@ -185,3 +185,27 @@ func TestWallClock(t *testing.T) {
 		t.Errorf("wall clock = %v, want 10:00", got)
 	}
 }
+
+func TestSameDive(t *testing.T) {
+	at := func(h, m int) time.Time { return time.Date(2026, 8, 23, h, m, 0, 0, time.UTC) }
+	dive := func(start time.Time, depth float64, minutes int) DiveShape {
+		return DiveShape{Start: start, MaxDepthM: &depth, DurationMinutes: &minutes}
+	}
+	oceanic := dive(at(12, 6), 30.5, 62)
+	for name, c := range map[string]struct {
+		other DiveShape
+		same  bool
+	}{
+		"another computer 11 min off":      {dive(at(12, 17), 30.6, 62), true},
+		"same clock, a minute apart":       {dive(at(12, 7), 18, 40), true},
+		"next dive after a surface break":  {dive(at(13, 30), 30, 60), false},
+		"starts close, much shorter":       {dive(at(12, 15), 30, 35), false},
+		"starts close, much shallower":     {dive(at(12, 15), 12, 62), false},
+		"another computer beyond 15 min":   {dive(at(12, 25), 30.5, 62), false},
+		"no length to compare, 10 min off": {DiveShape{Start: at(12, 16)}, false},
+	} {
+		if got := SameDive(oceanic, c.other); got != c.same {
+			t.Errorf("%s: SameDive = %v, want %v", name, got, c.same)
+		}
+	}
+}
