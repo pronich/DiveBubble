@@ -12,3 +12,6 @@ export const COMPANY = {
   address: "Martha Christensens Vej 29, 6. tv., 2300 Copenhagen S, Denmark",
   website: "divebubble.io",
 };
+
+// Effective date of the current Privacy Policy and Terms; set to the day this version goes live.
+export const LEGAL_EFFECTIVE_DATE = "19 December 2026";

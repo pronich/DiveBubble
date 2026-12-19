@@ -2,7 +2,7 @@ import { BubbleBackground } from "@/components/BubbleBackground";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { LegalSection } from "@/components/LegalSection";
-import { COMPANY, SUPPORT_EMAIL } from "@/lib/constants";
+import { COMPANY, LEGAL_EFFECTIVE_DATE, SUPPORT_EMAIL } from "@/lib/constants";
 
 export default function PrivacyPage() {
   return (
@@ -15,8 +15,7 @@ export default function PrivacyPage() {
             Legal
           </span>
           <h1 className="mt-6 font-serif text-5xl font-semibold">Privacy Policy</h1>
-          <p className="mt-4 text-white/60">Effective date: 19 July 2026</p>
-          <p className="text-white/60">Last updated: 22 July 2026</p>
+          <p className="mt-4 text-white/60">Effective date: {LEGAL_EFFECTIVE_DATE}</p>
 
           <div className="mt-10 space-y-8 rounded-2xl bg-white p-8 text-brand-blue sm:p-10">
             <LegalSection
@@ -36,221 +35,195 @@ export default function PrivacyPage() {
                   text: `${COMPANY.legalName} is the data controller for the personal data described in this Privacy Policy under the EU General Data Protection Regulation (“GDPR”).`,
                 },
                 {
-                  text: "This policy applies to the DiveBubble mobile and web app, the DiveBubble Business workspace, and related pages on divebubble.io.",
+                  text: "DiveBubble is a dive log app. You can record dives by hand, load them from a dive computer or import them from files, link dives with your buddies and share your diver profile. This policy applies to the DiveBubble mobile app and to the pages on divebubble.io, including the pages that show a shared dive or profile.",
                 },
               ]}
             />
 
             <LegalSection
-              title="2. Data we collect"
+              title="2. Using DiveBubble without an account"
+              paragraphs={[
+                {
+                  text: "You can keep a dive log without creating an account. In that case your dives are stored only on your phone and are not sent to us. Features that need our servers (linking dives with buddies, sharing your profile, importing files and syncing between devices) ask you to sign in first.",
+                },
+                {
+                  text: "If you sign in later, the dives on your phone are moved into your account. If you delete the app or change phones without signing in, those dives cannot be recovered.",
+                },
+              ]}
+            />
+
+            <LegalSection
+              title="3. Data we collect"
               paragraphs={[
                 { text: "Account data" },
-                { text: "When you create an account using Google or Apple, we may receive:" },
                 {
-                  items: [
-                    "an authentication identifier",
-                    "your name",
-                    "your email address and its verification status",
-                    "your profile photo, where provided by the authentication provider",
-                  ],
-                },
-                {
-                  text: "We also maintain authentication sessions needed to keep you signed in and protect your account.",
+                  text: "When you sign in with Google, Apple or an email code, we receive an authentication identifier, your name, your email address and its verification status, and your profile photo where the provider supplies one. We also keep the sign-in sessions needed to keep you signed in and protect your account.",
                 },
                 { text: "Profile data" },
-                { text: "You may add information to your DiveBubble profile, including:" },
+                { text: "You may add to your profile:" },
                 {
                   items: [
-                    "a profile photo",
-                    "a bio",
-                    "your city",
-                    "languages",
-                    "diving certifications and certification numbers",
-                    "diving experience and number of dives",
-                    "equipment you own or rent",
+                    "a profile photo and a bio",
+                    "your city and languages",
+                    "your certification level, specialty certifications and certification card details",
+                    "your number of dives",
+                    "the name shown on links and web pages you share (a nickname works too)",
                   ],
                 },
+                { text: "Dive log" },
+                { text: "For each dive you log, we may store:" },
                 {
-                  text: "Most profile information is private to you. People who participate in the same Bubble as you, including relevant dive center staff, may see your name, profile photo, certification level, number of dives, bio, languages, and the year you joined DiveBubble. Certification numbers are visible only to you unless you choose to disclose them separately.",
+                  items: [
+                    "date, time and time zone, duration, depth and water temperature",
+                    "the country and dive site, and the site's coordinates if an imported file contains them",
+                    "the depth profile and other values your dive computer records, such as ascent rate, no-decompression limit and deco stops",
+                    "the gases you used",
+                    "the dive computer's model and its own identifier for the dive, so the same dive is not stored twice",
+                    "a photo, your buddies' names and your notes",
+                  ],
+                },
+                { text: "Dive computers and imported files" },
+                {
+                  text: "Dives loaded over Bluetooth are read on your phone and saved to your log. We do not send them to the computer's manufacturer. Files you import (for example from Garmin Connect, Shearwater Cloud or UDDF) are sent to our servers to be read and saved to your log.",
+                },
+                {
+                  text: "If you tell us which dive computer you have, we store the model name, linked to your account if you are signed in, to decide which computers to support next.",
+                },
+                { text: "Buddies and shared dives" },
+                {
+                  text: "When you link a dive with a buddy by QR code, the dive's details (but not your notes) are added to your buddy's log, and you both become buddies after the other person confirms. When you suggest a dive to someone from your buddy list, they can accept or decline it. We store your buddy list, buddy requests and these suggestions.",
                 },
                 { text: "Location" },
                 {
-                  text: "With your permission, DiveBubble may use your device's location to determine your city and show relevant trips. Precise location is not stored by DiveBubble for this purpose. You may enter or change your city manually, and DiveBubble does not access your location in the background.",
+                  text: "If you allow it, DiveBubble uses your phone's location once to fill in your city on your profile. We store only the city, not the precise location, and DiveBubble never accesses your location in the background. On older Android versions, the system asks for location permission to search for Bluetooth devices; DiveBubble uses it only to find your dive computer.",
                 },
-                { text: "Trips and Bubbles" },
-                { text: "When you create or participate in a trip, we process information such as:" },
+                { text: "Notifications" },
                 {
-                  items: [
-                    "trip name, location and description",
-                    "dates, times and meeting place",
-                    "trip photos",
-                    "required certification level and diving experience",
-                    "expected depth and number of available places",
-                    "trip membership and organiser information",
-                    "booking codes for dive center trips",
-                    "messages sent within the trip's Bubble",
-                  ],
-                },
-                {
-                  text: "Published trip information may appear in Explore, including to people who are not signed in. Participant information, Bubble messages, transport coordination and restricted trip content are visible only to authorised participants and, for dive center trips, relevant dive center staff. Dive center staff may access messages within Bubbles connected to their dive center for trip coordination and management.",
-                },
-                { text: "Transport data" },
-                { text: "If you offer or request transport, we may process:" },
-                {
-                  items: [
-                    "number of available or requested places",
-                    "vehicle type",
-                    "an optional meeting location",
-                    "your participation in a transport arrangement",
-                  ],
-                },
-                {
-                  text: "Transport information is visible only to members of the relevant Bubble and applicable dive center staff.",
-                },
-                { text: "DiveBubble Business data" },
-                { text: "If you use DiveBubble Business, we may process:" },
-                {
-                  items: [
-                    "your name and email address",
-                    "your staff membership and role",
-                    "the dive center's name, logo, description and location",
-                    "agency affiliation and business contact details",
-                    "trips and Bubbles managed through the workspace",
-                  ],
-                },
-                {
-                  text: "Information relating solely to a company is not always personal data, but this policy applies where business information identifies a person.",
+                  text: "If you allow notifications, we store a push token for your device to tell you about buddy requests and dives your buddies link with you.",
                 },
                 { text: "Technical data" },
                 {
-                  text: "We process limited technical information needed to operate and secure DiveBubble, including authentication sessions and application or server error logs. Our infrastructure providers may process IP addresses, request timestamps and related network information when delivering and protecting the service.",
+                  text: "We process limited technical information needed to operate and secure DiveBubble, such as sign-in sessions and application and server error logs. Our infrastructure providers may process IP addresses, request times and related network information when delivering and protecting the service.",
                 },
               ]}
             />
 
             <LegalSection
-              title="3. Why we use your data"
+              title="4. Why we use your data"
               paragraphs={[
-                { text: "We process personal data for the following purposes and legal bases:" },
-                { text: "Performance of our contract" },
-                { text: "We process data necessary to:" },
+                { text: "Performance of our contract (GDPR Article 6(1)(b))" },
                 {
                   items: [
                     "create and maintain your account",
-                    "provide your profile",
-                    "display and manage trips",
-                    "allow you to join Bubbles",
-                    "deliver chat and transport features",
-                    "provide DiveBubble Business",
+                    "store and sync your dive log",
+                    "read and import dives from your dive computer and files",
+                    "link dives with your buddies and manage your buddy list",
+                    "show your profile and shared dives to the people you choose",
+                    "send notifications you have allowed",
                   ],
                 },
-                { text: "The legal basis is GDPR Article 6(1)(b)." },
-                { text: "Legitimate interests" },
-                { text: "We process limited data where necessary to:" },
+                { text: "Legitimate interests (GDPR Article 6(1)(f))" },
                 {
                   items: [
-                    "secure and maintain DiveBubble",
-                    "diagnose technical problems",
-                    "prevent misuse",
-                    "enforce our Terms",
+                    "secure and maintain DiveBubble and diagnose technical problems",
+                    "prevent misuse and enforce our Terms",
+                    "decide which dive computers to support next",
+                    "suggest dive sites that other divers have already logged, as described in section 5",
                     "respond to complaints and legal claims",
                   ],
                 },
                 {
-                  text: "The legal basis is GDPR Article 6(1)(f). Our legitimate interests are operating a reliable service and protecting DiveBubble and its users.",
+                  text: "Our legitimate interests are operating a reliable, useful service and protecting DiveBubble and its users.",
                 },
-                { text: "Consent" },
+                { text: "Consent (GDPR Article 6(1)(a))" },
                 {
-                  text: "With your permission, we may access your device's location to determine your city. You can withdraw this permission through your device settings and enter your city manually. The legal basis is GDPR Article 6(1)(a).",
+                  text: "We use your phone's location to fill in your city only with your permission. You can withdraw it in your phone's settings at any time and type your city instead. Camera, photo and Bluetooth access are also asked for by your phone and can be turned off in its settings.",
                 },
-                { text: "Legal obligations" },
+                { text: "Legal obligations (GDPR Article 6(1)(c))" },
                 {
-                  text: "We may process or retain information where required by applicable law or a binding request from a competent authority. The legal basis is GDPR Article 6(1)(c).",
+                  text: "We may process or retain information where required by applicable law or a binding request from a competent authority.",
                 },
               ]}
             />
 
             <LegalSection
-              title="4. Who can see your information"
+              title="5. Who can see your information"
               paragraphs={[
-                { text: "Depending on how you use DiveBubble, personal data may be visible to:" },
+                { text: "You choose who sees your profile and your log in Profile → Who sees what:" },
                 {
                   items: [
-                    "members of a Bubble you join",
-                    "the organiser of a trip",
-                    "relevant staff of a dive center organising the trip",
-                    "people viewing trip information published in Explore",
-                    "service providers helping us operate DiveBubble",
+                    "Your profile can be visible to your buddies only, or to anyone with the link. With a link, the web page shows your profile and dive statistics; otherwise it shows only the name you chose for links.",
+                    "Your log can be private, or open to your buddies. Even when it is private, a buddy sees the dives you did together.",
+                    "Your notes are only ever visible to you.",
                   ],
                 },
                 {
-                  text: "Dive centers are responsible for personal data they collect and use independently outside DiveBubble, including information used for external bookings, payments or customer administration. Their own privacy policies may apply to that processing.",
+                  text: "A dive's QR code and link open a web page with that dive's details, without your notes. Anyone you show the QR code or send the link to can open it. Buddy names stay off a shared dive picture unless you turn them on.",
+                },
+                {
+                  text: "When you type a dive site, DiveBubble suggests sites already logged in that country. A site is suggested only after at least two different divers have logged it, and the suggestion shows the site's name, not who logged it.",
+                },
+                {
+                  text: "Service providers that help us run DiveBubble also process data on our behalf, as described in section 6.",
                 },
               ]}
             />
 
             <LegalSection
-              title="5. Service providers"
+              title="6. Service providers"
               paragraphs={[
-                { text: "We use a limited number of providers to operate DiveBubble:" },
+                { text: "We use a small number of providers to run DiveBubble:" },
                 {
                   items: [
-                    "DigitalOcean — EU hosting, database and file storage",
-                    "Cloudflare — DNS, network delivery and security",
-                    "Vercel — hosting for the DiveBubble Business workspace and divebubble.io website",
-                    "Google — Google Sign-In and Firebase Cloud Messaging (push notifications)",
-                    "Apple — Sign in with Apple and Apple platform services",
-                    "Resend — delivery of sign-in codes and account emails",
+                    "DigitalOcean: hosting, database and photo storage in the EU",
+                    "Cloudflare: DNS, network delivery and security",
+                    "Vercel: hosting for divebubble.io, including shared dive and profile pages",
+                    "Google: Google Sign-In, Firebase Cloud Messaging (push notifications) and Google Fonts (the app downloads its fonts from Google's servers)",
+                    "Apple: Sign in with Apple and Apple push notifications",
+                    "Resend: delivery of sign-in codes and account emails",
                   ],
                 },
                 {
-                  text: "Centrifugo is self-hosted within our infrastructure and is used to deliver realtime messages. These providers process information only as needed to provide their services and subject to their applicable data protection terms.",
+                  text: "Live updates in the app run on our own servers. These providers process information only as needed to provide their services and under their data processing terms.",
                 },
-                { text: "We do not sell personal data and do not share it for third-party advertising." },
+                { text: "We do not sell personal data and do not share it for advertising." },
               ]}
             />
 
             <LegalSection
-              title="6. International transfers"
+              title="7. International transfers"
               paragraphs={[
-                { text: "We primarily host DiveBubble data in the European Union." },
+                { text: "We host DiveBubble data in the European Union." },
                 {
-                  text: "Some providers, including Google, Apple, Vercel and Cloudflare, may process limited information outside the European Economic Area. Where required, such transfers are protected by an applicable adequacy decision, the European Commission's Standard Contractual Clauses, or another lawful transfer mechanism.",
+                  text: "Some providers, including Google, Apple, Vercel, Cloudflare and Resend, may process limited information outside the European Economic Area. Where required, such transfers are protected by an adequacy decision (including the EU-US Data Privacy Framework), the European Commission's Standard Contractual Clauses or another lawful transfer mechanism.",
                 },
-                { text: "You may contact us for more information about the safeguards applicable to your data." },
+                { text: "You may contact us for more information about the safeguards that apply to your data." },
               ]}
             />
 
             <LegalSection
-              title="7. Data retention and account deletion"
+              title="8. Data retention and account deletion"
               paragraphs={[
-                { text: "We retain personal data only for as long as reasonably necessary to:" },
                 {
-                  items: [
-                    "provide DiveBubble",
-                    "maintain trip and conversation history",
-                    "protect the service",
-                    "resolve disputes",
-                    "meet legal obligations",
-                  ],
+                  text: "We keep your dive log and profile for as long as you have an account. You can delete individual dives in the app at any time.",
                 },
                 {
-                  text: `You can delete your account through the app or request deletion by contacting ${SUPPORT_EMAIL}.`,
+                  text: `You can delete your account in the app (Profile → Settings → Delete account) or by emailing ${SUPPORT_EMAIL}. When your account is deleted, we permanently delete your profile, dive log, buddy list, buddy requests, certifications, push tokens and sign-in sessions, and your name is replaced with “Deleted user” wherever other people can still see shared history. Dives your buddies saved in their own logs stay in their logs.`,
                 },
                 {
-                  text: "When an account is deleted, we delete or anonymise associated personal data without undue delay unless continued retention is necessary for legal, security or dispute-resolution purposes.",
+                  text: "Residual copies may remain in system backups until those backups are overwritten. Deleting the app from your phone does not delete your account.",
                 },
+                { text: "Data from earlier versions" },
                 {
-                  text: "Some messages may remain in anonymised form where necessary to preserve a conversation for other Bubble participants. Residual copies may remain temporarily in system backups until those backups are overwritten or deleted.",
+                  text: `Before version 2.0, DiveBubble was an app for organising dive trips. If you used it then, your trips, trip chats, transport offers and shared expenses are still stored but no longer shown in the app. They are deleted or anonymised with your account, and you can ask us to delete them earlier by emailing ${SUPPORT_EMAIL}.`,
                 },
-                { text: "Deleting the DiveBubble app from your device does not by itself delete your account." },
               ]}
             />
 
             <LegalSection
-              title="8. Your rights"
+              title="9. Your rights"
               paragraphs={[
-                { text: "Under the GDPR, you may have the right to:" },
+                { text: "Under the GDPR, you have the right to:" },
                 {
                   items: [
                     "access your personal data",
@@ -258,60 +231,55 @@ export default function PrivacyPage() {
                     "request deletion",
                     "restrict certain processing",
                     "object to processing based on legitimate interests",
-                    "receive certain data in a portable format",
+                    "receive your data in a portable format",
                     "withdraw consent at any time where processing is based on consent",
                     "lodge a complaint with a supervisory authority",
                   ],
                 },
                 {
-                  text: `You can edit certain information and delete your account from the app. You may also exercise your rights by emailing ${SUPPORT_EMAIL}.`,
+                  text: `You can edit most information and delete your account in the app. You can also exercise your rights by emailing ${SUPPORT_EMAIL}. We normally respond within one month; where the law allows a longer period, we will tell you.`,
                 },
                 {
-                  text: "We normally respond within one month. This period may be extended where permitted by law, in which case we will inform you.",
-                },
-                {
-                  text: "You may lodge a complaint with the data protection supervisory authority in your country of residence, place of work, or the place of an alleged infringement.",
+                  text: "You may lodge a complaint with the data protection authority in your country of residence, place of work or the place of an alleged infringement. In Denmark, this is Datatilsynet.",
                 },
               ]}
             />
 
             <LegalSection
-              title="9. Age requirement"
+              title="10. Children and teenagers"
               paragraphs={[
-                { text: "DiveBubble accounts are available only to people aged 18 or older." },
                 {
-                  text: "Minors may participate in a trip through and under the responsibility of a parent or legal guardian, where permitted by the trip organiser or dive center. A parent or guardian must use their own DiveBubble account and must not create an account in the minor's name.",
+                  text: "Many young people dive, so DiveBubble is open to anyone aged 13 or older. If you are younger than the age at which you can consent to online services in your country (between 13 and 16 in the EU, 13 in Denmark), you need permission from a parent or guardian to create an account.",
                 },
                 {
-                  text: `We do not knowingly allow minors to create DiveBubble accounts. If you believe that a minor has created an account or provided personal data directly to us, contact ${SUPPORT_EMAIL}.`,
+                  text: "We do not knowingly allow children under 13 to create accounts. A diver under 13 can keep a log on the phone without an account, which sends nothing to us.",
+                },
+                {
+                  text: `If you believe that a child under 13, or a teenager without the required permission, has created an account or given us personal data, contact ${SUPPORT_EMAIL} and we will delete it. A parent or guardian can also exercise these rights on a minor's behalf.`,
                 },
               ]}
             />
 
             <LegalSection
-              title="10. Security"
+              title="11. Security"
               paragraphs={[
                 {
-                  text: "We use reasonable technical and organisational measures designed to protect personal data, including access controls and encryption in transit.",
-                },
-                {
-                  text: "No service can guarantee absolute security. You should contact us if you believe your account or personal data has been compromised.",
+                  text: "We use reasonable technical and organisational measures to protect personal data, including access controls and encryption in transit. No service can guarantee absolute security; contact us if you believe your account or data has been compromised.",
                 },
               ]}
             />
 
             <LegalSection
-              title="11. Changes to this policy"
+              title="12. Changes to this policy"
               paragraphs={[
-                { text: "We may update this Privacy Policy as DiveBubble develops or legal requirements change." },
                 {
-                  text: "We will update the effective date and notify users of material changes through the app, website or another appropriate method where required. If a change requires consent, we will request it separately.",
+                  text: "We may update this Privacy Policy as DiveBubble develops or the law changes. We will update the effective date and tell you about material changes in the app, on the website or in another appropriate way. If a change requires your consent, we will ask for it separately.",
                 },
               ]}
             />
 
             <div>
-              <h2 className="font-serif text-xl font-semibold">12. Contact</h2>
+              <h2 className="font-serif text-xl font-semibold">13. Contact</h2>
               <p className="mt-2 text-sm text-brand-blue/70">
                 For questions, requests or complaints concerning personal data, contact{" "}
                 <a href={`mailto:${SUPPORT_EMAIL}`} className="underline underline-offset-2">
