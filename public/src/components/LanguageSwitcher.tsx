@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { LOCALE_COOKIE, LOCALE_NAMES, LOCALES, localePath, type Locale } from "@/i18n/config";
 
 function remember(lang: Locale) {
@@ -8,8 +9,25 @@ function remember(lang: Locale) {
 
 // Dropdown of languages; the pick is saved in a cookie so "/" opens in it next time.
 export function LanguageSwitcher({ lang, path, label }: { lang: Locale; path: "/" | "/faq"; label: string }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+
+  // Closes on a click outside or Escape, like a regular menu.
+  useEffect(() => {
+    const close = (e: Event) => {
+      const el = ref.current;
+      if (!el?.open) return;
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !el.contains(e.target as Node)) el.open = false;
+    };
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("click", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, []);
+
   return (
-    <details className="group relative">
+    <details ref={ref} className="group relative select-none">
       <summary
         aria-label={label}
         className="flex cursor-pointer list-none items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm text-white/85 hover:bg-white/10 hover:text-white"
