@@ -1,8 +1,11 @@
 import { AppQrCode } from "@/components/AppQrCode";
+import { ComingSoon } from "@/components/ComingSoon";
 import { StoreBadge } from "@/components/StoreBadge";
 import { APP_LINKS_LIVE, APP_STORE_URL, GOOGLE_PLAY_URL } from "@/config/appLaunch";
 
 export function DownloadSection() {
+  if (!APP_LINKS_LIVE) return <ComingSoon light />;
+
   return (
     <div>
       {/* Desktop/tablet: QR + copy + badges, a QR code reads better than tappable badges here anyway. */}

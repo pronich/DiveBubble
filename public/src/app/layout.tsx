@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
+import { PivotBanner } from "@/components/PivotBanner";
 
 // Same font pairing as app/'s AppTextTheme and admin/'s AdminTheme: Fraunces for headings, Inter for body text.
 const fraunces = Fraunces({
@@ -52,6 +53,7 @@ export default function RootLayout({
           hydrates — a false-positive mismatch Next.js itself calls out as a known
           extension-caused case, not a real rendering bug. */}
       <body className="min-h-full flex flex-col bg-[#0b3d91] text-white font-sans" suppressHydrationWarning>
+        <PivotBanner />
         {children}
       </body>
     </html>

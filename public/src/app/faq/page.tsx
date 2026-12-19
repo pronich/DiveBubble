@@ -41,8 +41,9 @@ const FAQ_ITEMS = [
     a: "Yes. Log and load dives anywhere, and DiveBubble syncs when you're back online. Linking a dive by QR works without internet too.",
   },
   {
+    id: "trips",
     q: "What happened to trips and chats?",
-    a: "DiveBubble started as an app for organizing dive trips. Since version 2.0 it's a dive log, and trips, their chats and shared expenses are gone from the app.",
+    a: `DiveBubble started as an app for planning dive trips together, with a chat for every trip. Talking to divers, we saw that few of them need an app to plan a trip, but every diver keeps a log, and most dive log apps have grown too complicated. So we rebuilt DiveBubble as a dive log that stays simple. Since version 2.0, trips, their chats and shared expenses are gone from the app. Your account stays as it is. Data from your old trips is kept and deleted together with your account, or earlier if you ask us at ${SUPPORT_EMAIL}.`,
   },
   {
     q: "Where is my data stored, and is it GDPR-compliant?",
