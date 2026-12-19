@@ -1,10 +1,11 @@
 import { AppQrCode } from "@/components/AppQrCode";
 import { ComingSoon } from "@/components/ComingSoon";
 import { StoreBadge } from "@/components/StoreBadge";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { APP_LINKS_LIVE, APP_STORE_URL, GOOGLE_PLAY_URL } from "@/config/appLaunch";
 
-export function DownloadSection() {
-  if (!APP_LINKS_LIVE) return <ComingSoon light />;
+export function DownloadSection({ t }: { t: Pick<Dictionary, "download" | "comingSoon"> }) {
+  if (!APP_LINKS_LIVE) return <ComingSoon light text={t.comingSoon} />;
 
   return (
     <div>
@@ -12,13 +13,13 @@ export function DownloadSection() {
       <div className="hidden max-w-md items-center gap-6 rounded-2xl bg-white p-5 text-brand-blue md:flex">
         <div className="flex flex-none flex-col items-center gap-2">
           <AppQrCode size={136} />
-          <span className="font-serif text-[11px] font-semibold uppercase tracking-[0.2em]">Scan to download</span>
+          <span className="font-serif text-[11px] font-semibold uppercase tracking-[0.2em]">{t.download.scan}</span>
         </div>
         <div className="flex flex-col items-center gap-5 text-center">
           <p className="font-serif text-lg font-semibold leading-snug">
-            Get the app
+            {t.download.title}
             <br />
-            and keep your dive log simple.
+            {t.download.subtitle}
           </p>
           <div className="flex items-center gap-2">
             <StoreBadge
