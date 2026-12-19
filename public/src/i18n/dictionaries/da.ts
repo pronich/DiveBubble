@@ -34,7 +34,7 @@ const da: Dictionary = {
   home: {
     badge: "Dykkerlogbog",
     title: "En dykkerlogbog uden unødige komplikationer.",
-    lead: "Dato, sted, dybde, dykkertid og dine noter, ligesom i en logbog på papir. Alt andet hentes fra din dykkercomputer. Knyt dine dyk sammen med dine makkeres via QR-kode.",
+    lead: "Dato, sted, dybde, dykkertid og dine noter, ligesom i en logbog på papir. Alt andet hentes fra din dykkercomputer. Knyt dine dyk sammen med dine buddies' dyk via QR-kode.",
     card: {
       date: "Lør 14. dec · Dyk 128",
       stats: [
@@ -57,7 +57,7 @@ const da: Dictionary = {
       },
       {
         title: "Dykkede I sammen?",
-        body: "Din makker scanner dykkets QR-kode, og dykket vises i makkerens logbog. Det kræver ikke internet.",
+        body: "Din buddy scanner dykkets QR-kode, og dykket vises i buddyens logbog. Det kræver ikke internet.",
       },
       {
         title: "Del dit dyk",

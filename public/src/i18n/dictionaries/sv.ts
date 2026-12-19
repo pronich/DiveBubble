@@ -34,7 +34,7 @@ const sv: Dictionary = {
   home: {
     badge: "Dykloggbok",
     title: "En dykloggbok utan krångel.",
-    lead: "Datum, plats, djup, dyktid och dina anteckningar, precis som i en loggbok på papper. Allt annat hämtas från din dykdator. Koppla ihop dina dyk med dina parkamraters via QR-kod.",
+    lead: "Datum, plats, djup, dyktid och dina anteckningar, precis som i en loggbok på papper. Allt annat hämtas från din dykdator. Koppla ihop dina dyk med dina buddies dyk via QR-kod.",
     card: {
       date: "Lör 14 dec · Dyk 128",
       stats: [
@@ -57,7 +57,7 @@ const sv: Dictionary = {
       },
       {
         title: "Dök ni tillsammans?",
-        body: "Din parkamrat skannar dykets QR-kod, så hamnar dyket i parkamratens loggbok. Inget internet behövs.",
+        body: "Din buddy skannar dykets QR-kod, så hamnar dyket i buddyns loggbok. Inget internet behövs.",
       },
       {
         title: "Dela ditt dyk",

@@ -35,7 +35,7 @@ const es: Dictionary = {
   home: {
     badge: "Registro de inmersiones",
     title: "Un registro de inmersiones sin complicaciones.",
-    lead: "Fecha, lugar, profundidad, tiempo y tus notas, como en una bitácora de papel. Todo lo demás viene de tu ordenador de buceo. Enlaza tus inmersiones con las de tus compañeros por código QR.",
+    lead: "Fecha, lugar, profundidad, tiempo y tus notas, como en una bitácora de papel. Todo lo demás viene de tu ordenador de buceo. Enlaza tus inmersiones con las de tus buddies por código QR.",
     card: {
       date: "Sáb 14 dic · Inmersión 128",
       stats: [
@@ -58,7 +58,7 @@ const es: Dictionary = {
       },
       {
         title: "Buceasteis juntos",
-        body: "Tu compañero escanea el código QR de la inmersión y esta aparece en su registro. Sin necesidad de internet.",
+        body: "Tu buddy escanea el código QR de la inmersión y esta aparece en su registro. Sin necesidad de internet.",
       },
       {
         title: "Comparte la inmersión",
