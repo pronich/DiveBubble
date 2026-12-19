@@ -14,4 +14,4 @@ export const COMPANY = {
 };
 
 // Effective date of the current Privacy Policy and Terms; set to the day this version goes live.
-export const LEGAL_EFFECTIVE_DATE = "18 December 2026";
+export const LEGAL_EFFECTIVE_DATE = "19 December 2026";

@@ -237,13 +237,19 @@ class _StatsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('$total', style: theme.textTheme.displayLarge?.copyWith(fontSize: 58, height: 1, color: ink)),
-              const SizedBox(width: 10),
-              Text(l10n.diveWordPlural(total), style: theme.textTheme.bodyLarge?.copyWith(fontSize: 17, color: ink)),
-              const Spacer(),
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text('$total', style: theme.textTheme.displayLarge?.copyWith(fontSize: 58, height: 1, color: ink)),
+                    const SizedBox(width: 10),
+                    Text(l10n.diveWordPlural(total), style: theme.textTheme.bodyLarge?.copyWith(fontSize: 17, color: ink)),
+                  ],
+                ),
+              ),
               if (onCards != null)
                 IconButton(
                   tooltip: l10n.certificationsSectionTitle,
