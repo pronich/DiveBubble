@@ -3,7 +3,7 @@ import type { Dictionary } from "./en";
 
 const sv: Dictionary = {
   meta: {
-    homeTitle: "DiveBubble: en dykloggbok som förblir enkel",
+    homeTitle: "DiveBubble: en dykloggbok utan krångel",
     homeDescription:
       "DiveBubble är en enkel dykloggbok. Hämta dyk från din dykdator och länka dem med dina buddies.",
     faqTitle: "Vanliga frågor",
@@ -19,11 +19,11 @@ const sv: Dictionary = {
   },
   banner: {
     text: "DiveBubble blir en dykloggbok: resor och chattar försvinner.",
-    link: "Varför",
+    link: "Därför gör vi förändringen",
   },
   comingSoon: {
     label: "Kommer snart",
-    title: "Nya DiveBubble granskas just nu i App Store och Google Play.",
+    title: "Den nya versionen av DiveBubble granskas just nu i App Store och Google Play.",
     body: "Om några dagar kan du ladda ner den här.",
   },
   download: {
@@ -33,8 +33,8 @@ const sv: Dictionary = {
   },
   home: {
     badge: "Dykloggbok",
-    title: "En dykloggbok som förblir enkel.",
-    lead: "Datum, plats, djup och tid och dina anteckningar, som i en loggbok av papper. Resten kommer från din dykdator. Länka dyk med dina buddies via QR, direkt på båten.",
+    title: "En dykloggbok utan krångel.",
+    lead: "Datum, plats, djup, dyktid och dina anteckningar, precis som i en loggbok på papper. Allt annat hämtas från din dykdator. Koppla ihop dina dyk med dina parkamraters via QR-kod.",
     card: {
       date: "Lör 14 dec · Dyk 128",
       stats: [
@@ -48,20 +48,20 @@ const sv: Dictionary = {
     },
     features: [
       {
-        title: "Hämta dina dyk",
-        body: "Shearwater via Bluetooth, eller importera från Garmin, Shearwater Cloud, UDDF och andra loggböcker.",
+        title: "Läs in dina dyk",
+        body: "Från Shearwater via Bluetooth, eller importera från Garmin, Shearwater Cloud, UDDF och andra loggböcker.",
       },
       {
-        title: "Varje dyk i detalj",
-        body: "Dra fingret längs djupprofilen. Temperatur, NDL och dekostopp när din dator registrerar dem.",
+        title: "Se varje dyk i detalj",
+        body: "Dra fingret längs djupprofilen. Se även temperatur, återstående tid utan dekompression (NDL) och dekompressionsstopp om din dykdator registrerar dem.",
       },
       {
-        title: "Dök tillsammans",
-        body: "Din buddy skannar dykets QR på båten och dyket hamnar i buddyns loggbok. Inget internet behövs.",
+        title: "Dök ni tillsammans?",
+        body: "Din parkamrat skannar dykets QR-kod, så hamnar dyket i parkamratens loggbok. Inget internet behövs.",
       },
       {
-        title: "Dela dyket",
-        body: "En bild över ditt foto eller djupgrafen, redo för vilken chatt eller story som helst.",
+        title: "Dela ditt dyk",
+        body: "En bild med dina dykdata ovanpå ditt foto eller djupdiagrammet, redo för valfri chatt eller story.",
       },
     ],
   },
@@ -88,7 +88,7 @@ const sv: Dictionary = {
       },
       {
         q: "Hur lägger jag till ett dyk i min buddys loggbok?",
-        a: "Öppna dyket och visa dess QR. Din buddy skannar den, och dyket dyker upp i buddyns loggbok. Det fungerar på båten utan internet. Om din buddy redan har loggat samma dyk länkas de två i stället för att kopieras, och var och en behåller sin egen profil och sina anteckningar. Ingen app ännu? QR-koden öppnar dyket i en webbläsare.",
+        a: "Öppna dyket och visa dess QR. Din buddy skannar den, och dyket dyker upp i buddyns loggbok. Det fungerar utan internet. Om din buddy redan har loggat samma dyk länkas de två i stället för att kopieras, och var och en behåller sin egen profil och sina anteckningar. Ingen app ännu? QR-koden öppnar dyket i en webbläsare.",
       },
       {
         q: "Kan någon lägga till dyk eller buddies i min loggbok utan att fråga?",
@@ -109,7 +109,7 @@ const sv: Dictionary = {
       {
         id: "trips",
         q: "Vad hände med resor och chattar?",
-        a: `DiveBubble började som en app för att planera dykresor tillsammans, med en chatt för varje resa. I samtal med dykare såg vi att få behöver en app för att planera en resa, men alla dykare för loggbok, och de flesta loggboksappar har blivit för krångliga. Så vi byggde om DiveBubble till en dykloggbok som förblir enkel. Sedan version 2.0 finns resor, deras chattar och delade utgifter inte längre i appen. Ditt konto är som förut. Data från dina gamla resor sparas och raderas tillsammans med ditt konto, eller tidigare om du ber oss på ${SUPPORT_EMAIL}.`,
+        a: `DiveBubble började som en app för att planera dykresor tillsammans, med en chatt för varje resa. I samtal med dykare såg vi att få behöver en app för att planera en resa, men alla dykare för loggbok, och de flesta loggboksappar har blivit för krångliga. Så vi byggde om DiveBubble till en dykloggbok utan krångel. Sedan version 2.0 finns resor, deras chattar och delade utgifter inte längre i appen. Ditt konto är som förut. Data från dina gamla resor sparas och raderas tillsammans med ditt konto, eller tidigare om du ber oss på ${SUPPORT_EMAIL}.`,
       },
       {
         q: "Var lagras mina data, och följer det GDPR?",

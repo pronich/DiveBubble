@@ -3,9 +3,9 @@ import type { Dictionary } from "./en";
 
 const de: Dictionary = {
   meta: {
-    homeTitle: "DiveBubble: ein Tauch-Logbuch, das einfach bleibt",
+    homeTitle: "DiveBubble: ein Tauchlogbuch ohne unnötige Komplexität",
     homeDescription:
-      "DiveBubble ist ein einfaches Tauch-Logbuch. Lade Tauchgänge von deinem Tauchcomputer und verknüpfe sie mit deinen Buddys.",
+      "DiveBubble ist ein einfaches Tauchlogbuch. Lade Tauchgänge von deinem Tauchcomputer und verknüpfe sie mit deinen Buddys.",
     faqTitle: "Häufige Fragen",
     faqDescription: "Antworten zu DiveBubble: Tauchcomputer, Buddys, Privatsphäre, Offline-Nutzung und dein Konto.",
   },
@@ -18,13 +18,13 @@ const de: Dictionary = {
     language: "Sprache",
   },
   banner: {
-    text: "DiveBubble wird zum Tauch-Logbuch: Tauchreisen und Chats fallen weg.",
-    link: "Warum",
+    text: "DiveBubble wird zum Tauchlogbuch: Reisen und Chats entfallen.",
+    link: "Warum wir das ändern",
   },
   comingSoon: {
     label: "Bald verfügbar",
-    title: "Das neue DiveBubble ist gerade im App Store und bei Google Play in Prüfung.",
-    body: "In ein paar Tagen kannst du es hier herunterladen.",
+    title: "Die neue Version von DiveBubble wird gerade im App Store und bei Google Play geprüft.",
+    body: "In wenigen Tagen kannst du sie hier herunterladen.",
   },
   download: {
     scan: "Zum Download scannen",
@@ -32,9 +32,9 @@ const de: Dictionary = {
     subtitle: "und führe dein Logbuch ganz einfach.",
   },
   home: {
-    badge: "Tauch-Logbuch",
-    title: "Ein Tauch-Logbuch, das einfach bleibt.",
-    lead: "Datum, Ort, Tiefe, Zeit und deine Notizen, wie in einem Logbuch aus Papier. Alles andere kommt von deinem Tauchcomputer. Verknüpfe Tauchgänge per QR-Code mit deinen Buddys, direkt auf dem Boot.",
+    badge: "Tauchlogbuch",
+    title: "Ein Tauchlogbuch ohne unnötige Komplexität.",
+    lead: "Datum, Ort, Tiefe, Tauchzeit und deine Notizen, wie in einem Logbuch auf Papier. Alles Weitere kommt von deinem Tauchcomputer. Verknüpfe deine Tauchgänge per QR-Code mit denen deiner Buddys.",
     card: {
       date: "Sa, 14. Dez · Tauchgang 128",
       stats: [
@@ -48,20 +48,20 @@ const de: Dictionary = {
     },
     features: [
       {
-        title: "Tauchgänge laden",
-        body: "Shearwater per Bluetooth oder Import aus Garmin, Shearwater Cloud, UDDF und anderen Logbüchern.",
+        title: "Lade deine Tauchgänge",
+        body: "Von Shearwater per Bluetooth oder per Import aus Garmin, Shearwater Cloud, UDDF und anderen Logbüchern.",
       },
       {
         title: "Jeder Tauchgang im Detail",
-        body: "Fahre mit dem Finger über das Tiefenprofil. Temperatur, NDL und Deko-Stopps, wenn dein Computer sie aufzeichnet.",
+        body: "Fahre mit dem Finger über das Tiefenprofil. Sieh dir auch Temperatur, Nullzeit (NDL) und Dekompressionsstopps an, sofern dein Tauchcomputer sie aufzeichnet.",
       },
       {
-        title: "Zusammen getaucht",
-        body: "Dein Buddy scannt auf dem Boot den QR-Code des Tauchgangs, und er landet in seinem Logbuch. Ganz ohne Internet.",
+        title: "Gemeinsam getaucht",
+        body: "Dein Buddy scannt den QR-Code des Tauchgangs, und schon erscheint er in seinem Logbuch. Ganz ohne Internet.",
       },
       {
-        title: "Tauchgang teilen",
-        body: "Ein Bild über deinem Foto oder dem Tiefenprofil, bereit für jeden Chat und jede Story.",
+        title: "Teile deinen Tauchgang",
+        body: "Eine Grafik mit deinen Tauchgangsdaten auf deinem Foto oder dem Tiefenprofil, bereit für jeden Chat und jede Story.",
       },
     ],
   },
@@ -72,7 +72,7 @@ const de: Dictionary = {
     items: [
       {
         q: "Was ist DiveBubble?",
-        a: "DiveBubble ist ein einfaches Tauch-Logbuch für dein Handy. Lade Tauchgänge von deinem Tauchcomputer oder trage sie von Hand ein, sieh dir das Tiefenprofil jedes Tauchgangs an und verknüpfe Tauchgänge per QR-Code mit deinen Buddys.",
+        a: "DiveBubble ist ein einfaches Tauchlogbuch für dein Handy. Lade Tauchgänge von deinem Tauchcomputer oder trage sie von Hand ein, sieh dir das Tiefenprofil jedes Tauchgangs an und verknüpfe Tauchgänge per QR-Code mit deinen Buddys.",
       },
       {
         q: "Ist DiveBubble kostenlos?",
@@ -88,7 +88,7 @@ const de: Dictionary = {
       },
       {
         q: "Wie füge ich einen Tauchgang zum Logbuch meines Buddys hinzu?",
-        a: "Öffne den Tauchgang und zeig seinen QR-Code. Dein Buddy scannt ihn, und der Tauchgang erscheint in seinem Logbuch. Das funktioniert auf dem Boot ohne Internet. Hat dein Buddy denselben Tauchgang schon eingetragen, werden die beiden verknüpft statt kopiert, und jeder behält sein eigenes Profil und seine Notizen. Noch keine App? Der QR-Code öffnet den Tauchgang im Browser.",
+        a: "Öffne den Tauchgang und zeig seinen QR-Code. Dein Buddy scannt ihn, und der Tauchgang erscheint in seinem Logbuch. Das funktioniert ohne Internet. Hat dein Buddy denselben Tauchgang schon eingetragen, werden die beiden verknüpft statt kopiert, und jeder behält sein eigenes Profil und seine Notizen. Noch keine App? Der QR-Code öffnet den Tauchgang im Browser.",
       },
       {
         q: "Kann jemand ungefragt Tauchgänge oder Buddys zu meinem Logbuch hinzufügen?",
@@ -109,7 +109,7 @@ const de: Dictionary = {
       {
         id: "trips",
         q: "Was ist mit Tauchreisen und Chats passiert?",
-        a: `DiveBubble ist als App entstanden, um Tauchreisen gemeinsam zu planen, mit einem Chat für jede Reise. In Gesprächen mit Tauchern haben wir gemerkt, dass nur wenige eine App zum Planen einer Reise brauchen, aber jeder ein Logbuch führt, und die meisten Logbuch-Apps sind zu kompliziert geworden. Deshalb haben wir DiveBubble als Tauch-Logbuch neu gebaut, das einfach bleibt. Seit Version 2.0 sind Tauchreisen, ihre Chats und geteilte Ausgaben aus der App verschwunden. Dein Konto bleibt, wie es ist. Daten deiner alten Reisen werden aufbewahrt und zusammen mit deinem Konto gelöscht, oder früher, wenn du uns unter ${SUPPORT_EMAIL} darum bittest.`,
+        a: `DiveBubble ist als App entstanden, um Tauchreisen gemeinsam zu planen, mit einem Chat für jede Reise. In Gesprächen mit Tauchern haben wir gemerkt, dass nur wenige eine App zum Planen einer Reise brauchen, aber jeder ein Logbuch führt, und die meisten Logbuch-Apps sind zu kompliziert geworden. Deshalb haben wir DiveBubble als Tauchlogbuch ohne unnötige Komplexität neu gebaut. Seit Version 2.0 sind Tauchreisen, ihre Chats und geteilte Ausgaben aus der App verschwunden. Dein Konto bleibt, wie es ist. Daten deiner alten Reisen werden aufbewahrt und zusammen mit deinem Konto gelöscht, oder früher, wenn du uns unter ${SUPPORT_EMAIL} darum bittest.`,
       },
       {
         q: "Wo werden meine Daten gespeichert, und ist das DSGVO-konform?",

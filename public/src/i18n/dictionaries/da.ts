@@ -3,9 +3,9 @@ import type { Dictionary } from "./en";
 
 const da: Dictionary = {
   meta: {
-    homeTitle: "DiveBubble: en dykkerlog, der forbliver enkel",
+    homeTitle: "DiveBubble: en dykkerlogbog uden unødige komplikationer",
     homeDescription:
-      "DiveBubble er en enkel dykkerlog. Hent dyk fra din dykkercomputer og forbind dem med dine buddies.",
+      "DiveBubble er en enkel dykkerlogbog. Hent dyk fra din dykkercomputer og forbind dem med dine buddies.",
     faqTitle: "Ofte stillede spørgsmål",
     faqDescription: "Svar om DiveBubble: dykkercomputere, buddies, privatliv, brug uden internet og din konto.",
   },
@@ -18,23 +18,23 @@ const da: Dictionary = {
     language: "Sprog",
   },
   banner: {
-    text: "DiveBubble bliver en dykkerlog: ture og chats forsvinder.",
-    link: "Hvorfor",
+    text: "DiveBubble bliver en dykkerlogbog: Rejser og chats forsvinder.",
+    link: "Derfor ændrer vi appen",
   },
   comingSoon: {
     label: "Kommer snart",
-    title: "Den nye DiveBubble er til gennemgang i App Store og Google Play.",
+    title: "Den nye version af DiveBubble er til godkendelse i App Store og Google Play.",
     body: "Om få dage kan du hente den her.",
   },
   download: {
     scan: "Scan for at hente",
     title: "Hent appen",
-    subtitle: "og hold din dykkerlog enkel.",
+    subtitle: "og hold din dykkerlogbog enkel.",
   },
   home: {
-    badge: "Dykkerlog",
-    title: "En dykkerlog, der forbliver enkel.",
-    lead: "Dato, sted, dybde og tid og dine noter, som i en logbog af papir. Resten kommer fra din dykkercomputer. Forbind dyk med dine buddies via QR, direkte på båden.",
+    badge: "Dykkerlogbog",
+    title: "En dykkerlogbog uden unødige komplikationer.",
+    lead: "Dato, sted, dybde, dykkertid og dine noter, ligesom i en logbog på papir. Alt andet hentes fra din dykkercomputer. Knyt dine dyk sammen med dine makkeres via QR-kode.",
     card: {
       date: "Lør 14. dec · Dyk 128",
       stats: [
@@ -48,27 +48,27 @@ const da: Dictionary = {
     },
     features: [
       {
-        title: "Hent dine dyk",
-        body: "Shearwater via Bluetooth, eller importér fra Garmin, Shearwater Cloud, UDDF og andre logbøger.",
+        title: "Indlæs dine dyk",
+        body: "Fra Shearwater via Bluetooth, eller importér fra Garmin, Shearwater Cloud, UDDF og andre logbøger.",
       },
       {
-        title: "Hvert dyk i detaljer",
-        body: "Træk fingeren hen over dybdeprofilen. Temperatur, NDL og dekostop, når din computer registrerer dem.",
+        title: "Se hvert dyk i detaljer",
+        body: "Træk fingeren hen over dybdeprofilen. Se også temperatur, resterende tid uden dekompression (NDL) og dekompressionsstop, hvis din dykkercomputer registrerer dem.",
       },
       {
-        title: "Dykket sammen",
-        body: "Din buddy scanner dykkets QR på båden, og det lander i buddyens log. Ingen internet nødvendig.",
+        title: "Dykkede I sammen?",
+        body: "Din makker scanner dykkets QR-kode, og dykket vises i makkerens logbog. Det kræver ikke internet.",
       },
       {
-        title: "Del dykket",
-        body: "Et billede over dit foto eller dybdegrafen, klar til enhver chat eller story.",
+        title: "Del dit dyk",
+        body: "Et billede med dine dykdata oven på dit foto eller dybdeprofilen, klar til enhver chat eller story.",
       },
     ],
   },
   faq: {
     badge: "Hjælp",
     title: "Spørgsmål og svar.",
-    intro: "Alt, du måske vil vide om DiveBubble. Stadig i tvivl? Skriv til os på",
+    intro: "Alt, hvad du vil vide om DiveBubble. Har du stadig spørgsmål? Skriv til os på",
     items: [
       {
         q: "Hvad er DiveBubble?",
@@ -88,7 +88,7 @@ const da: Dictionary = {
       },
       {
         q: "Hvordan tilføjer jeg et dyk til min buddys log?",
-        a: "Åbn dykket og vis dets QR. Din buddy scanner den, og dykket dukker op i buddyens log. Det virker på båden uden internet. Hvis din buddy allerede har logget det samme dyk, bliver de to forbundet i stedet for kopieret, og hver dykker beholder sin egen profil og sine noter. Ingen app endnu? QR-koden åbner dykket i en browser.",
+        a: "Åbn dykket og vis dets QR. Din buddy scanner den, og dykket dukker op i buddyens log. Det virker uden internet. Hvis din buddy allerede har logget det samme dyk, bliver de to forbundet i stedet for kopieret, og hver dykker beholder sin egen profil og sine noter. Ingen app endnu? QR-koden åbner dykket i en browser.",
       },
       {
         q: "Kan nogen tilføje dyk eller buddies til min log uden at spørge?",
@@ -109,7 +109,7 @@ const da: Dictionary = {
       {
         id: "trips",
         q: "Hvad er der sket med ture og chats?",
-        a: `DiveBubble startede som en app til at planlægge dykkerture sammen, med en chat til hver tur. Gennem samtaler med dykkere så vi, at få har brug for en app til at planlægge en tur, men alle dykkere fører log, og de fleste logapps er blevet for komplicerede. Så vi byggede DiveBubble om til en dykkerlog, der forbliver enkel. Siden version 2.0 er ture, deres chats og delte udgifter væk fra appen. Din konto forbliver, som den er. Data fra dine gamle ture gemmes og slettes sammen med din konto, eller tidligere, hvis du beder os om det på ${SUPPORT_EMAIL}.`,
+        a: `DiveBubble startede som en app til at planlægge dykkerture sammen, med en chat til hver tur. Gennem samtaler med dykkere så vi, at få har brug for en app til at planlægge en tur, men alle dykkere fører log, og de fleste logapps er blevet for komplicerede. Så vi byggede DiveBubble om til en dykkerlogbog uden unødige komplikationer. Siden version 2.0 er ture, deres chats og delte udgifter væk fra appen. Din konto forbliver, som den er. Data fra dine gamle ture gemmes og slettes sammen med din konto, eller tidligere, hvis du beder os om det på ${SUPPORT_EMAIL}.`,
       },
       {
         q: "Hvor gemmes mine data, og overholder det GDPR?",

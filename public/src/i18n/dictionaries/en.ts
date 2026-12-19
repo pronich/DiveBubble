@@ -33,7 +33,7 @@ const en = {
   home: {
     badge: "Dive log",
     title: "A dive log that stays simple.",
-    lead: "Date, place, depth and time, and your notes, like in a paper logbook. Everything else comes from your dive computer. Link dives with your buddies by QR, right on the boat.",
+    lead: "Date, place, depth and time, and your notes, like in a paper logbook. Everything else comes from your dive computer. Link dives with your buddies by QR.",
     card: {
       date: "Sat 14 Dec · Dive 128",
       stats: [
@@ -56,7 +56,7 @@ const en = {
       },
       {
         title: "Dived together",
-        body: "Your buddy scans the dive's QR on the boat and it lands in their log. No internet needed.",
+        body: "Your buddy scans the dive's QR and it lands in their log. No internet needed.",
       },
       {
         title: "Share the dive",
@@ -87,7 +87,7 @@ const en = {
       },
       {
         q: "How do I add a dive to my buddy's log?",
-        a: "Open the dive and show its QR. Your buddy scans it, and the dive appears in their log. It works on the boat without internet. If your buddy has already logged the same dive, the two are linked instead of copied, and each diver keeps their own profile and notes. No app yet? The QR opens the dive in a browser.",
+        a: "Open the dive and show its QR. Your buddy scans it, and the dive appears in their log. It works without internet. If your buddy has already logged the same dive, the two are linked instead of copied, and each diver keeps their own profile and notes. No app yet? The QR opens the dive in a browser.",
       },
       {
         q: "Can someone add dives or buddies to my log without asking?",

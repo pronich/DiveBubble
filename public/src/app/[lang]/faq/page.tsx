@@ -1,5 +1,6 @@
 import { BubbleBackground } from "@/components/BubbleBackground";
 import { Header } from "@/components/Header";
+import { FaqHashOpener } from "@/components/FaqHashOpener";
 import { Footer } from "@/components/Footer";
 import type { Metadata } from "next";
 import { SUPPORT_EMAIL } from "@/lib/constants";
@@ -42,7 +43,7 @@ export default async function FaqPage({ params }: PageProps<"/[lang]/faq">) {
                 key={item.q}
                 id={item.id}
                 className={`group px-6 py-5 ${i > 0 ? "border-t border-brand-blue/10" : ""}`}
-                open={i === 0 || Boolean(item.id)}
+                open={i === 0}
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-serif text-lg font-semibold">
                   {item.q}
@@ -56,6 +57,7 @@ export default async function FaqPage({ params }: PageProps<"/[lang]/faq">) {
           </div>
         </section>
       </main>
+      <FaqHashOpener />
       <Footer lang={lang} />
     </>
   );

@@ -3,9 +3,9 @@ import type { Dictionary } from "./en";
 
 const es: Dictionary = {
   meta: {
-    homeTitle: "DiveBubble: una bitácora de buceo sencilla",
+    homeTitle: "DiveBubble: un registro de inmersiones sin complicaciones",
     homeDescription:
-      "DiveBubble es una bitácora de buceo sencilla. Carga inmersiones de tu ordenador de buceo y enlázalas con tus buddies.",
+      "DiveBubble es un registro de inmersiones sencillo. Carga inmersiones de tu ordenador de buceo y enlázalas con tus buddies.",
     faqTitle: "Preguntas frecuentes",
     faqDescription:
       "Respuestas sobre DiveBubble: ordenadores de buceo, buddies, privacidad, uso sin conexión y tu cuenta.",
@@ -19,23 +19,23 @@ const es: Dictionary = {
     language: "Idioma",
   },
   banner: {
-    text: "DiveBubble se convierte en una bitácora de buceo: los viajes y los chats desaparecen.",
-    link: "Por qué el cambio",
+    text: "DiveBubble se convierte en un registro de inmersiones: los viajes y los chats desaparecen.",
+    link: "Por qué cambiamos",
   },
   comingSoon: {
     label: "Muy pronto",
-    title: "El nuevo DiveBubble está en revisión en el App Store y Google Play.",
-    body: "En unos días podrás descargarlo aquí.",
+    title: "La nueva versión de DiveBubble está en revisión en el App Store y Google Play.",
+    body: "En unos días podrás descargarla aquí.",
   },
   download: {
     scan: "Escanea para descargar",
     title: "Descarga la app",
-    subtitle: "y lleva tu bitácora de forma sencilla.",
+    subtitle: "y lleva tu registro de inmersiones sin complicaciones.",
   },
   home: {
-    badge: "Bitácora de buceo",
-    title: "Una bitácora de buceo que sigue siendo sencilla.",
-    lead: "Fecha, lugar, profundidad, tiempo y tus notas, como en una bitácora de papel. Todo lo demás viene de tu ordenador de buceo. Enlaza inmersiones con tus buddies por QR, en el mismo barco.",
+    badge: "Registro de inmersiones",
+    title: "Un registro de inmersiones sin complicaciones.",
+    lead: "Fecha, lugar, profundidad, tiempo y tus notas, como en una bitácora de papel. Todo lo demás viene de tu ordenador de buceo. Enlaza tus inmersiones con las de tus compañeros por código QR.",
     card: {
       date: "Sáb 14 dic · Inmersión 128",
       stats: [
@@ -50,19 +50,19 @@ const es: Dictionary = {
     features: [
       {
         title: "Carga tus inmersiones",
-        body: "Shearwater por Bluetooth, o importa desde Garmin, Shearwater Cloud, UDDF y otras bitácoras.",
+        body: "Desde Shearwater por Bluetooth, o impórtalas desde Garmin, Shearwater Cloud, archivos UDDF y otros registros de buceo.",
       },
       {
-        title: "Cada inmersión en detalle",
-        body: "Recorre el perfil de profundidad con el dedo. Temperatura, NDL y paradas de descompresión si tu ordenador las registra.",
+        title: "Cada inmersión al detalle",
+        body: "Desliza el dedo por el perfil de profundidad. Consulta también la temperatura, el límite sin descompresión (NDL) y las paradas de descompresión si tu ordenador los registra.",
       },
       {
-        title: "Buceamos juntos",
-        body: "Tu buddy escanea el QR de la inmersión en el barco y aparece en su bitácora. Sin internet.",
+        title: "Buceasteis juntos",
+        body: "Tu compañero escanea el código QR de la inmersión y esta aparece en su registro. Sin necesidad de internet.",
       },
       {
         title: "Comparte la inmersión",
-        body: "Una imagen sobre tu foto o el gráfico de profundidad, lista para cualquier chat o historia.",
+        body: "Una imagen con los datos de tu inmersión sobre tu foto o el gráfico de profundidad, lista para compartir en cualquier chat o historia.",
       },
     ],
   },
@@ -89,7 +89,7 @@ const es: Dictionary = {
       },
       {
         q: "¿Cómo añado una inmersión a la bitácora de mi buddy?",
-        a: "Abre la inmersión y muestra su QR. Tu buddy lo escanea y la inmersión aparece en su bitácora. Funciona en el barco sin internet. Si tu buddy ya registró la misma inmersión, las dos se enlazan en lugar de copiarse, y cada uno conserva su propio perfil y sus notas. ¿Aún no tiene la app? El QR abre la inmersión en el navegador.",
+        a: "Abre la inmersión y muestra su QR. Tu buddy lo escanea y la inmersión aparece en su bitácora. Funciona sin internet. Si tu buddy ya registró la misma inmersión, las dos se enlazan en lugar de copiarse, y cada uno conserva su propio perfil y sus notas. ¿Aún no tiene la app? El QR abre la inmersión en el navegador.",
       },
       {
         q: "¿Alguien puede añadir inmersiones o buddies a mi bitácora sin preguntar?",
@@ -110,7 +110,7 @@ const es: Dictionary = {
       {
         id: "trips",
         q: "¿Qué ha pasado con los viajes y los chats?",
-        a: `DiveBubble nació como una app para planificar viajes de buceo en grupo, con un chat para cada viaje. Hablando con buceadores, vimos que pocos necesitan una app para planificar un viaje, pero todos llevan una bitácora, y la mayoría de las apps de bitácora se han vuelto demasiado complicadas. Así que rehicimos DiveBubble como una bitácora de buceo que sigue siendo sencilla. Desde la versión 2.0, los viajes, sus chats y los gastos compartidos ya no están en la app. Tu cuenta sigue igual. Los datos de tus viajes anteriores se conservan y se eliminan junto con tu cuenta, o antes si nos lo pides en ${SUPPORT_EMAIL}.`,
+        a: `DiveBubble nació como una app para planificar viajes de buceo en grupo, con un chat para cada viaje. Hablando con buceadores, vimos que pocos necesitan una app para planificar un viaje, pero todos llevan una bitácora, y la mayoría de las apps de bitácora se han vuelto demasiado complicadas. Así que rehicimos DiveBubble como un registro de inmersiones sin complicaciones. Desde la versión 2.0, los viajes, sus chats y los gastos compartidos ya no están en la app. Tu cuenta sigue igual. Los datos de tus viajes anteriores se conservan y se eliminan junto con tu cuenta, o antes si nos lo pides en ${SUPPORT_EMAIL}.`,
       },
       {
         q: "¿Dónde se guardan mis datos? ¿Cumple con el RGPD?",
