@@ -1,6 +1,6 @@
 // Single switch gating both the store badges and the /app_launch redirect — flip via the Vercel env var once Apple approves, so both platforms launch together rather than trickling out.
 // True while 2.0 is in store review: the site shows "Coming soon" instead of the QR and badges. Set to false once both stores approve.
-export const APP_IN_REVIEW = true;
+export const APP_IN_REVIEW = false;
 
 export const APP_LINKS_LIVE = !APP_IN_REVIEW && process.env.APP_LINKS_LIVE === "true";
 
