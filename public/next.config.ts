@@ -7,9 +7,12 @@ const nextConfig: NextConfig = {
   // No UA match (desktop, unknown bots) falls through to app_launch/page.tsx. Gated behind
   // APP_LINKS_LIVE so the redirect only goes live once both stores are ready together.
   async redirects() {
-    if (!APP_LINKS_LIVE) return [];
+    // The dive-centre page went away with 2.0.
+    const business = { source: "/business", destination: "/", permanent: true };
+    if (!APP_LINKS_LIVE) return [business];
 
     return [
+      business,
       {
         source: "/app_launch",
         has: [{ type: "header", key: "user-agent", value: ".*(iPhone|iPad|iPod).*" }],
