@@ -1032,7 +1032,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get chartZoomHint =>
-      'Mit zwei Fingern zoomen, Doppeltippen setzt zurück';
+      'Mit zwei Fingern zoomen und verschieben, Doppeltippen setzt zurück';
 
   @override
   String get done => 'Fertig';

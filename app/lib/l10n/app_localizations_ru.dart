@@ -1037,7 +1037,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chartGridToggle => 'Сетка';
 
   @override
-  String get chartZoomHint => 'Масштаб двумя пальцами, двойной тап сбрасывает';
+  String get chartZoomHint =>
+      'Масштаб и сдвиг двумя пальцами, двойной тап сбрасывает';
 
   @override
   String get done => 'Готово';

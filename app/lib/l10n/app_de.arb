@@ -295,7 +295,7 @@
   "depthAxisLegend": "Tiefe, m",
   "decoStopLegend": "Dekostopp",
   "chartGridToggle": "Raster",
-  "chartZoomHint": "Mit zwei Fingern zoomen, Doppeltippen setzt zurück",
+  "chartZoomHint": "Mit zwei Fingern zoomen und verschieben, Doppeltippen setzt zurück",
   "done": "Fertig",
   "searchLanguages": "Sprachen suchen",
   "languageSettingsTitle": "Sprache",

@@ -1022,7 +1022,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartGridToggle => 'Grid';
 
   @override
-  String get chartZoomHint => 'Pinch to zoom, double-tap to reset';
+  String get chartZoomHint =>
+      'Pinch to zoom, move with two fingers, double-tap to reset';
 
   @override
   String get done => 'Done';

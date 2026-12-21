@@ -295,7 +295,7 @@
   "depthAxisLegend": "Profundidad, m",
   "decoStopLegend": "Parada deco",
   "chartGridToggle": "Cuadrícula",
-  "chartZoomHint": "Pellizca para ampliar, doble toque para volver",
+  "chartZoomHint": "Pellizca para ampliar, mueve con dos dedos, doble toque para volver",
   "done": "Listo",
   "searchLanguages": "Buscar idiomas",
   "languageSettingsTitle": "Idioma",

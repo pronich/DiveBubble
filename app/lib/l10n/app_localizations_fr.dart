@@ -1035,7 +1035,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chartZoomHint =>
-      'Pincez pour zoomer, touchez deux fois pour revenir';
+      'Pincez pour zoomer, déplacez à deux doigts, touchez deux fois pour revenir';
 
   @override
   String get done => 'Terminé';

@@ -295,7 +295,7 @@
   "depthAxisLegend": "Глубина, м",
   "decoStopLegend": "Деко-стоп",
   "chartGridToggle": "Сетка",
-  "chartZoomHint": "Масштаб двумя пальцами, двойной тап сбрасывает",
+  "chartZoomHint": "Масштаб и сдвиг двумя пальцами, двойной тап сбрасывает",
   "done": "Готово",
   "searchLanguages": "Поиск языков",
   "languageSettingsTitle": "Язык",

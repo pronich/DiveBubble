@@ -1031,7 +1031,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chartGridToggle => 'Cuadrícula';
 
   @override
-  String get chartZoomHint => 'Pellizca para ampliar, doble toque para volver';
+  String get chartZoomHint =>
+      'Pellizca para ampliar, mueve con dos dedos, doble toque para volver';
 
   @override
   String get done => 'Listo';

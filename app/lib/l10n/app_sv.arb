@@ -295,7 +295,7 @@
   "depthAxisLegend": "Djup, m",
   "decoStopLegend": "Dekostopp",
   "chartGridToggle": "Rutnät",
-  "chartZoomHint": "Nyp för att zooma, dubbeltryck återställer",
+  "chartZoomHint": "Nyp för att zooma, flytta med två fingrar, dubbeltryck återställer",
   "done": "Klar",
   "searchLanguages": "Sök språk",
   "languageSettingsTitle": "Språk",

@@ -1025,7 +1025,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get chartGridToggle => 'Gitter';
 
   @override
-  String get chartZoomHint => 'Knib for at zoome, dobbelttryk nulstiller';
+  String get chartZoomHint =>
+      'Knib for at zoome, flyt med to fingre, dobbelttryk nulstiller';
 
   @override
   String get done => 'Færdig';

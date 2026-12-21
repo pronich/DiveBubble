@@ -295,7 +295,7 @@
   "depthAxisLegend": "Profondeur, m",
   "decoStopLegend": "Palier de déco",
   "chartGridToggle": "Grille",
-  "chartZoomHint": "Pincez pour zoomer, touchez deux fois pour revenir",
+  "chartZoomHint": "Pincez pour zoomer, déplacez à deux doigts, touchez deux fois pour revenir",
   "done": "Terminé",
   "searchLanguages": "Rechercher des langues",
   "languageSettingsTitle": "Langue",

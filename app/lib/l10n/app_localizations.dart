@@ -1881,7 +1881,7 @@ abstract class AppLocalizations {
   /// No description provided for @chartZoomHint.
   ///
   /// In en, this message translates to:
-  /// **'Pinch to zoom, double-tap to reset'**
+  /// **'Pinch to zoom, move with two fingers, double-tap to reset'**
   String get chartZoomHint;
 
   /// Confirm button on the language picker page.

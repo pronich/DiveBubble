@@ -1360,7 +1360,7 @@
   "depthAxisLegend": "Depth, m",
   "decoStopLegend": "Deco stop",
   "chartGridToggle": "Grid",
-  "chartZoomHint": "Pinch to zoom, double-tap to reset",
+  "chartZoomHint": "Pinch to zoom, move with two fingers, double-tap to reset",
   "@dragToInspectHint": {
     "description": "Dive profile chart hint shown before the diver touches it."
   },

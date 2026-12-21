@@ -1026,7 +1026,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get chartGridToggle => 'Rutnät';
 
   @override
-  String get chartZoomHint => 'Nyp för att zooma, dubbeltryck återställer';
+  String get chartZoomHint =>
+      'Nyp för att zooma, flytta med två fingrar, dubbeltryck återställer';
 
   @override
   String get done => 'Klar';
