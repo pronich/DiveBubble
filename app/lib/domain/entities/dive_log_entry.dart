@@ -269,9 +269,7 @@ class DiveLogEntry {
     profileSamples: (json['profileSamples'] as List<dynamic>? ?? [])
         .map((e) => DiveProfileSample.fromJson(e as Map<String, dynamic>))
         .toList(),
-    gases: (json['gases'] as List<dynamic>? ?? [])
-        .map((e) => DiveGas.fromJson(e as Map<String, dynamic>))
-        .toList(),
+    gases: (json['gases'] as List<dynamic>? ?? []).map((e) => DiveGas.fromJson(e as Map<String, dynamic>)).toList(),
     buddies: (json['buddies'] as List<dynamic>? ?? [])
         .map((e) => DiveBuddy.fromJson(e as Map<String, dynamic>))
         .toList(),
@@ -356,14 +354,30 @@ class DiveDraft {
 }
 
 class DiveProfileSample {
-  const DiveProfileSample({required this.offsetSeconds, required this.depthM, this.temperatureC, this.ndlSeconds, this.stopDepthM});
+  const DiveProfileSample({
+    required this.offsetSeconds,
+    required this.depthM,
+    this.temperatureC,
+    this.ndlSeconds,
+    this.stopDepthM,
+    this.cnsPercent,
+    this.ppo2,
+    this.gf99,
+    this.n2LoadPercent,
+  });
 
   final int offsetSeconds;
   final double depthM;
   final double? temperatureC;
+
   /// Null in deco and when the computer gave no value.
   final int? ndlSeconds;
   final double? stopDepthM;
+  // Only what the computer wrote: CNS and GF99 (Shearwater), ppO2 and N2 load (Garmin).
+  final int? cnsPercent;
+  final double? ppo2;
+  final int? gf99;
+  final int? n2LoadPercent;
 
   bool get inDeco => (stopDepthM ?? 0) > 0;
 
@@ -373,6 +387,10 @@ class DiveProfileSample {
     temperatureC: (json['temperatureC'] as num?)?.toDouble(),
     ndlSeconds: json['ndlSeconds'] as int?,
     stopDepthM: (json['stopDepthM'] as num?)?.toDouble(),
+    cnsPercent: json['cnsPercent'] as int?,
+    ppo2: (json['ppo2'] as num?)?.toDouble(),
+    gf99: json['gf99'] as int?,
+    n2LoadPercent: json['n2LoadPercent'] as int?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -381,6 +399,10 @@ class DiveProfileSample {
     if (temperatureC != null) 'temperatureC': temperatureC,
     if (ndlSeconds != null) 'ndlSeconds': ndlSeconds,
     if (stopDepthM != null) 'stopDepthM': stopDepthM,
+    if (cnsPercent != null) 'cnsPercent': cnsPercent,
+    if (ppo2 != null) 'ppo2': ppo2,
+    if (gf99 != null) 'gf99': gf99,
+    if (n2LoadPercent != null) 'n2LoadPercent': n2LoadPercent,
   };
 }
 
@@ -393,8 +415,7 @@ class DiveGas {
 
   bool get isAir => he == 0 && (o2 == 21 || o2 == 0);
 
-  factory DiveGas.fromJson(Map<String, dynamic> json) =>
-      DiveGas(o2: json['o2'] as int, he: json['he'] as int? ?? 0);
+  factory DiveGas.fromJson(Map<String, dynamic> json) => DiveGas(o2: json['o2'] as int, he: json['he'] as int? ?? 0);
 
   Map<String, dynamic> toJson() => {'o2': o2, 'he': he};
 

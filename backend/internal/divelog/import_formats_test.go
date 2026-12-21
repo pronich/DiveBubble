@@ -87,8 +87,13 @@ func pnfDive() []byte {
 	opening4 := record(pnfOpening4)
 	opening4[16] = 8 // an older log version, so the default 10 s interval applies
 	out = append(out, opening4...)
-	for _, dm := range []int{50, 200, 200, 100, 30} {
+	for i, dm := range []int{50, 200, 200, 100, 30} {
 		s := record(pnfDiveSample)
+		s[1+22] = byte(i) // CNS %
+		s[1+24] = 0xFF    // no GF99 while loading
+		if i == 4 {
+			s[1+24] = 40
+		}
 		binary.BigEndian.PutUint16(s[1:], uint16(dm))
 		s[1+7] = 32 // O2
 		s[1+9] = 15 // minutes of NDL
@@ -128,7 +133,7 @@ func TestParseShearwaterCloud(t *testing.T) {
 		{"currentTime": 0, "currentDepth": 0.0},
 		{"currentTime": 10000, "currentDepth": 4.0, "waterTemp": 20, "currentNdl": 99, "fractionO2": 0.21},
 		{"currentTime": 0, "currentDepth": 0.0},
-		{"currentTime": 30000, "currentDepth": 9.0, "waterTemp": 19, "currentNdl": 50, "fractionO2": 0.21},
+		{"currentTime": 30000, "currentDepth": 9.0, "waterTemp": 19, "currentNdl": 50, "fractionO2": 0.21, "CNSPercent": 2, "gf99": 12},
 	})
 	insert("2", "2021-09-03 12:00:00", "9.1", "20", "", "", "sw-clouddb", packShearwater(t, header), packShearwater(t, records))
 	db.Close()
@@ -162,6 +167,9 @@ func TestParseShearwaterCloud(t *testing.T) {
 	if s.OffsetSeconds != 20 || s.DepthM != 20 || *s.TemperatureC != 24 || *s.NDLSeconds != 900 {
 		t.Errorf("second sample = %+v", s)
 	}
+	if *s.CNSPercent != 1 || s.GF99 != nil || *pnf.ProfileSamples[4].GF99 != 40 {
+		t.Errorf("CNS, GF99 = %v %v, last GF99 %v", *s.CNSPercent, s.GF99, pnf.ProfileSamples[4].GF99)
+	}
 	if !reflect.DeepEqual(pnf.Gases, []Gas{{O2: 32}}) {
 		t.Errorf("gases = %v", pnf.Gases)
 	}
@@ -172,6 +180,9 @@ func TestParseShearwaterCloud(t *testing.T) {
 	}
 	if got := cloud.ProfileSamples[1].OffsetSeconds; got != 20 {
 		t.Errorf("second cloud sample at %d s, want 20: time counts samples, not records", got)
+	}
+	if c := cloud.ProfileSamples[1]; *c.CNSPercent != 2 || *c.GF99 != 12 || cloud.ProfileSamples[0].GF99 != nil {
+		t.Errorf("cloud CNS, GF99 = %+v", c)
 	}
 	if *cloud.MinTemperatureC != 19 || !reflect.DeepEqual(cloud.Gases, []Gas{{O2: 21}}) {
 		t.Errorf("temperature, gases = %v %v", *cloud.MinTemperatureC, cloud.Gases)

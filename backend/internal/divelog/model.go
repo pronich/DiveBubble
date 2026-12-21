@@ -22,6 +22,12 @@ type ProfileSample struct {
 	NDLSeconds *int `json:"ndlSeconds,omitempty"`
 	// StopDepthM is the mandatory deco stop at this moment; safety stops are never stored here.
 	StopDepthM *float64 `json:"stopDepthM,omitempty"`
+	// CNSPercent, PPO2, GF99 and N2LoadPercent are kept only when the computer wrote them, never computed here.
+	CNSPercent *int     `json:"cnsPercent,omitempty"`
+	PPO2       *float64 `json:"ppo2,omitempty"`
+	GF99       *int     `json:"gf99,omitempty"`
+	// N2LoadPercent is Garmin's own tissue loading, not the same thing as GF99.
+	N2LoadPercent *int `json:"n2LoadPercent,omitempty"`
 }
 
 // Buddy is a name the diver typed in, or someone from their buddy list when UserID is set.

@@ -194,6 +194,12 @@ func shearwaterPNFSamples(data []byte) ([]ProfileSample, []Gas, bool) {
 			ndl := int(r[9]) * 60
 			s.NDLSeconds = &ndl
 		}
+		cns := int(r[22])
+		s.CNSPercent = &cns
+		// 255 while tissues are still loading: Shearwater shows no GF99 then.
+		if gf := int(r[24]); gf != 0xFF {
+			s.GF99 = &gf
+		}
 		samples = append(samples, s)
 		if g := (Gas{O2: int(r[7]), He: int(r[8])}); g.O2 > 0 && !slices.Contains(gases, g) {
 			gases = append(gases, g)
@@ -217,6 +223,8 @@ func shearwaterCloudSamples(header, records []byte) ([]ProfileSample, []Gas, boo
 		FirstStopDepth float64 `json:"firstStopDepth"`
 		FractionO2     float64 `json:"fractionO2"`
 		FractionHe     float64 `json:"fractionHe"`
+		CNSPercent     *int    `json:"CNSPercent"`
+		GF99           *int    `json:"gf99"`
 	}
 	if json.Unmarshal(records, &rows) != nil {
 		return nil, nil, dive.ImperialUnits
@@ -249,6 +257,10 @@ func shearwaterCloudSamples(header, records []byte) ([]ProfileSample, []Gas, boo
 		} else {
 			ndl := row.CurrentNdl * 60
 			s.NDLSeconds = &ndl
+		}
+		s.CNSPercent = row.CNSPercent
+		if row.GF99 != nil && *row.GF99 != 0xFF {
+			s.GF99 = row.GF99
 		}
 		samples = append(samples, s)
 		g := Gas{O2: int(math.Round(row.FractionO2 * 100)), He: int(math.Round(row.FractionHe * 100))}

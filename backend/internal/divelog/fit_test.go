@@ -28,7 +28,8 @@ func garminDive(t *testing.T) []byte {
 			depth = 30 - float64(s-1800)/20
 		}
 		r := mesgdef.NewRecord(nil).SetTimestamp(start.Add(time.Duration(s) * time.Second)).
-			SetDepth(uint32(depth * 1000)).SetTemperature(int8(24 - depth/10))
+			SetDepth(uint32(depth * 1000)).SetTemperature(int8(24 - depth/10)).
+			SetCnsLoad(uint8(s / 240)).SetN2Load(uint16(s / 30)).SetPo2(uint8(32 * (1 + depth/10)))
 		switch {
 		case s >= 1500 && s < 2000:
 			r.SetNdlTime(0).SetNextStopDepth(6000)
@@ -99,6 +100,10 @@ func TestParseFIT(t *testing.T) {
 	}
 	if ndl.NDLSeconds == nil || *ndl.NDLSeconds != 2000 || ndl.StopDepthM != nil {
 		t.Errorf("ndl sample: %+v", ndl)
+	}
+	if ndl.CNSPercent == nil || *ndl.CNSPercent != 4 || ndl.N2LoadPercent == nil || *ndl.N2LoadPercent != 33 ||
+		ndl.PPO2 == nil || *ndl.PPO2 != 1.28 || ndl.GF99 != nil {
+		t.Errorf("computer values at 1000 s: %+v", ndl)
 	}
 }
 

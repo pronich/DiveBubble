@@ -184,6 +184,18 @@ func fitSamples(records []*mesgdef.Record, start time.Time, elapsed *float64) []
 				p.StopDepthM = stop
 			}
 		}
+		if r.CnsLoad != basetype.Uint8Invalid {
+			v := int(r.CnsLoad)
+			p.CNSPercent = &v
+		}
+		if r.N2Load != basetype.Uint16Invalid {
+			v := int(r.N2Load)
+			p.N2LoadPercent = &v
+		}
+		if r.Po2 != basetype.Uint8Invalid {
+			v := r.Po2Scaled()
+			p.PPO2 = &v
+		}
 		out = append(out, p)
 	}
 	return cleanSamples(out, elapsed)
