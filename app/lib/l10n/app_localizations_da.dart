@@ -1013,6 +1013,21 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dragToInspectHint => 'Træk hen over profilen';
 
   @override
+  String get analyzeChartAction => 'Analysér';
+
+  @override
+  String get depthAxisLegend => 'Dybde, m';
+
+  @override
+  String get decoStopLegend => 'Dekostop';
+
+  @override
+  String get chartGridToggle => 'Gitter';
+
+  @override
+  String get chartZoomHint => 'Knib for at zoome, dobbelttryk nulstiller';
+
+  @override
   String get done => 'Færdig';
 
   @override

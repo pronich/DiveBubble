@@ -1025,6 +1025,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dragToInspectHint => 'Ведите по графику';
 
   @override
+  String get analyzeChartAction => 'Анализ';
+
+  @override
+  String get depthAxisLegend => 'Глубина, м';
+
+  @override
+  String get decoStopLegend => 'Деко-стоп';
+
+  @override
+  String get chartGridToggle => 'Сетка';
+
+  @override
+  String get chartZoomHint => 'Масштаб двумя пальцами, двойной тап сбрасывает';
+
+  @override
   String get done => 'Готово';
 
   @override

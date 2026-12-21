@@ -77,7 +77,7 @@ class DiveLogDetailPage extends StatelessWidget {
       _Metrics(entry: entry),
       if (entry.profileSamples.length >= 2) ...[
         gap,
-        DiveProfileChart(samples: entry.profileSamples, maxDepthM: entry.maxDepthM),
+        DiveProfileChart(samples: entry.profileSamples, maxDepthM: entry.maxDepthM, gases: entry.gases),
       ],
       gap,
       _Buddies(viewModel: viewModel, entry: entry, heading: heading),

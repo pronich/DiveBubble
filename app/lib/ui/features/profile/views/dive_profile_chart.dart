@@ -1,282 +1,494 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 import '../../../../domain/ascent_rate.dart';
 import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/formatting/date_format.dart';
-import '../../../core/theme/app_gradients.dart';
+import 'dive_chart_analyze_page.dart';
+import 'dive_chart_data.dart';
 
-enum _Tab { temperature, ndl }
-
-/// Depth on top, temperature or NDL / deco below; dragging over either one reads both at the same moment.
+/// Depth and temperature on one chart, deco shaded; "Analyze" opens every line full screen.
 class DiveProfileChart extends StatefulWidget {
-  const DiveProfileChart({super.key, required this.samples, this.maxDepthM});
+  const DiveProfileChart({super.key, required this.samples, this.maxDepthM, this.gases = const []});
 
   final List<DiveProfileSample> samples;
 
   /// The computer's own maximum, which can lie between two samples.
   final double? maxDepthM;
+  final List<DiveGas> gases;
 
   @override
   State<DiveProfileChart> createState() => _DiveProfileChartState();
 }
 
 class _DiveProfileChartState extends State<DiveProfileChart> {
-  _Tab _tab = _Tab.temperature;
+  late DiveChartData _data;
   int? _touched;
 
-  static const _cardPadding = EdgeInsets.fromLTRB(8, 14, 12, 14);
+  @override
+  void initState() {
+    super.initState();
+    _data = _build();
+  }
 
-  List<DiveProfileSample> get _samples => widget.samples;
-
-  void _touch(double x, double width) {
-    final plot = width - _axisWidth;
-    if (plot <= 0) return;
-    final target = ((x - _axisWidth) / plot).clamp(0.0, 1.0) * _samples.last.offsetSeconds;
-    var nearest = 0;
-    for (var i = 1; i < _samples.length; i++) {
-      if ((_samples[i].offsetSeconds - target).abs() < (_samples[nearest].offsetSeconds - target).abs()) nearest = i;
+  @override
+  void didUpdateWidget(DiveProfileChart old) {
+    super.didUpdateWidget(old);
+    if (old.samples != widget.samples || old.maxDepthM != widget.maxDepthM || old.gases != widget.gases) {
+      _data = _build();
+      _touched = null;
     }
+  }
+
+  DiveChartData _build() => DiveChartData(widget.samples, maxDepthM: widget.maxDepthM, gases: widget.gases);
+
+  List<ChartLine> get _lines => [if (_data.series.containsKey(ChartLine.temperature)) ChartLine.temperature];
+
+  void _touch(Offset at, Size size) {
+    final plot = DiveChartPainter.plotOf(size, focus: _lines.firstOrNull);
+    final t = ((at.dx - plot.left) / plot.width).clamp(0.0, 1.0) * _data.seconds;
+    final nearest = _data.nearest(t);
     if (nearest != _touched) setState(() => _touched = nearest);
   }
 
+  void _release() => setState(() => _touched = null);
+
+  void _analyze() => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => DiveChartAnalyzePage(data: _data)));
+
   @override
   Widget build(BuildContext context) {
-    if (_samples.length < 2 || _samples.last.offsetSeconds <= 0) return const SizedBox.shrink();
+    if (_data.samples.length < 2 || _data.seconds <= 0) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final colors = _ChartColors.of(theme);
-    final labelStyle = theme.textTheme.labelSmall!.copyWith(color: theme.colorScheme.onSurfaceVariant, letterSpacing: 0);
-    final tabs = [
-      if (_samples.any((s) => s.temperatureC != null)) _Tab.temperature,
-      if (_samples.any((s) => s.ndlSeconds != null || s.inDeco)) _Tab.ndl,
-    ];
-    final tab = tabs.contains(_tab) ? _tab : tabs.firstOrNull;
-    String title(_Tab t) => t == _Tab.temperature ? l10n.temperatureLabel : l10n.ndlDecoTab;
+    final palette = ChartPalette.of(theme);
+    final lines = _lines;
+    final touched = _touched;
+    final readoutLines = [...lines, if (_data.series.containsKey(ChartLine.ndl)) ChartLine.ndl];
 
     return Container(
-      padding: _cardPadding,
+      padding: const EdgeInsets.fromLTRB(4, 10, 8, 12),
       decoration: BoxDecoration(color: theme.colorScheme.surface, borderRadius: BorderRadius.circular(18)),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          Widget plot(double height, CustomPainter painter) => GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (d) => _touch(d.localPosition.dx, constraints.maxWidth),
-            onTapUp: (_) => setState(() => _touched = null),
-            onHorizontalDragStart: (d) => _touch(d.localPosition.dx, constraints.maxWidth),
-            onHorizontalDragUpdate: (d) => _touch(d.localPosition.dx, constraints.maxWidth),
-            onHorizontalDragEnd: (_) => setState(() => _touched = null),
-            onHorizontalDragCancel: () => setState(() => _touched = null),
-            child: CustomPaint(size: Size(constraints.maxWidth, height), painter: painter),
-          );
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 8, bottom: 4),
-                child: SizedBox(height: 22, child: _readout(theme, l10n, tab)),
-              ),
-              plot(
-                180,
-                _DepthPainter(
-                  samples: _samples,
-                  maxDepth: widget.maxDepthM,
-                  touched: _touched,
-                  showStops: tab == _Tab.ndl,
-                  colors: colors,
-                  labelStyle: labelStyle,
-                  l10n: l10n,
-                ),
-              ),
-              if (tabs.length > 1)
-                _TabSwitch(tabs: tabs, selected: tab!, title: title, onSelected: (t) => setState(() => _tab = t))
-              else if (tab != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 14, 0, 8),
-                  child: Text(title(tab), style: theme.textTheme.titleSmall),
-                ),
-              if (tab != null)
-                plot(
-                  96,
-                  _LowerPainter(
-                    samples: _samples,
-                    tab: tab,
-                    touched: _touched,
-                    colors: colors,
-                    labelStyle: labelStyle,
-                    decoLabel: l10n.decoLabel,
-                  ),
-                ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _readout(ThemeData theme, AppLocalizations l10n, _Tab? tab) {
-    final style = theme.textTheme.labelLarge;
-    final i = _touched;
-    final List<Text> parts;
-    if (i == null) {
-      parts = [
-        Text(l10n.depthLabel, style: style),
-        Text(
-          l10n.dragToInspectHint,
-          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-        ),
-      ];
-    } else {
-      final s = _samples[i];
-      final rate = (ascentRate(_samples, i) ?? 0).round();
-      final arrow = rate > 0 ? '↑ ' : rate < 0 ? '↓ ' : '';
-      parts = [
-        Text(_clock(s.offsetSeconds), style: style),
-        Text(l10n.metersShort(formatDecimal(s.depthM, l10n.localeName)), style: style),
-        Text(l10n.metersPerMinute('$arrow${rate.abs()}'), style: style),
-        if (tab != null) Text(_lowerValue(s, tab, l10n), style: style),
-      ];
-    }
-    // Scales down as a whole: a long language or large text must not break the row.
-    return LayoutBuilder(
-      builder: (context, constraints) => FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: constraints.maxWidth),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, spacing: 12, children: parts),
-        ),
-      ),
-    );
-  }
-
-  String _lowerValue(DiveProfileSample s, _Tab tab, AppLocalizations l10n) {
-    if (tab == _Tab.temperature) {
-      return s.temperatureC == null ? '' : '${formatDecimal(s.temperatureC!, l10n.localeName)}°C';
-    }
-    if (s.inDeco) return l10n.decoReadout(l10n.metersShort('${s.stopDepthM!.round()}'));
-    return s.ndlSeconds == null ? '' : l10n.ndlReadout(s.ndlSeconds! ~/ 60);
-  }
-}
-
-String _clock(int seconds) => '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
-
-const _axisWidth = 36.0;
-
-class _ChartColors {
-  const _ChartColors({
-    required this.line,
-    required this.grid,
-    required this.cursor,
-    required this.surface,
-    required this.ink,
-    required this.deco,
-    required this.decoZone,
-  });
-
-  factory _ChartColors.of(ThemeData theme) {
-    final dark = theme.brightness == Brightness.dark;
-    final scheme = theme.colorScheme;
-    return _ChartColors(
-      line: scheme.tertiary,
-      grid: scheme.outlineVariant,
-      cursor: scheme.onSurfaceVariant,
-      surface: scheme.surface,
-      ink: scheme.onSurface,
-      deco: dark ? decoOnWater : const Color(0xFFD92D20),
-      decoZone: dark ? const Color(0xFF6E4F28) : const Color(0xFFF7DEBD),
-    );
-  }
-
-  /// Light red that stays readable on the dark water in both themes.
-  static const decoOnWater = Color(0xFFFF6B61);
-
-  final Color line;
-  final Color grid;
-  final Color cursor;
-  final Color surface;
-  final Color ink;
-  final Color deco;
-  final Color decoZone;
-}
-
-class _TabSwitch extends StatelessWidget {
-  const _TabSwitch({required this.tabs, required this.selected, required this.title, required this.onSelected});
-
-  final List<_Tab> tabs;
-  final _Tab selected;
-  final String Function(_Tab) title;
-  final ValueChanged<_Tab> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final dark = theme.brightness == Brightness.dark;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(8, 10, 4, 8),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: dark ? theme.scaffoldBackgroundColor : scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: Row(
-        spacing: 4,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final tab in tabs)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: tab == selected,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onSelected(tab),
-                  child: Container(
-                    height: 44,
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    decoration: BoxDecoration(
-                      color: tab != selected ? null : dark ? scheme.primaryContainer : scheme.surface,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        title(tab),
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: tab == selected ? scheme.primary : scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ),
+          Row(
+            children: [
+              const SizedBox(width: 10),
+              Expanded(
+                child: touched == null
+                    ? Text(
+                        l10n.dragToInspectHint,
+                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      )
+                    : ChartReadout(data: _data, index: touched, lines: readoutLines, palette: palette),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: _analyze,
+                icon: const Icon(Icons.open_in_full, size: 16),
+                label: Text(l10n.analyzeChartAction),
+                style: OutlinedButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  textStyle: theme.textTheme.labelLarge,
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final size = Size(constraints.maxWidth, 200);
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (d) => _touch(d.localPosition, size),
+                onTapUp: (_) => _release(),
+                onHorizontalDragStart: (d) => _touch(d.localPosition, size),
+                onHorizontalDragUpdate: (d) => _touch(d.localPosition, size),
+                onHorizontalDragEnd: (_) => _release(),
+                onHorizontalDragCancel: _release,
+                child: CustomPaint(
+                  size: size,
+                  painter: DiveChartPainter(
+                    data: _data,
+                    lines: lines,
+                    focus: lines.firstOrNull,
+                    touched: touched,
+                    palette: palette,
+                    labelStyle: theme.textTheme.labelSmall!.copyWith(color: palette.axis, letterSpacing: 0),
+                  ),
+                ),
+              );
+            },
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(DiveChartPainter.left, 10, 0, 0),
+            child: Wrap(
+              spacing: 16,
+              runSpacing: 6,
+              children: [
+                _Legend(color: palette.depth, label: l10n.depthAxisLegend),
+                if (lines.contains(ChartLine.temperature))
+                  _Legend(color: palette.colorOf(ChartLine.temperature), label: l10n.temperatureLabel),
+                if (_data.hasDeco) _Legend(color: palette.deco, zone: palette.decoZone, label: l10n.decoStopLegend),
+              ],
             ),
+          ),
         ],
       ),
     );
   }
 }
 
-/// Shared geometry of the two plots, so one moment sits at the same x in both.
-abstract class _PlotPainter extends CustomPainter {
-  _PlotPainter({required this.samples, required this.touched, required this.colors, required this.labelStyle});
+class _Legend extends StatelessWidget {
+  const _Legend({required this.color, required this.label, this.zone});
 
-  final List<DiveProfileSample> samples;
-  final int? touched;
-  final _ChartColors colors;
+  final Color color;
+  final String label;
+
+  /// Draws a shaded box instead of a line.
+  final Color? zone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        Container(
+          width: 14,
+          height: zone == null ? 2 : 8,
+          decoration: BoxDecoration(
+            color: zone ?? color,
+            border: zone == null ? null : Border(bottom: BorderSide(color: color, width: 2)),
+          ),
+        ),
+        Text(label, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      ],
+    );
+  }
+}
+
+/// Time, depth and rate at a moment, then each line's value in its colour.
+class ChartReadout extends StatelessWidget {
+  const ChartReadout({super.key, required this.data, required this.index, required this.lines, required this.palette});
+
+  final DiveChartData data;
+  final int index;
+  final List<ChartLine> lines;
+  final ChartPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final locale = l10n.localeName;
+    final style = theme.textTheme.labelLarge;
+    final s = data.samples[index];
+    final rate = (ascentRate(data.samples, index) ?? 0).round();
+    final arrow = rate > 0
+        ? '↑ '
+        : rate < 0
+        ? '↓ '
+        : '';
+    String pressure(double v) => NumberFormat('0.00', locale).format(v);
+
+    final parts = <(String, Color?)>[
+      (_clock(s.offsetSeconds), null),
+      (l10n.metersShort(formatDecimal(s.depthM, locale)), null),
+      (l10n.metersPerMinute('$arrow${rate.abs()}'), theme.colorScheme.onSurfaceVariant),
+      for (final line in lines)
+        ...switch (line) {
+          ChartLine.temperature when s.temperatureC != null => [
+            ('${formatDecimal(s.temperatureC!, locale)}°C', palette.colorOf(line)),
+          ],
+          ChartLine.ndl when s.inDeco => [
+            (l10n.decoReadout(l10n.metersShort('${s.stopDepthM!.round()}')), palette.deco),
+          ],
+          ChartLine.ndl when s.ndlSeconds != null => [(l10n.ndlReadout(s.ndlSeconds! ~/ 60), palette.colorOf(line))],
+          ChartLine.gf99 when s.gf99 != null => [('GF99 ${s.gf99}%', palette.colorOf(line))],
+          ChartLine.cns when s.cnsPercent != null => [('CNS ${s.cnsPercent}%', palette.colorOf(line))],
+          ChartLine.pressures => [
+            for (final series in data.series[line]!)
+              if (series.values[index] case final v?)
+                ('${_gasName(series.gas)} ${pressure(v)}', palette.colorOf(line, series.gas)),
+          ],
+          _ => const <(String, Color?)>[],
+        },
+    ];
+    // Scales down as a whole: a long language or large text must not break the row.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        spacing: 12,
+        children: [for (final (text, color) in parts) Text(text, style: style?.copyWith(color: color))],
+      ),
+    );
+  }
+}
+
+String _gasName(PressureGas gas) => switch (gas) {
+  PressureGas.o2 => 'ppO2',
+  PressureGas.n2 => 'ppN2',
+  PressureGas.he => 'ppHe',
+};
+
+/// "ppO2 · ppN2", plus "ppHe" on trimix.
+String pressuresLabel(DiveChartData data) =>
+    [for (final s in data.series[ChartLine.pressures]!) _gasName(s.gas)].join(' · ');
+
+String _clock(int seconds) => '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+
+class ChartPalette {
+  const ChartPalette._(
+    this.dark,
+    this.depth,
+    this.water,
+    this.grid,
+    this.axis,
+    this.cursor,
+    this.surface,
+    this.deco,
+    this.decoZone,
+  );
+
+  factory ChartPalette.of(ThemeData theme) {
+    final dark = theme.brightness == Brightness.dark;
+    final scheme = theme.colorScheme;
+    return ChartPalette._(
+      dark,
+      dark ? const Color(0xFFE8EFF9) : const Color(0xFF0B3D91),
+      const Color(0xFF2F6FD6),
+      scheme.outlineVariant,
+      scheme.onSurfaceVariant,
+      scheme.onSurfaceVariant,
+      scheme.surface,
+      dark ? const Color(0xFFFF6B61) : const Color(0xFFD92D20),
+      dark ? const Color(0xFF6E4F28) : const Color(0xFFF7DEBD),
+    );
+  }
+
+  final bool dark;
+  final Color depth;
+  final Color water;
+  final Color grid;
+  final Color axis;
+  final Color cursor;
+  final Color surface;
+  final Color deco;
+  final Color decoZone;
+
+  Color colorOf(ChartLine line, [PressureGas gas = PressureGas.o2]) => switch (line) {
+    ChartLine.temperature => dark ? const Color(0xFFF0A85C) : const Color(0xFFC2610C),
+    ChartLine.ndl => dark ? const Color(0xFF5CC2A4) : const Color(0xFF178066),
+    ChartLine.gf99 => dark ? const Color(0xFFFF8A93) : const Color(0xFFC93A50),
+    ChartLine.cns => dark ? const Color(0xFFF2D16B) : const Color(0xFF9A7400),
+    ChartLine.pressures => switch (gas) {
+      PressureGas.o2 => dark ? const Color(0xFF5AA9F0) : const Color(0xFF1F6FC2),
+      PressureGas.n2 => dark ? const Color(0xFFB79BFF) : const Color(0xFF6E4CCB),
+      PressureGas.he => dark ? const Color(0xFF7FD8E6) : const Color(0xFF138596),
+    },
+  };
+}
+
+/// Depth with the water under it, the chosen [lines] on their own scales, and [focus]'s scale on the right.
+class DiveChartPainter extends CustomPainter {
+  DiveChartPainter({
+    required this.data,
+    required this.lines,
+    required this.focus,
+    required this.palette,
+    required this.labelStyle,
+    this.touched,
+    this.from = 0,
+    double? to,
+    this.grid = true,
+    this.timeGrid = false,
+    this.maxTimeLabels = 5,
+    this.decoLabel,
+  }) : to = to ?? data.seconds.toDouble();
+
+  final DiveChartData data;
+  final List<ChartLine> lines;
+  final ChartLine? focus;
+  final ChartPalette palette;
   final TextStyle labelStyle;
+  final int? touched;
 
-  static const top = 8.0;
+  /// The seconds of the dive in view.
+  final double from, to;
+  final bool grid;
 
-  double xOf(DiveProfileSample s, Size size) =>
-      _axisWidth + s.offsetSeconds / samples.last.offsetSeconds * (size.width - _axisWidth);
+  /// Also draws a line at each time label.
+  final bool timeGrid;
+  final int maxTimeLabels;
+
+  /// Names each deco stop under its zone when there is room.
+  final String Function(int stop)? decoLabel;
+
+  static const left = 30.0;
+  static const _top = 8.0;
+  static const _bottom = 20.0;
+
+  static Rect plotOf(Size size, {required ChartLine? focus}) =>
+      Rect.fromLTRB(left, _top, size.width - (focus == null ? 8 : 44), size.height - _bottom);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final plot = plotOf(size, focus: focus);
+    final samples = data.samples;
+    double xOf(num t) => plot.left + (t - from) / (to - from) * plot.width;
+    double yOfDepth(double d) => plot.top + d / data.depthScale * plot.height;
+
+    // Depth scale on the left, always; the lines across only with the grid on.
+    final depthStep = data.depthScale > 20 ? 10 : 5;
+    for (var d = 0; d <= data.depthScale; d += depthStep) {
+      final y = yOfDepth(d.toDouble());
+      if (grid) canvas.drawLine(Offset(plot.left, y), Offset(plot.right, y), Paint()..color = palette.grid);
+      _label(canvas, '$d', Offset(left - 6, y), anchor: 1);
+    }
+
+    final minutes = (to - from) / 60;
+    final step = [1, 2, 5, 10, 15, 20, 30, 60].firstWhere((s) => minutes / s <= maxTimeLabels, orElse: () => 120);
+    for (var m = (from / 60 / step).ceil() * step; m * 60 <= to; m += step) {
+      final x = xOf(m * 60);
+      if (grid && timeGrid) canvas.drawLine(Offset(x, plot.top), Offset(x, plot.bottom), Paint()..color = palette.grid);
+      _label(canvas, '$m', Offset(x, plot.bottom + 11), anchor: 0.5);
+    }
+
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(plot.left, 0, plot.right, plot.bottom + 2));
+
+    // Deco: from the surface down to the stop, the stop itself as a red line.
+    final decoLine = _stroke(palette.deco, 1.5);
+    for (var i = 0; i < samples.length - 1; i++) {
+      if (!samples[i].inDeco) continue;
+      final x0 = xOf(samples[i].offsetSeconds), x1 = xOf(samples[i + 1].offsetSeconds);
+      final y = yOfDepth(samples[i].stopDepthM!);
+      canvas.drawRect(Rect.fromLTRB(x0, plot.top, x1, y), Paint()..color = palette.decoZone);
+      canvas.drawLine(Offset(x0, y), Offset(x1, y), decoLine);
+    }
+    if (decoLabel != null) _labelDeco(canvas, plot, xOf, yOfDepth);
+
+    final water = Path()..moveTo(xOf(samples.first.offsetSeconds), plot.top);
+    for (final s in samples) {
+      water.lineTo(xOf(s.offsetSeconds), yOfDepth(s.depthM));
+    }
+    water
+      ..lineTo(xOf(samples.last.offsetSeconds), plot.top)
+      ..close();
+    canvas.drawPath(
+      water,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            palette.water.withValues(alpha: 0.05),
+            palette.water.withValues(alpha: palette.dark ? 0.35 : 0.22),
+          ],
+        ).createShader(plot),
+    );
+
+    for (final line in lines) {
+      for (final series in data.series[line] ?? const <ChartSeries>[]) {
+        final path = _path(series, xOf, (v) => _yOf(line, v, plot));
+        final color = palette.colorOf(line, series.gas);
+        canvas.drawPath(switch (series.gas) {
+          PressureGas.n2 => _dashed(path, 5, 3),
+          PressureGas.he => _dashed(path, 1.5, 3),
+          PressureGas.o2 => path,
+        }, _stroke(color, 1.75));
+      }
+    }
+    canvas.drawPath(
+      _path(ChartSeries(ChartLine.ndl, [for (final s in samples) s.depthM]), xOf, yOfDepth),
+      _stroke(palette.depth, 2),
+    );
+    canvas.restore();
+
+    if (focus case final line?) {
+      final (low, high) = data.ranges[line]!;
+      final unit = switch (line) {
+        ChartLine.temperature => '°',
+        ChartLine.gf99 || ChartLine.cns => '%',
+        _ => '',
+      };
+      final style = labelStyle.copyWith(color: palette.colorOf(line), fontWeight: FontWeight.w600);
+      for (var k = 0; k <= 4; k++) {
+        final v = low + (high - low) * k / 4;
+        final text = line == ChartLine.pressures ? NumberFormat('0.#').format(v) : '${v.round()}$unit';
+        _label(canvas, text, Offset(plot.right + 6, _yOf(line, v, plot)), style: style);
+      }
+    }
+
+    if (touched case final i?
+        when i < samples.length && samples[i].offsetSeconds >= from && samples[i].offsetSeconds <= to) {
+      final x = xOf(samples[i].offsetSeconds);
+      canvas.drawLine(Offset(x, plot.top), Offset(x, plot.bottom), Paint()..color = palette.cursor);
+      for (final line in lines) {
+        for (final series in data.series[line] ?? const <ChartSeries>[]) {
+          if (series.values[i] case final v?)
+            _dot(canvas, Offset(x, _yOf(line, v, plot)), palette.colorOf(line, series.gas));
+        }
+      }
+      _dot(canvas, Offset(x, yOfDepth(samples[i].depthM)), palette.depth);
+    }
+  }
+
+  double _yOf(ChartLine line, double v, Rect plot) {
+    final (low, high) = data.ranges[line]!;
+    return plot.bottom - (v - low) / (high - low) * plot.height;
+  }
+
+  /// Breaks the line where there is no value instead of drawing through the gap.
+  Path _path(ChartSeries series, double Function(num) xOf, double Function(double) yOf) {
+    final path = Path();
+    var drawing = false;
+    for (var i = 0; i < data.samples.length; i++) {
+      final v = series.values[i];
+      if (v == null) {
+        drawing = false;
+        continue;
+      }
+      final at = Offset(xOf(data.samples[i].offsetSeconds), yOf(v));
+      drawing ? path.lineTo(at.dx, at.dy) : path.moveTo(at.dx, at.dy);
+      drawing = true;
+    }
+    return path;
+  }
+
+  void _labelDeco(Canvas canvas, Rect plot, double Function(num) xOf, double Function(double) yOfDepth) {
+    final samples = data.samples;
+    int? start;
+    for (var i = 0; i < samples.length; i++) {
+      if (samples[i].inDeco) start ??= i;
+      if (start == null || (samples[i].inDeco && i < samples.length - 1)) continue;
+      final run = samples.sublist(start, i + 1);
+      final x0 = xOf(samples[start].offsetSeconds), x1 = xOf(samples[i].offsetSeconds);
+      final stop = run.where((s) => s.inDeco).map((s) => s.stopDepthM!).reduce(math.max);
+      if (x1 - x0 > 56) {
+        _label(
+          canvas,
+          decoLabel!(stop.round()),
+          Offset((x0 + x1) / 2, yOfDepth(stop) + 10),
+          anchor: 0.5,
+          style: labelStyle.copyWith(color: palette.deco),
+        );
+      }
+      start = null;
+    }
+  }
 
   /// [anchor] is the share of the label's width left of [at]: 0 starts there, 1 ends there.
-  void label(Canvas canvas, String text, Offset at, {double anchor = 0, TextStyle? style}) {
+  void _label(Canvas canvas, String text, Offset at, {double anchor = 0, TextStyle? style}) {
     final painter = TextPainter(
       text: TextSpan(text: text, style: style ?? labelStyle),
       textDirection: TextDirection.ltr,
@@ -284,208 +496,39 @@ abstract class _PlotPainter extends CustomPainter {
     painter.paint(canvas, at - Offset(painter.width * anchor, painter.height / 2));
   }
 
-  /// Breaks the line where [yOf] has no value instead of drawing through the gap.
-  Path linePath(Size size, double? Function(DiveProfileSample) yOf) {
-    final path = Path();
-    var drawing = false;
-    for (final s in samples) {
-      final y = yOf(s);
-      if (y == null) {
-        drawing = false;
-        continue;
-      }
-      drawing ? path.lineTo(xOf(s, size), y) : path.moveTo(xOf(s, size), y);
-      drawing = true;
-    }
-    return path;
+  void _dot(Canvas canvas, Offset at, Color fill) {
+    canvas.drawCircle(at, 5.5, Paint()..color = palette.surface);
+    canvas.drawCircle(at, 3.5, Paint()..color = fill);
   }
 
-  /// Runs of samples in deco, each as its start and end x.
-  Iterable<(double, double)> decoRuns(Size size) sync* {
-    int? from;
-    for (var i = 0; i < samples.length; i++) {
-      if (samples[i].inDeco) from ??= i;
-      final last = i == samples.length - 1;
-      if (from != null && (!samples[i].inDeco || last)) {
-        yield (xOf(samples[from], size), xOf(samples[i], size));
-        from = null;
+  static Path _dashed(Path source, double dash, double gap) {
+    final out = Path();
+    for (final metric in source.computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += dash + gap) {
+        out.addPath(metric.extractPath(d, math.min(d + dash, metric.length)), Offset.zero);
       }
     }
+    return out;
   }
 
-  void dot(Canvas canvas, Offset at, Color fill, Color ring) {
-    canvas.drawCircle(at, 6, Paint()..color = ring);
-    canvas.drawCircle(at, 4, Paint()..color = fill);
-  }
-
-  Paint stroke(Color color, double width) => Paint()
+  static Paint _stroke(Color color, double width) => Paint()
     ..color = color
     ..style = PaintingStyle.stroke
     ..strokeJoin = StrokeJoin.round
+    ..strokeCap = StrokeCap.round
     ..strokeWidth = width;
-}
-
-class _DepthPainter extends _PlotPainter {
-  _DepthPainter({
-    required super.samples,
-    required super.touched,
-    required super.colors,
-    required super.labelStyle,
-    required this.maxDepth,
-    required this.showStops,
-    required this.l10n,
-  });
-
-  final double? maxDepth;
-  final bool showStops;
-  final AppLocalizations l10n;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final deepest = samples.fold(maxDepth ?? 0.0, (d, s) => math.max(d, s.depthM));
-    // Next multiple of 5 that leaves a little water under the deepest point.
-    final scale = math.max(5, ((deepest + 0.5) / 5).ceil() * 5);
-    final bottom = size.height - 22;
-    final plot = Rect.fromLTRB(_axisWidth, _PlotPainter.top, size.width, bottom);
-    double yOf(double depth) => plot.top + depth / scale * plot.height;
-
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(plot, const Radius.circular(6)),
-      Paint()..shader = AppGradients.water.createShader(plot),
-    );
-
-    final step = scale > 20 ? 10 : 5;
-    final middle = (scale * 0.6 / step).round() * step;
-    label(canvas, l10n.metersShort('0'), Offset(4, plot.top + 2));
-    if (middle > 0 && middle < scale) {
-      canvas.drawLine(
-        Offset(plot.left, yOf(middle.toDouble())),
-        Offset(plot.right, yOf(middle.toDouble())),
-        Paint()..color = Colors.white.withValues(alpha: 0.25),
-      );
-      label(canvas, '$middle', Offset(4, yOf(middle.toDouble())));
-    }
-    label(canvas, '$scale', Offset(4, plot.bottom - 2));
-
-    final minutes = (samples.last.offsetSeconds / 60).round();
-    final timeY = plot.bottom + 14;
-    label(canvas, '0', Offset(plot.left, timeY));
-    if (minutes >= 4) {
-      final half = minutes ~/ 2;
-      final x = plot.left + half * 60 / samples.last.offsetSeconds * plot.width;
-      label(canvas, l10n.minutesShort(half), Offset(x, timeY), anchor: 0.5);
-    }
-    label(canvas, l10n.minutesShort(minutes), Offset(plot.right, timeY), anchor: 1);
-
-    canvas.save();
-    canvas.clipRRect(RRect.fromRectAndRadius(plot, const Radius.circular(6)));
-    if (showStops) canvas.drawPath(_stopsPath(size, plot.top, yOf), stroke(_ChartColors.decoOnWater, 2.5));
-    canvas.drawPath(linePath(size, (s) => yOf(s.depthM)), stroke(Colors.white, 2));
-    canvas.restore();
-
-    if (touched case final i? when i < samples.length) {
-      final at = Offset(xOf(samples[i], size), yOf(samples[i].depthM));
-      canvas.drawLine(
-        Offset(at.dx, plot.top),
-        Offset(at.dx, plot.bottom),
-        Paint()..color = Colors.white.withValues(alpha: 0.7),
-      );
-      dot(canvas, at, Colors.white, const Color(0xFF0B3D91));
-    }
-  }
-
-  /// The ceiling as steps: each stop holds until the next sample changes it.
-  Path _stopsPath(Size size, double surface, double Function(double) yOf) {
-    final path = Path();
-    var depth = 0.0;
-    for (final s in samples) {
-      final next = s.inDeco ? s.stopDepthM! : 0.0;
-      final x = xOf(s, size);
-      if (depth == 0 && next > 0) path.moveTo(x, surface);
-      if (depth > 0) path.lineTo(x, yOf(depth));
-      if (depth > 0 || next > 0) path.lineTo(x, next > 0 ? yOf(next) : surface);
-      depth = next;
-    }
-    return path;
-  }
-
-  @override
-  bool shouldRepaint(_DepthPainter old) =>
-      old.samples != samples ||
+  bool shouldRepaint(DiveChartPainter old) =>
+      old.data != data ||
       old.touched != touched ||
-      old.showStops != showStops ||
-      old.colors.line != colors.line ||
-      old.l10n != l10n;
-}
+      old.from != from ||
+      old.to != to ||
+      old.grid != grid ||
+      old.focus != focus ||
+      old.palette.dark != palette.dark ||
+      !_sameLines(old.lines, lines);
 
-class _LowerPainter extends _PlotPainter {
-  _LowerPainter({
-    required super.samples,
-    required super.touched,
-    required super.colors,
-    required super.labelStyle,
-    required this.tab,
-    required this.decoLabel,
-  });
-
-  final _Tab tab;
-  final String decoLabel;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final plot = Rect.fromLTRB(_axisWidth, _PlotPainter.top, size.width, size.height - 10);
-    final ndl = tab == _Tab.ndl;
-
-    double? valueOf(DiveProfileSample s) =>
-        !ndl ? s.temperatureC : s.inDeco ? 0 : s.ndlSeconds == null ? null : s.ndlSeconds! / 60;
-
-    final values = samples.map(valueOf).nonNulls.toList();
-    if (values.isEmpty) return;
-    final low = ndl ? 0.0 : values.reduce(math.min).floorToDouble() - 1;
-    final high = ndl ? math.max(10.0, values.reduce(math.max).ceilToDouble()) : values.reduce(math.max).ceilToDouble() + 1;
-    double yOf(double v) => plot.bottom - (v - low) / (high - low) * plot.height;
-
-    if (ndl) {
-      for (final (from, to) in decoRuns(size)) {
-        canvas.drawRect(Rect.fromLTRB(from, plot.top, to, plot.bottom), Paint()..color = colors.decoZone);
-        if (to - from > 48) {
-          label(
-            canvas,
-            decoLabel,
-            Offset((from + to) / 2, plot.center.dy),
-            anchor: 0.5,
-            style: labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink),
-          );
-        }
-      }
-    }
-
-    final unit = ndl ? '' : '°';
-    for (final v in [high, low]) {
-      canvas.drawLine(Offset(plot.left, yOf(v)), Offset(plot.right, yOf(v)), Paint()..color = colors.grid);
-      label(canvas, '${v.round()}$unit', Offset(4, yOf(v)));
-    }
-
-    canvas.drawPath(
-      linePath(size, (s) => valueOf(s) == null ? null : yOf(valueOf(s)!)),
-      stroke(colors.line, 2),
-    );
-    if (ndl) {
-      for (final (from, to) in decoRuns(size)) {
-        canvas.drawLine(Offset(from, plot.bottom), Offset(to, plot.bottom), stroke(colors.deco, 3));
-      }
-    }
-
-    if (touched case final i? when i < samples.length) {
-      final x = xOf(samples[i], size);
-      canvas.drawLine(Offset(x, plot.top), Offset(x, plot.bottom), Paint()..color = colors.cursor);
-      if (valueOf(samples[i]) case final v?) {
-        dot(canvas, Offset(x, yOf(v)), ndl && samples[i].inDeco ? colors.deco : colors.line, colors.surface);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LowerPainter old) =>
-      old.samples != samples || old.touched != touched || old.tab != tab || old.colors.line != colors.line;
+  static bool _sameLines(List<ChartLine> a, List<ChartLine> b) =>
+      a.length == b.length && [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((same) => same);
 }

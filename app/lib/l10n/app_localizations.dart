@@ -1854,6 +1854,36 @@ abstract class AppLocalizations {
   /// **'Drag over the chart'**
   String get dragToInspectHint;
 
+  /// No description provided for @analyzeChartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze'**
+  String get analyzeChartAction;
+
+  /// No description provided for @depthAxisLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth, m'**
+  String get depthAxisLegend;
+
+  /// No description provided for @decoStopLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco stop'**
+  String get decoStopLegend;
+
+  /// No description provided for @chartGridToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get chartGridToggle;
+
+  /// No description provided for @chartZoomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch to zoom, double-tap to reset'**
+  String get chartZoomHint;
+
   /// Confirm button on the language picker page.
   ///
   /// In en, this message translates to:

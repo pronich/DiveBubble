@@ -1022,6 +1022,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dragToInspectHint => 'Fais glisser sur le profil';
 
   @override
+  String get analyzeChartAction => 'Analyser';
+
+  @override
+  String get depthAxisLegend => 'Profondeur, m';
+
+  @override
+  String get decoStopLegend => 'Palier de déco';
+
+  @override
+  String get chartGridToggle => 'Grille';
+
+  @override
+  String get chartZoomHint =>
+      'Pincez pour zoomer, touchez deux fois pour revenir';
+
+  @override
   String get done => 'Terminé';
 
   @override

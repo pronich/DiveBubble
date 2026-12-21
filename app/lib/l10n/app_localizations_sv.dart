@@ -1014,6 +1014,21 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dragToInspectHint => 'Dra över profilen';
 
   @override
+  String get analyzeChartAction => 'Analysera';
+
+  @override
+  String get depthAxisLegend => 'Djup, m';
+
+  @override
+  String get decoStopLegend => 'Dekostopp';
+
+  @override
+  String get chartGridToggle => 'Rutnät';
+
+  @override
+  String get chartZoomHint => 'Nyp för att zooma, dubbeltryck återställer';
+
+  @override
   String get done => 'Klar';
 
   @override

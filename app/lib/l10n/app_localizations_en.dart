@@ -1010,6 +1010,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dragToInspectHint => 'Drag over the chart';
 
   @override
+  String get analyzeChartAction => 'Analyze';
+
+  @override
+  String get depthAxisLegend => 'Depth, m';
+
+  @override
+  String get decoStopLegend => 'Deco stop';
+
+  @override
+  String get chartGridToggle => 'Grid';
+
+  @override
+  String get chartZoomHint => 'Pinch to zoom, double-tap to reset';
+
+  @override
   String get done => 'Done';
 
   @override
