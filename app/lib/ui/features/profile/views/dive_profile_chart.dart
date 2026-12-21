@@ -214,11 +214,6 @@ class ChartReadout extends StatelessWidget {
     final style = theme.textTheme.labelLarge!.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     final s = data.samples[index];
     final rate = (ascentRate(data.samples, index) ?? 0).round();
-    final arrow = rate > 0
-        ? '↑ '
-        : rate < 0
-        ? '↓ '
-        : '';
     String pressure(double v) => NumberFormat('0.00', locale).format(v);
     String widest(String text) => text.replaceAll(RegExp(r'\d'), '8');
     final deep = data.depthScale >= 100 ? 188.8 : 88.8;
@@ -227,7 +222,6 @@ class ChartReadout extends StatelessWidget {
     final cells = <(String, List<String>, Color?)>[
       (_clock(s.offsetSeconds), [widest(_clock(data.seconds)), '88:88'], null),
       (l10n.metersShort(formatDecimal(s.depthM, locale)), [l10n.metersShort(formatDecimal(deep, locale))], null),
-      (l10n.metersPerMinute('$arrow${rate.abs()}'), [l10n.metersPerMinute('↑ 88')], theme.colorScheme.onSurfaceVariant),
       for (final line in lines)
         ...switch (line) {
           ChartLine.temperature => [
@@ -271,13 +265,43 @@ class ChartReadout extends StatelessWidget {
       textDirection: TextDirection.ltr,
       textScaler: scaler,
     )..layout()).width.ceilToDouble();
-    final children = [
+    final children = <Widget>[
       for (final (text, widestTexts, color) in cells)
         SizedBox(
           width: widestTexts.map(widthOf).reduce(math.max),
           child: Text(text, maxLines: 1, softWrap: false, style: style.copyWith(color: color)),
         ),
     ];
+    // The rate's arrow, number and unit each keep their place: "- 0", "↑ 1", "↓ 12".
+    final muted = style.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final [before, after] = l10n.metersPerMinute('\u0000').split('\u0000');
+    children.insert(
+      2,
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: ['↑', '↓', '-'].map(widthOf).reduce(math.max),
+            child: Text(
+              rate > 0
+                  ? '↑'
+                  : rate < 0
+                  ? '↓'
+                  : '-',
+              textAlign: TextAlign.center,
+              style: muted,
+            ),
+          ),
+          const SizedBox(width: 4),
+          if (before.isNotEmpty) Text(before, style: muted),
+          SizedBox(
+            width: widthOf('88'),
+            child: Text('${rate.abs()}', maxLines: 1, softWrap: false, textAlign: TextAlign.right, style: muted),
+          ),
+          Text(after, style: muted),
+        ],
+      ),
+    );
     if (wrap) return Wrap(spacing: 12, runSpacing: 2, children: children);
     // Scales down as a whole: a long language or large text must not break the row.
     return FittedBox(

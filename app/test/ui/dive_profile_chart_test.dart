@@ -43,7 +43,9 @@ void main() {
     await gesture.moveBy(const Offset(40, 0));
     await tester.pump();
     expect(find.text('20,5 м'), findsOneWidget);
-    expect(find.text('0 м/мин'), findsOneWidget);
+    for (final text in ['-', '0', ' м/мин']) {
+      expect(find.text(text), findsOneWidget);
+    }
     expect(find.text('23°C'), findsOneWidget);
     expect(find.text('деко 6 м'), findsOneWidget);
     await gesture.up();
