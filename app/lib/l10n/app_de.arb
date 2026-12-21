@@ -432,7 +432,7 @@
   "decoLabel": "Deko",
   "decoNone": "Nein",
   "ndlDecoTab": "NDL / Deko",
-  "ndlReadout": "NDL {minutes}m",
+  "ndlReadout": "NDL {minutes} Min.",
   "decoReadout": "Deko {depth}",
   "newDiveTitle": "Neuer Tauchgang Nr. {number}",
   "startTimeLabel": "Beginn",
