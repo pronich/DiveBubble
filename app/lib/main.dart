@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:dive_computer/dive_computer.dart' show registerDiveComputerLicense;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
 import 'data/repositories/dive_buddies_repository.dart';
@@ -74,6 +75,8 @@ const _googleServerClientId =
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // A hot restart skips Analyze's dispose, which would leave the app locked in landscape.
+  SystemChrome.setPreferredOrientations([]);
   registerDiveComputerLicense();
   await Firebase.initializeApp();
   await TokenStorageService().forgetPreviousInstall();
