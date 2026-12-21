@@ -2356,6 +2356,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inLogLabel => 'En el registro';
 
   @override
+  String get updateChartLabel => 'Actualizar perfil';
+
+  @override
   String get pickAllAction => 'Seleccionar todas';
 
   @override

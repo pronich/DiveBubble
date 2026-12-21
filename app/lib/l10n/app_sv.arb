@@ -640,6 +640,7 @@
   "chooseDivesToLoadTitle": "Vilka dyk ska laddas?",
   "chooseDivesToLoadBody": "Nya dyk sedan förra laddningen är ikryssade. Dyk som redan finns i loggboken är markerade.",
   "inLogLabel": "I loggboken",
+  "updateChartLabel": "Uppdatera profil",
   "pickAllAction": "Välj alla",
   "pickNoneAction": "Avmarkera alla",
   "loadPickedCount": "{count, plural, =0{Välj dyk} one{Ladda {count} dyk} other{Ladda {count} dyk}}",

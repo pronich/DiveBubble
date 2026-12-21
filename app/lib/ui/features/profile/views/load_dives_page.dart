@@ -285,7 +285,7 @@ class _Review extends StatelessWidget {
     ];
     final toComplete = [
       for (final d in load.dives)
-        if (d.existingId != null) d,
+        if (d.existingId != null && !d.refresh) d,
     ];
     final notice = switch (load.end) {
       ReadingEnd.stopped => l10n.readingStoppedNotice,
@@ -394,7 +394,11 @@ class _Choose extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    logged ? l10n.inLogLabel : (seconds == null ? '' : l10n.minutesShort((seconds / 60).round())),
+                    logged
+                        ? l10n.inLogLabel
+                        : load.outdated.contains(d.id)
+                        ? l10n.updateChartLabel
+                        : (seconds == null ? '' : l10n.minutesShort((seconds / 60).round())),
                     style: theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: scheme.onSurfaceVariant),
                   ),
                 ],

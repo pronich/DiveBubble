@@ -28,14 +28,14 @@ func NewRepository(db *sql.DB) *Repository {
 }
 
 const entryColumns = `id, user_id, trip_id, source, dived_at, max_depth_m, avg_depth_m, duration_minutes,
-	min_temperature_c, country, site_name, latitude, longitude, notes, profile_samples, created_at, gases, utc_offset_minutes, photo_url, buddies, computer_dive_id, group_id, shared_by_user_id`
+	min_temperature_c, country, site_name, latitude, longitude, notes, profile_samples, created_at, gases, utc_offset_minutes, photo_url, buddies, computer_dive_id, group_id, shared_by_user_id, chart_version`
 
 func scanEntry(row interface{ Scan(...any) error }, e *Entry) error {
 	var samplesJSON, gasesJSON, buddiesJSON []byte
 	if err := row.Scan(
 		&e.ID, &e.UserID, &e.TripID, &e.Source, &e.DivedAt, &e.MaxDepthM, &e.AvgDepthM, &e.DurationMinutes,
 		&e.MinTemperatureC, &e.Country, &e.SiteName, &e.Latitude, &e.Longitude, &e.Notes, &samplesJSON, &e.CreatedAt,
-		&gasesJSON, &e.UTCOffsetMinutes, &e.PhotoURL, &buddiesJSON, &e.ComputerDiveID, &e.GroupID, &e.SharedByUserID,
+		&gasesJSON, &e.UTCOffsetMinutes, &e.PhotoURL, &buddiesJSON, &e.ComputerDiveID, &e.GroupID, &e.SharedByUserID, &e.ChartVersion,
 	); err != nil {
 		return err
 	}
@@ -90,13 +90,13 @@ func (r *Repository) Create(ctx context.Context, e Entry, onConflictSkip bool) (
 	row := r.DB.QueryRowContext(ctx, `
 		INSERT INTO dive_log_entries (id, user_id, trip_id, source, dived_at, max_depth_m, avg_depth_m, duration_minutes,
 			min_temperature_c, country, site_name, latitude, longitude, notes, profile_samples,
-			gases, utc_offset_minutes, buddies, computer_dive_id, group_id, shared_by_user_id)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
+			gases, utc_offset_minutes, buddies, computer_dive_id, group_id, shared_by_user_id, chart_version)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
 		`+conflictClause+`
 		RETURNING `+entryColumns+`
 	`, e.ID, e.UserID, e.TripID, e.Source, e.DivedAt, e.MaxDepthM, e.AvgDepthM, e.DurationMinutes,
 		e.MinTemperatureC, e.Country, e.SiteName, e.Latitude, e.Longitude, e.Notes, samplesJSON,
-		gasesJSON, e.UTCOffsetMinutes, buddiesJSON, e.ComputerDiveID, e.GroupID, e.SharedByUserID)
+		gasesJSON, e.UTCOffsetMinutes, buddiesJSON, e.ComputerDiveID, e.GroupID, e.SharedByUserID, e.ChartVersion)
 
 	if err := scanEntry(row, &out); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -171,7 +171,7 @@ func (r *Repository) ReplaceSamples(ctx context.Context, id uuid.UUID, samples [
 	if err != nil {
 		return err
 	}
-	_, err = r.DB.ExecContext(ctx, `UPDATE dive_log_entries SET profile_samples = $2 WHERE id = $1`, id, samplesJSON)
+	_, err = r.DB.ExecContext(ctx, `UPDATE dive_log_entries SET profile_samples = $2, chart_version = $3 WHERE id = $1`, id, samplesJSON, CurrentChartVersion)
 	return err
 }
 
@@ -193,10 +193,10 @@ func (r *Repository) AddChart(ctx context.Context, id uuid.UUID, e Entry) (bool,
 			duration_minutes = COALESCE($8, duration_minutes), min_temperature_c = COALESCE($9, min_temperature_c),
 			gases = COALESCE($10, gases), computer_dive_id = COALESCE(computer_dive_id, $11),
 			site_name = COALESCE(NULLIF(trim(site_name), ''), $12), country = COALESCE(NULLIF(trim(country), ''), $13),
-			latitude = COALESCE(latitude, $14), longitude = COALESCE(longitude, $15)
+			latitude = COALESCE(latitude, $14), longitude = COALESCE(longitude, $15), chart_version = $16
 		WHERE id = $1 AND jsonb_array_length(COALESCE(profile_samples, '[]'::jsonb)) = 0
 	`, id, SourceImported, e.DivedAt, e.UTCOffsetMinutes, samplesJSON, e.MaxDepthM, e.AvgDepthM, e.DurationMinutes,
-		e.MinTemperatureC, gasesJSON, e.ComputerDiveID, e.SiteName, e.Country, e.Latitude, e.Longitude)
+		e.MinTemperatureC, gasesJSON, e.ComputerDiveID, e.SiteName, e.Country, e.Latitude, e.Longitude, e.ChartVersion)
 	if uniqueViolation(err) {
 		return false, nil
 	}
@@ -215,9 +215,9 @@ func (r *Repository) SetComputerData(ctx context.Context, id uuid.UUID, data Com
 	}
 	var out Entry
 	err = scanEntry(r.DB.QueryRowContext(ctx, `
-		UPDATE dive_log_entries SET source = $2, computer_dive_id = $3, avg_depth_m = $4, profile_samples = $5
+		UPDATE dive_log_entries SET source = $2, computer_dive_id = $3, avg_depth_m = $4, profile_samples = $5, chart_version = $6
 		WHERE id = $1 RETURNING `+entryColumns,
-		id, SourceImported, data.DiveID, data.AvgDepthM, samplesJSON), &out)
+		id, SourceImported, data.DiveID, data.AvgDepthM, samplesJSON, data.ChartVersion), &out)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Entry{}, ErrNotFound
 	}

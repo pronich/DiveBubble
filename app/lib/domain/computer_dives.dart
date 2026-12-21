@@ -6,13 +6,16 @@ import 'entities/dive_log_entry.dart';
 
 /// A dive on the computer that the log doesn't have, or has without a chart.
 class NewComputerDive {
-  const NewComputerDive({required this.dive, required this.computerDiveId, this.existingId});
+  const NewComputerDive({required this.dive, required this.computerDiveId, this.existingId, this.refresh = false});
 
   final ComputerDive dive;
   final String computerDiveId;
 
   /// The entry typed in by hand that this dive completes; null for a new dive.
   final String? existingId;
+
+  /// The entry [existingId] already has this chart, read before the app kept everything it keeps now.
+  final bool refresh;
 }
 
 String _prefix(int serial) => 'shearwater:$serial:';
@@ -29,6 +32,10 @@ const _typedIn = Duration(minutes: 60);
 /// Leaves out dives the log already has and pairs the others with entries typed in by hand.
 List<NewComputerDive> newComputerDives(List<ComputerDive> dives, int serial, List<DiveLogEntry> log) {
   final ids = {for (final e in log) ?e.computerDiveId};
+  final outdated = {
+    for (final e in log)
+      if (e.computerDiveId != null && e.hasOutdatedChart) e.computerDiveId!: e.id,
+  };
   final charts = [
     for (final e in log)
       if (e.profileSamples.isNotEmpty) e,
@@ -51,11 +58,18 @@ List<NewComputerDive> newComputerDives(List<ComputerDive> dives, int serial, Lis
   return [
     for (final d in fresh)
       NewComputerDive(dive: d, computerDiveId: '${_prefix(serial)}${d.id}', existingId: entryFor[d]),
+    for (final d in dives)
+      if (outdated['${_prefix(serial)}${d.id}'] case final id?)
+        NewComputerDive(dive: d, computerDiveId: '${_prefix(serial)}${d.id}', existingId: id, refresh: true),
   ];
 }
 
 /// A dive the log already has with a chart, from this or another computer; mirrors the server's SameDive.
 bool isSameDive(ComputerDive dive, DiveLogEntry entry) => _same(dive.start, dive.seconds, dive.maxDepth, entry);
+
+/// A dive this computer loaded before 2.1, whose chart can be read again for the values kept since.
+bool hasOutdatedChart(ListedDive dive, int serial, List<DiveLogEntry> log) =>
+    log.any((e) => e.computerDiveId == '${_prefix(serial)}${dive.id}' && e.hasOutdatedChart);
 
 /// A dive in the computer's list that the log already has, so it isn't offered for loading.
 bool isListedInLog(ListedDive dive, int serial, List<DiveLogEntry> log) => log.any(

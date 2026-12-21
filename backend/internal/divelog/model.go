@@ -14,6 +14,9 @@ const (
 )
 
 // ProfileSample is one point on the depth/temperature graph, present only on imported entries since manual ones have no instrument data to build it from.
+// CurrentChartVersion: 2 added CNS, GF99, ppO2 and N2 load. Bump it when a chart keeps more, so older reads can be refreshed.
+const CurrentChartVersion = 2
+
 type ProfileSample struct {
 	OffsetSeconds int      `json:"offsetSeconds"`
 	DepthM        float64  `json:"depthM"`
@@ -63,6 +66,8 @@ type Entry struct {
 	PhotoURL        *string
 	// ComputerDiveID names the dive on the diver's computer; nil unless the app read it from one.
 	ComputerDiveID *string
+	// ChartVersion says which chart values were kept when it was read; nil is before version 2.
+	ChartVersion *int
 	// UTCOffsetMinutes is the dive site's clock offset; nil when unknown (older rows).
 	UTCOffsetMinutes *int
 	// GroupID joins the entries of people who dived together.

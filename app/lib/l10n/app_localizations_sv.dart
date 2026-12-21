@@ -2340,6 +2340,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get inLogLabel => 'I loggboken';
 
   @override
+  String get updateChartLabel => 'Uppdatera profil';
+
+  @override
   String get pickAllAction => 'Välj alla';
 
   @override

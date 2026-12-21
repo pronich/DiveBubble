@@ -2385,6 +2385,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get inLogLabel => 'В логбуке';
 
   @override
+  String get updateChartLabel => 'Обновить график';
+
+  @override
   String get pickAllAction => 'Выбрать все';
 
   @override

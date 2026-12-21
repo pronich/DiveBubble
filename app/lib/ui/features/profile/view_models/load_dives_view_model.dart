@@ -45,6 +45,9 @@ class LoadDivesViewModel extends ChangeNotifier {
   /// The computer's list, newest first, while the diver picks what to read.
   List<ListedDive> listed = const [];
   Set<String> inLog = const {};
+
+  /// In the log with a chart read before 2.1: not ticked, but can be read again to update it.
+  Set<String> outdated = const {};
   final picked = <String>{};
   Completer<List<String>?>? _choice;
   bool isSaving = false;
@@ -161,7 +164,7 @@ class LoadDivesViewModel extends ChangeNotifier {
       }
       return save();
     }
-    hasKnownDives = dives.length < read.length || (previous != null && !everything);
+    hasKnownDives = dives.where((d) => !d.refresh).length < read.length || (previous != null && !everything);
     step = LoadStep.review;
     // With nothing to save there will be no "Save" to remember this load.
     if (dives.isEmpty) await _remember();
@@ -173,16 +176,21 @@ class LoadDivesViewModel extends ChangeNotifier {
   /// Ticks the dives that are new since the last load; on the first load, all those not in the log.
   Future<List<String>?> _choose(List<ListedDive> all, String? newestBefore) {
     listed = all;
+    outdated = {
+      for (final d in all)
+        if (hasOutdatedChart(d, _serial!, profile.diveLog)) d.id,
+    };
     inLog = {
       for (final d in all)
-        if (isListedInLog(d, _serial!, profile.diveLog)) d.id,
+        if (!outdated.contains(d.id) && isListedInLog(d, _serial!, profile.diveLog)) d.id,
     };
     final after = newestBefore == null ? null : int.tryParse(newestBefore, radix: 16);
     picked
       ..clear()
       ..addAll([
         for (final d in all)
-          if (!inLog.contains(d.id) && (after == null || int.parse(d.id, radix: 16) > after)) d.id,
+          if (!inLog.contains(d.id) && !outdated.contains(d.id) && (after == null || int.parse(d.id, radix: 16) > after))
+            d.id,
       ]);
     final choice = _choice = Completer();
     step = LoadStep.choose;

@@ -3948,6 +3948,12 @@ abstract class AppLocalizations {
   /// **'In log'**
   String get inLogLabel;
 
+  /// No description provided for @updateChartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Update chart'**
+  String get updateChartLabel;
+
   /// No description provided for @pickAllAction.
   ///
   /// In en, this message translates to:

@@ -27,18 +27,28 @@ void main() {
   late ProfileViewModel profile;
   late FakeDiveComputerReader reader;
   late List<Map<String, dynamic>> sent;
+  // Answers as the server did for dives an app before 2.1 had sent.
+  var beforeChartVersions = false;
 
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('load_dives_test');
     store = LocalStore(root: () async => dir);
     sent = [];
+    beforeChartVersions = false;
     log = DiveLogRepository(
       service: DiveLogApiService(
         baseUrl: 'http://server',
         getAccessToken: () async => 'token',
         client: MockClient((r) async {
-          sent.add(jsonDecode(r.body) as Map<String, dynamic>);
-          return http.Response(r.body, r.method == 'POST' ? 201 : 200);
+          final body = jsonDecode(r.body) as Map<String, dynamic>;
+          sent.add(body);
+          if (beforeChartVersions) {
+            body.remove('chartVersion');
+            for (final p in body['profileSamples'] as List? ?? const []) {
+              (p as Map).removeWhere((k, _) => k == 'cnsPercent' || k == 'gf99');
+            }
+          }
+          return http.Response(jsonEncode(body), r.method == 'POST' ? 201 : 200);
         }),
       ),
       store: store,
@@ -107,6 +117,28 @@ void main() {
 
     final again = await load();
     expect((again.inLog.length, again.picked.length, again.readCount), (3, 0, 0));
+  });
+
+  test('a chart loaded before 2.1 can be read again, and only once', () async {
+    beforeChartVersions = true;
+    await load();
+    await log.sync();
+    beforeChartVersions = false;
+    expect(log.entries.every((e) => e.hasOutdatedChart && e.profileSamples.every((p) => p.cnsPercent == null)), isTrue);
+
+    final oldest = log.entries.last.id;
+    sent.clear();
+    final again = await load(pick: (l) => l.togglePick(l.listed.last.id));
+    expect((again.inLog.length, again.outdated.length, again.readCount, again.addedIds.length), (0, 3, 1, 0));
+    final refreshed = log.entries.singleWhere((e) => e.id == oldest);
+    expect((refreshed.chartVersion, refreshed.profileSamples.first.cnsPercent), (currentChartVersion, 0));
+    expect(log.entries, hasLength(3));
+
+    await log.sync();
+    expect((sent.single['id'], sent.single['chartVersion'], (sent.single['profileSamples'] as List).isNotEmpty), (oldest, 2, true));
+
+    final last = await load();
+    expect((last.inLog.length, last.outdated.length, last.picked.length), (1, 2, 0));
   });
 
   test('reads only the dives picked, and next time ticks only newer ones', () async {

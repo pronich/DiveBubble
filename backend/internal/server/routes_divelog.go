@@ -72,6 +72,7 @@ type diveLogEntryResponse struct {
 	PhotoURL         *string         `json:"photoUrl,omitempty"`
 	Buddies          []divelog.Buddy `json:"buddies,omitempty"`
 	ComputerDiveID   *string         `json:"computerDiveId,omitempty"`
+	ChartVersion     *int            `json:"chartVersion,omitempty"`
 	GroupID          *uuid.UUID      `json:"groupId,omitempty"`
 	SharedByUserID   *uuid.UUID      `json:"sharedByUserId,omitempty"`
 	SharedByName     *string         `json:"sharedByName,omitempty"`
@@ -103,7 +104,7 @@ func toDiveLogEntryResponse(e divelog.Entry) diveLogEntryResponse {
 		MaxDepthM: e.MaxDepthM, AvgDepthM: e.AvgDepthM, DurationMinutes: e.DurationMinutes, MinTemperatureC: e.MinTemperatureC,
 		Country: e.Country, SiteName: e.SiteName, Latitude: e.Latitude, Longitude: e.Longitude, Notes: e.Notes,
 		ProfileSamples: e.ProfileSamples, CreatedAt: e.CreatedAt, Gases: e.Gases, UTCOffsetMinutes: e.UTCOffsetMinutes,
-		PhotoURL: e.PhotoURL, Buddies: e.Buddies, ComputerDiveID: e.ComputerDiveID,
+		PhotoURL: e.PhotoURL, Buddies: e.Buddies, ComputerDiveID: e.ComputerDiveID, ChartVersion: e.ChartVersion,
 		GroupID: nullUUIDPtr(e.GroupID), SharedByUserID: nullUUIDPtr(e.SharedByUserID),
 	}
 }
@@ -173,6 +174,7 @@ type createDiveLogEntryRequest struct {
 	ComputerDiveID *string                 `json:"computerDiveId"`
 	AvgDepthM      *float64                `json:"avgDepthM"`
 	ProfileSamples []divelog.ProfileSample `json:"profileSamples"`
+	ChartVersion   *int                    `json:"chartVersion"`
 	// Absent leaves the group as it is, null leaves it; older app versions never send it.
 	GroupID json.RawMessage `json:"groupId"`
 	// Create-only: whose QR or suggestion the dive came from.
@@ -198,7 +200,7 @@ func (r createDiveLogEntryRequest) computerData() *divelog.ComputerData {
 	if r.ComputerDiveID == nil || len(r.ProfileSamples) == 0 {
 		return nil
 	}
-	return &divelog.ComputerData{DiveID: *r.ComputerDiveID, AvgDepthM: r.AvgDepthM, ProfileSamples: r.ProfileSamples}
+	return &divelog.ComputerData{DiveID: *r.ComputerDiveID, AvgDepthM: r.AvgDepthM, ProfileSamples: r.ProfileSamples, ChartVersion: r.ChartVersion}
 }
 
 func orEmpty[T any](items *[]T) []T {

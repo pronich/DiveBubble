@@ -57,6 +57,8 @@ type ComputerData struct {
 	DiveID         string
 	AvgDepthM      *float64
 	ProfileSamples []ProfileSample
+	// ChartVersion is the app's; an app before 2.1 sends none.
+	ChartVersion *int
 }
 
 // maxSamples is far above a real dive: ten hours at one point every two seconds.
@@ -157,6 +159,7 @@ func (s *Service) CreateManual(ctx context.Context, userID uuid.UUID, input Crea
 	}
 	if c := input.Computer; c != nil {
 		e.Source, e.ComputerDiveID, e.AvgDepthM, e.ProfileSamples = SourceImported, &c.DiveID, c.AvgDepthM, c.ProfileSamples
+		e.ChartVersion = c.ChartVersion
 	}
 	if input.GroupID != nil {
 		e.GroupID = uuid.NullUUID{UUID: *input.GroupID, Valid: true}
@@ -313,6 +316,8 @@ func (s *Service) Import(ctx context.Context, userID uuid.UUID, data []byte) (Im
 	for _, e := range entries {
 		e.UserID = userID
 		e.Source = SourceImported
+		version := CurrentChartVersion
+		e.ChartVersion = &version
 		e.SiteName = cleanText(e.SiteName)
 		e.Country = cleanText(e.Country)
 

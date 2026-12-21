@@ -2339,6 +2339,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inLogLabel => 'In log';
 
   @override
+  String get updateChartLabel => 'Update chart';
+
+  @override
   String get pickAllAction => 'Select all';
 
   @override

@@ -640,6 +640,7 @@
   "chooseDivesToLoadTitle": "Какие дайвы загрузить?",
   "chooseDivesToLoadBody": "Новые дайвы с прошлой загрузки уже отмечены. Дайвы, которые есть в логбуке, помечены.",
   "inLogLabel": "В логбуке",
+  "updateChartLabel": "Обновить график",
   "pickAllAction": "Выбрать все",
   "pickNoneAction": "Снять все",
   "loadPickedCount": "{count, plural, =0{Выберите дайвы} one{Загрузить {count} дайв} few{Загрузить {count} дайва} many{Загрузить {count} дайвов} other{Загрузить {count} дайва}}",

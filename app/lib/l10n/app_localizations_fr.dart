@@ -2361,6 +2361,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get inLogLabel => 'Dans le carnet';
 
   @override
+  String get updateChartLabel => 'Mettre à jour le profil';
+
+  @override
   String get pickAllAction => 'Tout sélectionner';
 
   @override

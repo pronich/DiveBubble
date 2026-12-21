@@ -1,5 +1,8 @@
 import 'package:dive_computer/dive_computer.dart';
 
+/// Which computer values a chart read over Bluetooth keeps; 2 added CNS and GF99. Bump it when it keeps more.
+const currentChartVersion = 2;
+
 /// Entirely separate from Profile.diveCount (the self-reported "unlogged dives" number); the two are simply summed in the UI, never reconciled.
 class DiveLogEntry {
   const DiveLogEntry({
@@ -22,6 +25,7 @@ class DiveLogEntry {
     this.utcOffsetMinutes,
     this.photoUrl,
     this.computerDiveId,
+    this.chartVersion,
     this.groupId,
     this.sharedByUserId,
     this.sharedByName,
@@ -79,6 +83,9 @@ class DiveLogEntry {
 
   /// Which dive on which computer this is, so it is never loaded twice; null unless read over Bluetooth.
   final String? computerDiveId;
+
+  /// [currentChartVersion] when the chart was read; null on charts read before 2.1.
+  final int? chartVersion;
 
   /// Shared by every diver's entry of the same dive; set when its QR is shown or scanned.
   final String? groupId;
@@ -156,23 +163,13 @@ class DiveLogEntry {
     latitude: latitude,
     longitude: longitude,
     notes: notes,
-    profileSamples: [
-      for (final s in dive.samples)
-        DiveProfileSample(
-          offsetSeconds: s.seconds,
-          depthM: _tenths(s.depth),
-          temperatureC: s.temperature,
-          ndlSeconds: s.ndl,
-          stopDepthM: s.stop,
-          cnsPercent: s.cns,
-          gf99: s.gf99,
-        ),
-    ],
+    profileSamples: _samplesOf(dive),
     gases: gases.isNotEmpty ? gases : [for (final g in dive.gases) DiveGas(o2: g.o2, he: g.he)],
     buddies: buddies,
     utcOffsetMinutes: utcOffsetMinutes,
     photoUrl: photoUrl,
     computerDiveId: computerDiveId,
+    chartVersion: currentChartVersion,
     groupId: groupId,
     sharedByUserId: sharedByUserId,
     sharedByName: sharedByName,
@@ -181,6 +178,29 @@ class DiveLogEntry {
   );
 
   static double _tenths(double value) => (value * 10).round() / 10;
+
+  static List<DiveProfileSample> _samplesOf(ComputerDive dive) => [
+    for (final s in dive.samples)
+      DiveProfileSample(
+        offsetSeconds: s.seconds,
+        depthM: _tenths(s.depth),
+        temperatureC: s.temperature,
+        ndlSeconds: s.ndl,
+        stopDepthM: s.stop,
+        cnsPercent: s.cns,
+        gf99: s.gf99,
+      ),
+  ];
+
+  /// A chart read before the app kept everything it keeps now.
+  bool get hasOutdatedChart => profileSamples.isNotEmpty && (chartVersion ?? 1) < currentChartVersion;
+
+  /// The same dive with a newer read of its chart; everything the diver may have edited stays.
+  DiveLogEntry withRefreshedChart(ComputerDive dive) => DiveLogEntry.fromJson({
+    ...toJson(),
+    'profileSamples': [for (final s in _samplesOf(dive)) s.toJson()],
+    'chartVersion': currentChartVersion,
+  });
 
   DiveLogEntry withDraft(DiveDraft d) => DiveLogEntry(
     id: id,
@@ -202,6 +222,7 @@ class DiveLogEntry {
     utcOffsetMinutes: utcOffsetMinutes,
     photoUrl: photoUrl,
     computerDiveId: computerDiveId,
+    chartVersion: chartVersion,
     groupId: groupId,
     sharedByUserId: sharedByUserId,
     sharedByName: sharedByName,
@@ -235,6 +256,7 @@ class DiveLogEntry {
     utcOffsetMinutes: utcOffsetMinutes,
     photoUrl: photoUrl,
     computerDiveId: computerDiveId,
+    chartVersion: chartVersion,
     groupId: groupId,
     sharedByUserId: sharedByUserId,
     sharedByName: sharedByName,
@@ -278,6 +300,7 @@ class DiveLogEntry {
     utcOffsetMinutes: json['utcOffsetMinutes'] as int?,
     photoUrl: json['photoUrl'] as String?,
     computerDiveId: json['computerDiveId'] as String?,
+    chartVersion: json['chartVersion'] as int?,
     groupId: json['groupId'] as String?,
     sharedByUserId: json['sharedByUserId'] as String?,
     sharedByName: json['sharedByName'] as String?,
@@ -308,6 +331,7 @@ class DiveLogEntry {
     if (utcOffsetMinutes != null) 'utcOffsetMinutes': utcOffsetMinutes,
     if (photoUrl != null) 'photoUrl': photoUrl,
     if (computerDiveId != null) 'computerDiveId': computerDiveId,
+    if (chartVersion != null) 'chartVersion': chartVersion,
     // Always sent: null tells the server the diver left the dive.
     'groupId': groupId,
     if (sharedByUserId != null) 'sharedByUserId': sharedByUserId,

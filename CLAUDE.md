@@ -157,6 +157,10 @@ phone's setting; dark tokens (`AppColorsDark`) come from the dive log mockups. U
   typed in by hand and never stores the same dive twice (`computer_dive_id`, or a start within 3 min, or within
   20 min with matching length and depth from another computer: `SameDive` on the server, `isSameDive` in the app). `lib/testing.dart` there has
   a fake Peregrine with generated dives; never commit anyone's real dive data, this repo is public.
+  Samples keep CNS, GF99, ppO2 and N2 load only as the computer wrote them. `chart_version` (`currentChartVersion` in
+  the app, `CurrentChartVersion` on the server) says what a chart keeps: a Bluetooth chart below it can be read again
+  from the dive list ("Update chart"), and a file import replaces a stored chart of the same recording that has fewer
+  values. Bump both when a chart keeps more.
 - **Dived together (QR and buddies)**: a dive's QR is `divebubble.io/d/{entryId}#{data}` with the dive in
   the fragment, so scanning works offline; entries of one dive share a `group_id` the app makes up.
   Linking a dive (first time only) and a profile QR (`/u/{userId}`) both send a buddy request (`dive_buddies`)

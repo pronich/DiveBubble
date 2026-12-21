@@ -2355,6 +2355,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inLogLabel => 'Im Logbuch';
 
   @override
+  String get updateChartLabel => 'Profil aktualisieren';
+
+  @override
   String get pickAllAction => 'Alle auswählen';
 
   @override

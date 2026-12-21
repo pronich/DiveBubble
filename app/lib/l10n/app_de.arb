@@ -640,6 +640,7 @@
   "chooseDivesToLoadTitle": "Welche Tauchgänge laden?",
   "chooseDivesToLoadBody": "Neue Tauchgänge seit dem letzten Laden sind angehakt. Tauchgänge, die schon im Logbuch sind, sind markiert.",
   "inLogLabel": "Im Logbuch",
+  "updateChartLabel": "Profil aktualisieren",
   "pickAllAction": "Alle auswählen",
   "pickNoneAction": "Alle abwählen",
   "loadPickedCount": "{count, plural, =0{Tauchgänge wählen} one{{count} Tauchgang laden} other{{count} Tauchgänge laden}}",

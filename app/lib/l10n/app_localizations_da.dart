@@ -2340,6 +2340,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get inLogLabel => 'I logbogen';
 
   @override
+  String get updateChartLabel => 'Opdater profil';
+
+  @override
   String get pickAllAction => 'Vælg alle';
 
   @override

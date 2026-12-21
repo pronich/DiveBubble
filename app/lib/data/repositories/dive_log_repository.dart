@@ -164,7 +164,9 @@ class DiveLogRepository extends ChangeNotifier {
     for (final d in dives) {
       final existing = _records.where((r) => r.entry.id == d.existingId && r.pending?.deleted != true).firstOrNull;
       if (existing != null) {
-        existing.entry = existing.entry.withComputerDive(d.dive, d.computerDiveId);
+        existing.entry = d.refresh
+            ? existing.entry.withRefreshedChart(d.dive)
+            : existing.entry.withComputerDive(d.dive, d.computerDiveId);
         _touch(existing)
           ..fields = true
           ..profile = true;

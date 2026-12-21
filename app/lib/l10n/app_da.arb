@@ -640,6 +640,7 @@
   "chooseDivesToLoadTitle": "Hvilke dyk skal hentes?",
   "chooseDivesToLoadBody": "Nye dyk siden sidste hentning er valgt. Dyk, der allerede er i din logbog, er markeret.",
   "inLogLabel": "I logbogen",
+  "updateChartLabel": "Opdater profil",
   "pickAllAction": "Vælg alle",
   "pickNoneAction": "Fravælg alle",
   "loadPickedCount": "{count, plural, =0{Vælg dyk} one{Hent {count} dyk} other{Hent {count} dyk}}",
