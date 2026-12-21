@@ -96,8 +96,8 @@ class _DiveChartAnalyzePageState extends State<DiveChartAnalyzePage> {
       body: SafeArea(
         child: Column(
           children: [
-            SizedBox(
-              height: 52,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
               child: Row(
                 children: [
                   IconButton(
@@ -107,14 +107,29 @@ class _DiveChartAnalyzePageState extends State<DiveChartAnalyzePage> {
                   ),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: touched == null
-                        ? Text(
+                    child: Stack(
+                      alignment: AlignmentDirectional.centerStart,
+                      children: [
+                        // Kept in the layout while hidden, so the chart doesn't jump when a second row appears.
+                        Visibility.maintain(
+                          visible: touched != null,
+                          child: ChartReadout(
+                            data: _data,
+                            index: touched ?? 0,
+                            lines: _on,
+                            palette: palette,
+                            wrap: true,
+                          ),
+                        ),
+                        if (touched == null)
+                          Text(
                             '${l10n.dragToInspectHint}. ${l10n.chartZoomHint}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-                          )
-                        : ChartReadout(data: _data, index: touched, lines: _on, palette: palette),
+                          ),
+                      ],
+                    ),
                   ),
                   IconButton(
                     tooltip: l10n.chartGridToggle,
@@ -221,7 +236,7 @@ class _LineChip extends StatelessWidget {
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: Container(
-            height: 40,
+            height: 34,
             padding: const EdgeInsets.fromLTRB(12, 0, 14, 0),
             child: Row(
               mainAxisSize: MainAxisSize.min,

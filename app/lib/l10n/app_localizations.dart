@@ -2703,7 +2703,7 @@ abstract class AppLocalizations {
   /// No-deco time left under the finger on the chart.
   ///
   /// In en, this message translates to:
-  /// **'NDL {minutes} min'**
+  /// **'NDL {minutes}m'**
   String ndlReadout(int minutes);
 
   /// Current deco stop under the finger on the chart; depth includes its unit.

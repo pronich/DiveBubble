@@ -432,7 +432,7 @@
   "decoLabel": "Deko",
   "decoNone": "Nej",
   "ndlDecoTab": "NDL / Deko",
-  "ndlReadout": "NDL {minutes} min",
+  "ndlReadout": "NDL {minutes}m",
   "decoReadout": "deko {depth}",
   "newDiveTitle": "Nyt dyk nr. {number}",
   "startTimeLabel": "Start",

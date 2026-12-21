@@ -432,7 +432,7 @@
   "decoLabel": "Деко",
   "decoNone": "Нет",
   "ndlDecoTab": "NDL / Деко",
-  "ndlReadout": "NDL {minutes} мин",
+  "ndlReadout": "NDL {minutes}m",
   "decoReadout": "деко {depth}",
   "newDiveTitle": "Новый дайв № {number}",
   "startTimeLabel": "Начало",

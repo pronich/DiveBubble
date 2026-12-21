@@ -69,6 +69,18 @@ void main() {
     expect(painter().lines, [ChartLine.gf99, ChartLine.cns]);
     expect(painter().focus, ChartLine.cns);
 
+    // Values change in their own cells: CNS stays put while depth, rate and GF99 change.
+    final plot = tester.getRect(_plot());
+    final gesture = await tester.startGesture(plot.centerLeft + const Offset(60, 0));
+    await tester.pump();
+    final before = tester.getTopLeft(find.textContaining('CNS '));
+    await gesture.moveTo(plot.centerRight - const Offset(60, 0));
+    await tester.pump();
+    expect(tester.getTopLeft(find.textContaining('CNS ')), before);
+    await gesture.up();
+    // Lets the double-tap wait run out.
+    await tester.pump(const Duration(seconds: 1));
+
     await tester.tap(find.byTooltip('Сетка'));
     await tester.pump();
     expect(painter().grid, isFalse);

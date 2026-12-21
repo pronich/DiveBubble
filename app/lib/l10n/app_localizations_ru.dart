@@ -1568,7 +1568,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String ndlReadout(int minutes) {
-    return 'NDL $minutes мин';
+    return 'NDL ${minutes}m';
   }
 
   @override

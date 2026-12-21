@@ -80,12 +80,23 @@ class _DiveProfileChartState extends State<DiveProfileChart> {
             children: [
               const SizedBox(width: 10),
               Expanded(
-                child: touched == null
-                    ? Text(
+                child: Stack(
+                  alignment: AlignmentDirectional.centerStart,
+                  children: [
+                    // Kept in the layout while hidden, so the hint and the values take the same room.
+                    Visibility.maintain(
+                      visible: touched != null,
+                      child: ChartReadout(data: _data, index: touched ?? 0, lines: readoutLines, palette: palette),
+                    ),
+                    if (touched == null)
+                      Text(
                         l10n.dragToInspectHint,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                      )
-                    : ChartReadout(data: _data, index: touched, lines: readoutLines, palette: palette),
+                      ),
+                  ],
+                ),
               ),
               const SizedBox(width: 8),
               OutlinedButton.icon(
@@ -175,21 +186,32 @@ class _Legend extends StatelessWidget {
   }
 }
 
-/// Time, depth and rate at a moment, then each line's value in its colour.
+/// Time, depth and rate at a moment, then each line's value in its colour, each in a cell of fixed width.
 class ChartReadout extends StatelessWidget {
-  const ChartReadout({super.key, required this.data, required this.index, required this.lines, required this.palette});
+  const ChartReadout({
+    super.key,
+    required this.data,
+    required this.index,
+    required this.lines,
+    required this.palette,
+    this.wrap = false,
+  });
 
   final DiveChartData data;
   final int index;
   final List<ChartLine> lines;
   final ChartPalette palette;
 
+  /// Goes on to a second row when the cells don't fit; otherwise the row scales down.
+  final bool wrap;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final locale = l10n.localeName;
-    final style = theme.textTheme.labelLarge;
+    // Same width for every digit, so a changing value doesn't shift its own cell.
+    final style = theme.textTheme.labelLarge!.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     final s = data.samples[index];
     final rate = (ascentRate(data.samples, index) ?? 0).round();
     final arrow = rate > 0
@@ -198,38 +220,70 @@ class ChartReadout extends StatelessWidget {
         ? '↓ '
         : '';
     String pressure(double v) => NumberFormat('0.00', locale).format(v);
+    String widest(String text) => text.replaceAll(RegExp(r'\d'), '8');
+    final deep = data.depthScale >= 100 ? 188.8 : 88.8;
 
-    final parts = <(String, Color?)>[
-      (_clock(s.offsetSeconds), null),
-      (l10n.metersShort(formatDecimal(s.depthM, locale)), null),
-      (l10n.metersPerMinute('$arrow${rate.abs()}'), theme.colorScheme.onSurfaceVariant),
+    // Each cell: its text now, the widest text it can hold, and its colour.
+    final cells = <(String, List<String>, Color?)>[
+      (_clock(s.offsetSeconds), [widest(_clock(data.seconds)), '88:88'], null),
+      (l10n.metersShort(formatDecimal(s.depthM, locale)), [l10n.metersShort(formatDecimal(deep, locale))], null),
+      (l10n.metersPerMinute('$arrow${rate.abs()}'), [l10n.metersPerMinute('↑ 88')], theme.colorScheme.onSurfaceVariant),
       for (final line in lines)
         ...switch (line) {
-          ChartLine.temperature when s.temperatureC != null => [
-            ('${formatDecimal(s.temperatureC!, locale)}°C', palette.colorOf(line)),
+          ChartLine.temperature => [
+            (
+              s.temperatureC == null ? '' : '${formatDecimal(s.temperatureC!, locale)}°C',
+              ['${formatDecimal(-88.8, locale)}°C'],
+              palette.colorOf(line),
+            ),
           ],
-          ChartLine.ndl when s.inDeco => [
-            (l10n.decoReadout(l10n.metersShort('${s.stopDepthM!.round()}')), palette.deco),
+          ChartLine.ndl => [
+            (
+              s.inDeco
+                  ? l10n.decoReadout(l10n.metersShort('${s.stopDepthM!.round()}'))
+                  : s.ndlSeconds == null
+                  ? ''
+                  : l10n.ndlReadout(s.ndlSeconds! ~/ 60),
+              [l10n.ndlReadout(888), l10n.decoReadout(l10n.metersShort('88'))],
+              s.inDeco ? palette.deco : palette.colorOf(line),
+            ),
           ],
-          ChartLine.ndl when s.ndlSeconds != null => [(l10n.ndlReadout(s.ndlSeconds! ~/ 60), palette.colorOf(line))],
-          ChartLine.gf99 when s.gf99 != null => [('GF99 ${s.gf99}%', palette.colorOf(line))],
-          ChartLine.cns when s.cnsPercent != null => [('CNS ${s.cnsPercent}%', palette.colorOf(line))],
+          ChartLine.gf99 => [
+            ('GF99 ${s.gf99 ?? '-'}%', ['GF99 888%'], palette.colorOf(line)),
+          ],
+          ChartLine.cns => [
+            ('CNS ${s.cnsPercent ?? '-'}%', ['CNS 888%'], palette.colorOf(line)),
+          ],
           ChartLine.pressures => [
             for (final series in data.series[line]!)
-              if (series.values[index] case final v?)
-                ('${_gasName(series.gas)} ${pressure(v)}', palette.colorOf(line, series.gas)),
+              (
+                '${_gasName(series.gas)} ${series.values[index] == null ? '-' : pressure(series.values[index]!)}',
+                ['${_gasName(series.gas)} ${pressure(8.88)}'],
+                palette.colorOf(line, series.gas),
+              ),
           ],
-          _ => const <(String, Color?)>[],
         },
     ];
+
+    final scaler = MediaQuery.textScalerOf(context);
+    double widthOf(String text) => (TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout()).width.ceilToDouble();
+    final children = [
+      for (final (text, widestTexts, color) in cells)
+        SizedBox(
+          width: widestTexts.map(widthOf).reduce(math.max),
+          child: Text(text, maxLines: 1, softWrap: false, style: style.copyWith(color: color)),
+        ),
+    ];
+    if (wrap) return Wrap(spacing: 12, runSpacing: 2, children: children);
     // Scales down as a whole: a long language or large text must not break the row.
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
-      child: Row(
-        spacing: 12,
-        children: [for (final (text, color) in parts) Text(text, style: style?.copyWith(color: color))],
-      ),
+      child: Row(spacing: 12, children: children),
     );
   }
 }

@@ -1543,7 +1543,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String ndlReadout(int minutes) {
-    return 'NDL $minutes min';
+    return 'NDL ${minutes}m';
   }
 
   @override
