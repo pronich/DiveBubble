@@ -272,33 +272,31 @@ class ChartReadout extends StatelessWidget {
           child: Text(text, maxLines: 1, softWrap: false, style: style.copyWith(color: color)),
         ),
     ];
-    // The rate's arrow, number and unit each keep their place: "- 0", "↑ 1", "↓ 12".
+    // Arrow and number stay together, right-aligned, so the unit after them never moves: "- 0", "↑ 1", "↓ 12".
     final muted = style.copyWith(
       color: rate > fastAscentMetersPerMinute ? palette.deco : theme.colorScheme.onSurfaceVariant,
     );
     final [before, after] = l10n.metersPerMinute('\u0000').split('\u0000');
+    final symbol = rate > 0
+        ? '↑'
+        : rate < 0
+        ? '↓'
+        : '-';
     children.insert(
       2,
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            width: ['↑', '↓', '-'].map(widthOf).reduce(math.max),
-            child: Text(
-              rate > 0
-                  ? '↑'
-                  : rate < 0
-                  ? '↓'
-                  : '-',
-              textAlign: TextAlign.center,
-              style: muted,
-            ),
-          ),
-          const SizedBox(width: 4),
           if (before.isNotEmpty) Text(before, style: muted),
           SizedBox(
-            width: widthOf('88'),
-            child: Text('${rate.abs()}', maxLines: 1, softWrap: false, textAlign: TextAlign.right, style: muted),
+            width: ['↑ 88', '↓ 88', '- 88'].map(widthOf).reduce(math.max),
+            child: Text(
+              '$symbol ${rate.abs()}',
+              maxLines: 1,
+              softWrap: false,
+              textAlign: TextAlign.right,
+              style: muted,
+            ),
           ),
           Text(after, style: muted),
         ],

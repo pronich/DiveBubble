@@ -43,7 +43,7 @@ void main() {
     await gesture.moveBy(const Offset(40, 0));
     await tester.pump();
     expect(find.text('20,5 м'), findsOneWidget);
-    for (final text in ['-', '0', ' м/мин']) {
+    for (final text in ['- 0', ' м/мин']) {
       expect(find.text(text), findsOneWidget);
     }
     expect(find.text('23°C'), findsOneWidget);
@@ -96,7 +96,7 @@ void main() {
     final gesture = await tester.startGesture(tester.getRect(_plot()).center);
     await gesture.moveBy(const Offset(40, 0));
     await tester.pump();
-    expect(tester.widget<Text>(find.text('↑')).style!.color, ChartPalette.of(ThemeData()).deco);
+    expect(tester.widget<Text>(find.textContaining('↑')).style!.color, ChartPalette.of(ThemeData()).deco);
     await gesture.up();
   });
 
