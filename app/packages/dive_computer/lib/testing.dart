@@ -114,6 +114,9 @@ Uint8List buildPeregrineDive({
       10: [inDeco ? math.max(1, ((0.97 - t) * minutes).round()) : ndl],
       12: [0x12],
       14: [temperature + (t < 0.15 || t > 0.85 ? 1 : 0)],
+      // CNS in %, and GF99: none (255) while loading, rising on the way up.
+      23: [(t * 6).floor()],
+      25: [t < 0.45 ? 0xFF : (math.min(t, 1) * 70).round()],
     });
   }
   settings(0x20, {4: big((maxDepth * 10).round(), 2), 6: big(minutes * 60, 3), 12: big(ticks + minutes * 60, 4)});

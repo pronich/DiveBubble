@@ -164,6 +164,8 @@ class DiveLogEntry {
           temperatureC: s.temperature,
           ndlSeconds: s.ndl,
           stopDepthM: s.stop,
+          cnsPercent: s.cns,
+          gf99: s.gf99,
         ),
     ],
     gases: gases.isNotEmpty ? gases : [for (final g in dive.gases) DiveGas(o2: g.o2, he: g.he)],

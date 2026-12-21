@@ -50,14 +50,6 @@ func writeDiveLogError(w http.ResponseWriter, err error) {
 	}
 }
 
-type profileSampleResponse struct {
-	OffsetSeconds int      `json:"offsetSeconds"`
-	DepthM        float64  `json:"depthM"`
-	TemperatureC  *float64 `json:"temperatureC,omitempty"`
-	NDLSeconds    *int     `json:"ndlSeconds,omitempty"`
-	StopDepthM    *float64 `json:"stopDepthM,omitempty"`
-}
-
 type diveLogEntryResponse struct {
 	ID              uuid.UUID               `json:"id"`
 	TripID          *uuid.UUID              `json:"tripId,omitempty"`
@@ -72,7 +64,7 @@ type diveLogEntryResponse struct {
 	Latitude        *float64                `json:"latitude,omitempty"`
 	Longitude       *float64                `json:"longitude,omitempty"`
 	Notes           *string                 `json:"notes,omitempty"`
-	ProfileSamples  []profileSampleResponse `json:"profileSamples,omitempty"`
+	ProfileSamples  []divelog.ProfileSample `json:"profileSamples,omitempty"`
 	CreatedAt       time.Time               `json:"createdAt"`
 	Gases           []divelog.Gas           `json:"gases,omitempty"`
 
@@ -106,15 +98,11 @@ func toDiveLogEntryResponse(e divelog.Entry) diveLogEntryResponse {
 	if e.TripID.Valid {
 		tripID = &e.TripID.UUID
 	}
-	samples := make([]profileSampleResponse, len(e.ProfileSamples))
-	for i, s := range e.ProfileSamples {
-		samples[i] = profileSampleResponse{OffsetSeconds: s.OffsetSeconds, DepthM: s.DepthM, TemperatureC: s.TemperatureC, NDLSeconds: s.NDLSeconds, StopDepthM: s.StopDepthM}
-	}
 	return diveLogEntryResponse{
 		ID: e.ID, TripID: tripID, Source: string(e.Source), DivedAt: e.DivedAt,
 		MaxDepthM: e.MaxDepthM, AvgDepthM: e.AvgDepthM, DurationMinutes: e.DurationMinutes, MinTemperatureC: e.MinTemperatureC,
 		Country: e.Country, SiteName: e.SiteName, Latitude: e.Latitude, Longitude: e.Longitude, Notes: e.Notes,
-		ProfileSamples: samples, CreatedAt: e.CreatedAt, Gases: e.Gases, UTCOffsetMinutes: e.UTCOffsetMinutes,
+		ProfileSamples: e.ProfileSamples, CreatedAt: e.CreatedAt, Gases: e.Gases, UTCOffsetMinutes: e.UTCOffsetMinutes,
 		PhotoURL: e.PhotoURL, Buddies: e.Buddies, ComputerDiveID: e.ComputerDiveID,
 		GroupID: nullUUIDPtr(e.GroupID), SharedByUserID: nullUUIDPtr(e.SharedByUserID),
 	}

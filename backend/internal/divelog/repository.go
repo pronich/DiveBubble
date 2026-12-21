@@ -165,6 +165,16 @@ func (r *Repository) Update(ctx context.Context, id uuid.UUID, e Entry) (Entry, 
 }
 
 // AddChart puts a file's chart and measurements on a chartless dive, keeping the diver's own site, notes and buddies.
+// ReplaceSamples swaps the stored chart for a fuller read of the same one.
+func (r *Repository) ReplaceSamples(ctx context.Context, id uuid.UUID, samples []ProfileSample) error {
+	samplesJSON, err := nullableJSON(samples)
+	if err != nil {
+		return err
+	}
+	_, err = r.DB.ExecContext(ctx, `UPDATE dive_log_entries SET profile_samples = $2 WHERE id = $1`, id, samplesJSON)
+	return err
+}
+
 func (r *Repository) AddChart(ctx context.Context, id uuid.UUID, e Entry) (bool, error) {
 	samplesJSON, err := nullableJSON(e.ProfileSamples)
 	if err != nil {

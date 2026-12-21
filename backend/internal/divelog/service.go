@@ -203,8 +203,11 @@ type ImportResult struct {
 
 // addChart completes a dive the log has without a chart. The time moves to the computer's, in the zone the log knew.
 func (s *Service) addChart(ctx context.Context, existing DiveShape, e Entry) (bool, error) {
-	if existing.HasChart || len(e.ProfileSamples) == 0 {
+	if len(e.ProfileSamples) == 0 {
 		return false, nil
+	}
+	if existing.HasChart {
+		return s.refreshChart(ctx, existing.ID, e.ProfileSamples)
 	}
 	start := wallClock(e)
 	if (e.UTCOffsetMinutes == nil || *e.UTCOffsetMinutes == 0) && existing.UTCOffsetMinutes != nil {
@@ -212,6 +215,43 @@ func (s *Service) addChart(ctx context.Context, existing DiveShape, e Entry) (bo
 		e.DivedAt = start.Add(-time.Duration(*existing.UTCOffsetMinutes) * time.Minute)
 	}
 	return s.Repo.AddChart(ctx, existing.ID, e)
+}
+
+// refreshChart takes a newer read of the very same chart when it carries computer values the stored one lacks (a dive imported before CNS and GF99 were kept).
+func (s *Service) refreshChart(ctx context.Context, id uuid.UUID, samples []ProfileSample) (bool, error) {
+	old, err := s.Repo.GetByID(ctx, id)
+	if err != nil {
+		return false, err
+	}
+	if !sameRecording(old.ProfileSamples, samples) || computerValues(samples) <= computerValues(old.ProfileSamples) {
+		return false, nil
+	}
+	return true, s.Repo.ReplaceSamples(ctx, id, samples)
+}
+
+// sameRecording: one computer's chart read twice, not a second computer on the same dive.
+func sameRecording(a, b []ProfileSample) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i].OffsetSeconds != b[i].OffsetSeconds || math.Abs(a[i].DepthM-b[i].DepthM) > 0.15 {
+			return false
+		}
+	}
+	return true
+}
+
+func computerValues(samples []ProfileSample) int {
+	n := 0
+	for _, s := range samples {
+		for _, set := range []bool{s.CNSPercent != nil, s.PPO2 != nil, s.GF99 != nil, s.N2LoadPercent != nil} {
+			if set {
+				n++
+			}
+		}
+	}
+	return n
 }
 
 // wallClock is the dive's start as the diver's watch showed it.

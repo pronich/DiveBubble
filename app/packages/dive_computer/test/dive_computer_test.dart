@@ -46,6 +46,9 @@ void main() {
     expect(first.samples[1].ndl, greaterThan(0));
     expect(dives[1].samples.any((s) => s.stop == 3 && s.ndl == null), isTrue);
     expect(dives[1].gases, [(o2: 21, he: 0)]);
+    expect((first.samples.first.cns, first.samples.first.gf99), (0, null));
+    expect(first.samples.last.cns, greaterThan(0));
+    expect(first.samples.last.gf99, greaterThan(50));
   });
 
   test('stops at the newest dive already loaded from this very computer', () async {

@@ -29,6 +29,10 @@ final class _Sample extends Struct {
   external int tts;
   @Int32()
   external int gas;
+  @Int32()
+  external int cns;
+  @Int32()
+  external int gf99;
 }
 
 final class _Dive extends Struct {
@@ -299,6 +303,8 @@ ComputerDive parseDive(String id, int model, Uint8List raw) {
             // Deco type 0 is NDL and 2 a deco stop; the first point's 0 min is not worked out yet.
             ndl: s.decoType == 0 && !(i == 0 && s.decoTime == 0) ? s.decoTime : null,
             stop: s.decoType == 2 ? s.decoDepth : null,
+            cns: s.cns >= 0 ? s.cns : null,
+            gf99: s.gf99 >= 0 ? s.gf99 : null,
           ),
       ],
     );

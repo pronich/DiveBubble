@@ -476,7 +476,7 @@ static void on_sample(dc_sample_type_t type, const dc_sample_value_t *value, voi
 			state->capacity = capacity;
 		}
 		dp_sample *sample = &dive->samples[dive->sample_count++];
-		*sample = (dp_sample){ value->time / 1000.0, NAN, NAN, NAN, -1, -1, -1, state->gas };
+		*sample = (dp_sample){ value->time / 1000.0, NAN, NAN, NAN, -1, -1, -1, state->gas, -1, -1 };
 		return;
 	}
 	if (!dive->sample_count) return;
@@ -485,6 +485,7 @@ static void on_sample(dc_sample_type_t type, const dc_sample_value_t *value, voi
 	case DC_SAMPLE_DEPTH: sample->depth = value->depth; break;
 	case DC_SAMPLE_TEMPERATURE: sample->temperature = value->temperature; break;
 	case DC_SAMPLE_GASMIX: sample->gas = state->gas = (int)value->gasmix; break;
+	case DC_SAMPLE_CNS: sample->cns = (int32_t)lround(value->cns * 100); break;
 	case DC_SAMPLE_DECO:
 		sample->deco_type = (int32_t)value->deco.type;
 		sample->deco_depth = value->deco.depth;
@@ -492,6 +493,26 @@ static void on_sample(dc_sample_type_t type, const dc_sample_value_t *value, voi
 		sample->tts = (int32_t)value->deco.tts;
 		break;
 	default: break;
+	}
+}
+
+// GF99 sits in Shearwater's own sample records (PNF, 32 bytes, type 0x01, byte 25), one per DC_SAMPLE_TIME.
+static void read_gf99(dp_dive *dive, const uint8_t *data, int32_t size)
+{
+	if (size < 32 || (data[0] == 0xFF && data[1] == 0xFF)) return;
+	int32_t records = 0;
+	for (int32_t off = 0; off + 32 <= size; off += 32) {
+		// Freedive and Avelo records don't map one to one onto samples.
+		if (data[off] == 0x02 || data[off] == 0x03) return;
+		if (data[off] == 0x01) records++;
+	}
+	if (records != dive->sample_count) return;
+	int32_t i = 0;
+	for (int32_t off = 0; off + 32 <= size; off += 32) {
+		if (data[off] != 0x01) continue;
+		uint8_t gf = data[off + 25];
+		// 255 while tissues are still loading.
+		dive->samples[i++].gf99 = gf == 0xFF ? -1 : gf;
 	}
 }
 
@@ -538,6 +559,7 @@ dp_dive *dp_parse(uint32_t model, const uint8_t *data, int32_t size)
 		sample_state state = { .dive = dive, .gas = -1 };
 		status = dc_parser_samples_foreach(parser, on_sample, &state);
 		if (state.failed) status = DC_STATUS_NOMEMORY;
+		if (status == DC_STATUS_SUCCESS && dc_descriptor_get_type(descriptor) == DC_FAMILY_SHEARWATER_PETREL) read_gf99(dive, data, size);
 	}
 	if (parser) dc_parser_destroy(parser);
 	if (descriptor) dc_descriptor_free(descriptor);

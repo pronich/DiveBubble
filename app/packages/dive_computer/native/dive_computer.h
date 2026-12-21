@@ -21,6 +21,8 @@ typedef struct {
 	double time, depth, temperature;
 	double deco_depth;
 	int32_t deco_type, deco_time, tts, gas;
+	// -1 when the computer gave none: CNS in %, GF99 in % (Shearwater writes it, libdivecomputer skips it).
+	int32_t cns, gf99;
 } dp_sample;
 
 typedef struct {

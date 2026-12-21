@@ -12,7 +12,15 @@ typedef ComputerInfo = ({int model, int firmware, int serial});
 typedef ComputerGas = ({int o2, int he});
 
 class ComputerSample {
-  const ComputerSample({required this.seconds, required this.depth, this.temperature, this.ndl, this.stop});
+  const ComputerSample({
+    required this.seconds,
+    required this.depth,
+    this.temperature,
+    this.ndl,
+    this.stop,
+    this.cns,
+    this.gf99,
+  });
 
   final int seconds;
   final double depth;
@@ -23,6 +31,12 @@ class ComputerSample {
 
   /// Depth of the next mandatory stop in metres.
   final double? stop;
+
+  /// Oxygen toxicity in %, when the computer writes it.
+  final int? cns;
+
+  /// Shearwater's GF99 in %; null while tissues are still loading.
+  final int? gf99;
 }
 
 class ComputerDive {
