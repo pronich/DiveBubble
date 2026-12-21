@@ -88,6 +88,18 @@ void main() {
     expect(painter().grid, isFalse);
   });
 
+  testWidgets('a fast ascent is red', (tester) async {
+    await tester.pumpWidget(
+      host([for (var i = 0; i <= 20; i++) DiveProfileSample(offsetSeconds: i * 10, depthM: 30 - i * 2.0)]),
+    );
+    await tester.pumpAndSettle();
+    final gesture = await tester.startGesture(tester.getRect(_plot()).center);
+    await gesture.moveBy(const Offset(40, 0));
+    await tester.pump();
+    expect(tester.widget<Text>(find.text('↑')).style!.color, ChartPalette.of(ThemeData()).deco);
+    await gesture.up();
+  });
+
   test('partial pressures come from the computer, or from the one gas breathed', () {
     final samples = [
       const DiveProfileSample(offsetSeconds: 0, depthM: 0),

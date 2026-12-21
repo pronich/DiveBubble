@@ -273,7 +273,9 @@ class ChartReadout extends StatelessWidget {
         ),
     ];
     // The rate's arrow, number and unit each keep their place: "- 0", "↑ 1", "↓ 12".
-    final muted = style.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = style.copyWith(
+      color: rate > fastAscentMetersPerMinute ? palette.deco : theme.colorScheme.onSurfaceVariant,
+    );
     final [before, after] = l10n.metersPerMinute('\u0000').split('\u0000');
     children.insert(
       2,
