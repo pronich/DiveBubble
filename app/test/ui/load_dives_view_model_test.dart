@@ -131,7 +131,7 @@ void main() {
     expect((again.inLog.length, again.picked.length, again.readCount), (3, 0, 0));
   });
 
-  test('a chart loaded before 2.1 can be read again, and only once', () async {
+  test('a chart loaded before 2.1 is ticked to read again, and only once', () async {
     beforeChartVersions = true;
     await load();
     await log.sync();
@@ -140,18 +140,21 @@ void main() {
 
     final oldest = log.entries.last.id;
     sent.clear();
-    final again = await load(pick: (l) => l.togglePick(l.listed.last.id));
-    expect((again.inLog.length, again.outdated.length, again.readCount, again.addedIds.length), (0, 3, 1, 0));
+    originals.clear();
+    late Set<String> ticked;
+    final again = await load(pick: (l) => ticked = {...l.picked});
+    expect(ticked, hasLength(3));
+    expect((again.inLog.length, again.outdated.length, again.readCount, again.addedIds.length), (0, 3, 3, 0));
     final refreshed = log.entries.singleWhere((e) => e.id == oldest);
     expect((refreshed.chartVersion, refreshed.profileSamples.first.cnsPercent), (currentChartVersion, 0));
     expect(log.entries, hasLength(3));
 
     await log.sync();
-    expect((sent.single['id'], sent.single['chartVersion'], (sent.single['profileSamples'] as List).isNotEmpty), (oldest, 2, true));
-    expect(originals.last.$1, oldest);
+    expect(sent.every((b) => b['chartVersion'] == 2 && (b['profileSamples'] as List).isNotEmpty), isTrue);
+    expect({for (final (id, _) in originals) id}, {for (final e in log.entries) e.id});
 
     final last = await load();
-    expect((last.inLog.length, last.outdated.length, last.picked.length), (1, 2, 0));
+    expect((last.inLog.length, last.outdated.length, last.picked.length), (3, 0, 0));
   });
 
   test('reads only the dives picked, and next time ticks only newer ones', () async {
