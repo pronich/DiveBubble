@@ -2,7 +2,7 @@ import { BubbleBackground } from "@/components/BubbleBackground";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { LegalSection } from "@/components/LegalSection";
-import { COMPANY, LEGAL_EFFECTIVE_DATE, SUPPORT_EMAIL } from "@/lib/constants";
+import { COMPANY, PRIVACY_EFFECTIVE_DATE, SUPPORT_EMAIL } from "@/lib/constants";
 
 export default function PrivacyPage() {
   return (
@@ -15,7 +15,7 @@ export default function PrivacyPage() {
             Legal
           </span>
           <h1 className="mt-6 font-serif text-5xl font-semibold">Privacy Policy</h1>
-          <p className="mt-4 text-white/60">Effective date: {LEGAL_EFFECTIVE_DATE}</p>
+          <p className="mt-4 text-white/60">Effective date: {PRIVACY_EFFECTIVE_DATE}</p>
 
           <div className="mt-10 space-y-8 rounded-2xl bg-white p-8 text-brand-blue sm:p-10">
             <LegalSection
@@ -80,11 +80,12 @@ export default function PrivacyPage() {
                     "the gases you used",
                     "the dive computer's model and its own identifier for the dive, so the same dive is not stored twice",
                     "a photo, your buddies' names and your notes",
+                    "the original data your dive computer gave for each dive, and the files you import",
                   ],
                 },
                 { text: "Dive computers and imported files" },
                 {
-                  text: "Dives loaded over Bluetooth are read on your phone and saved to your log. We do not send them to the computer's manufacturer. Files you import (for example from Garmin Connect, Shearwater Cloud or UDDF) are sent to our servers to be read and saved to your log.",
+                  text: "Dives loaded over Bluetooth are read on your phone and saved to your log. Files you import (for example from Garmin Connect, Shearwater Cloud or UDDF) are sent to our servers to be read and saved to your log. We also keep a private copy of the original data: what your dive computer gave for each dive, and each file you import. This lets us read your dives again when DiveBubble learns to show more of their data, without asking you to load them again. These copies are never shown to other people, and we do not send them to the computer's manufacturer.",
                 },
                 {
                   text: "If you tell us which dive computer you have, we store the model name, linked to your account if you are signed in, to decide which computers to support next.",
@@ -175,7 +176,7 @@ export default function PrivacyPage() {
                 { text: "We use a small number of providers to run DiveBubble:" },
                 {
                   items: [
-                    "DigitalOcean: hosting, database and photo storage in the EU",
+                    "DigitalOcean: hosting, database, and storage of photos and original dive data in the EU",
                     "Cloudflare: DNS, network delivery and security",
                     "Vercel: hosting for divebubble.io, including shared dive and profile pages",
                     "Google: Google Sign-In, Firebase Cloud Messaging (push notifications) and Google Fonts (the app downloads its fonts from Google's servers)",
@@ -205,10 +206,10 @@ export default function PrivacyPage() {
               title="8. Data retention and account deletion"
               paragraphs={[
                 {
-                  text: "We keep your dive log and profile for as long as you have an account. You can delete individual dives in the app at any time.",
+                  text: "We keep your dive log and profile for as long as you have an account. You can delete individual dives in the app at any time. When you delete a dive, we also delete its original data. An imported file is deleted once none of its dives remain in your log.",
                 },
                 {
-                  text: `You can delete your account in the app (Profile → Settings → Delete account) or by emailing ${SUPPORT_EMAIL}. When your account is deleted, we permanently delete your profile, dive log, buddy list, buddy requests, certifications, push tokens and sign-in sessions, and your name is replaced with “Deleted user” wherever other people can still see shared history. Dives your buddies saved in their own logs stay in their logs.`,
+                  text: `You can delete your account in the app (Profile → Settings → Delete account) or by emailing ${SUPPORT_EMAIL}. When your account is deleted, we permanently delete your profile, dive log, original dive data and imported files, buddy list, buddy requests, certifications, push tokens and sign-in sessions, and your name is replaced with “Deleted user” wherever other people can still see shared history. Dives your buddies saved in their own logs stay in their logs.`,
                 },
                 {
                   text: "Residual copies may remain in system backups until those backups are overwritten. Deleting the app from your phone does not delete your account.",

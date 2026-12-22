@@ -27,10 +27,11 @@ func (r *Repository) IsOwner(ctx context.Context, userID uuid.UUID) (bool, error
 }
 
 // DeleteAccount anonymizes the user instead of deleting the row so every FK referencing them stays valid, hard-deletes only auth and private data, cancels their individual trips, and runs it all in one transaction; it knowingly leaves a dive center ownerless if this removes the user's last owner row, since there's no ownership-transfer flow yet.
-func (r *Repository) DeleteAccount(ctx context.Context, userID uuid.UUID) error {
+// It returns the storage keys of the diver's dive originals, for the caller to remove once the rows are gone.
+func (r *Repository) DeleteAccount(ctx context.Context, userID uuid.UUID) ([]string, error) {
 	tx, err := r.DB.BeginTx(ctx, nil)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer func() { _ = tx.Rollback() }()
 
@@ -53,51 +54,73 @@ func (r *Repository) DeleteAccount(ctx context.Context, userID uuid.UUID) error 
 			deleted_at = now()
 		WHERE id = $1
 	`, userID); err != nil {
-		return err
+		return nil, err
 	}
 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM specialty_certifications WHERE user_id = $1`, userID); err != nil {
-		return err
+		return nil, err
 	}
 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM gear_ownership WHERE user_id = $1`, userID); err != nil {
-		return err
+		return nil, err
 	}
 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM dive_log_entries WHERE user_id = $1`, userID); err != nil {
-		return err
+		return nil, err
+	}
+
+	keys, err := deleteOriginals(ctx, tx, userID)
+	if err != nil {
+		return nil, err
 	}
 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM dive_buddies WHERE user_id = $1 OR buddy_id = $1`, userID); err != nil {
-		return err
+		return nil, err
 	}
 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM dive_proposals WHERE to_user_id = $1`, userID); err != nil {
-		return err
+		return nil, err
 	}
 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM push_tokens WHERE user_id = $1`, userID); err != nil {
-		return err
+		return nil, err
 	}
 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM dive_center_members WHERE user_id = $1`, userID); err != nil {
-		return err
+		return nil, err
 	}
 
 	if _, err := tx.ExecContext(ctx, `
 		UPDATE trips SET booking_status = 'cancelled'
 		WHERE creator_user_id = $1 AND dive_center_id IS NULL AND booking_status != 'cancelled'
 	`, userID); err != nil {
-		return err
+		return nil, err
 	}
 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM auth_sessions WHERE user_id = $1`, userID); err != nil {
-		return err
+		return nil, err
 	}
 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM auth_identities WHERE user_id = $1`, userID); err != nil {
-		return err
+		return nil, err
 	}
 
-	return tx.Commit()
+	return keys, tx.Commit()
+}
+
+func deleteOriginals(ctx context.Context, tx *sql.Tx, userID uuid.UUID) ([]string, error) {
+	rows, err := tx.QueryContext(ctx, `DELETE FROM dive_originals WHERE user_id = $1 RETURNING object_key`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var keys []string
+	for rows.Next() {
+		var key string
+		if err := rows.Scan(&key); err != nil {
+			return nil, err
+		}
+		keys = append(keys, key)
+	}
+	return keys, rows.Err()
 }

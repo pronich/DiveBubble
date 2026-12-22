@@ -5,3 +5,4 @@ uploads
 **/*.log
 **/*.pid
 .DS_Store
+originals

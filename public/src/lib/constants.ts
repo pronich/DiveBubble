@@ -13,5 +13,7 @@ export const COMPANY = {
   website: "divebubble.io",
 };
 
-// Effective date of the current Privacy Policy and Terms; set to the day this version goes live.
+// Effective date of the current Terms (and Privacy Policy until it changed on its own); set to the day a version goes live.
 export const LEGAL_EFFECTIVE_DATE = "19 December 2026";
+// Privacy changed on its own when dive originals started being kept.
+export const PRIVACY_EFFECTIVE_DATE = "22 December 2026";

@@ -7,6 +7,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"strconv"
 	"time"
 
 	"divebubble_be/internal/auth"
@@ -33,6 +34,7 @@ func registerDiveLogRoutes(mux *http.ServeMux, svc *divelog.Service, uploadSvc *
 	mux.HandleFunc("DELETE /divelog/{id}", withAuth(authIssuer, handleDeleteDiveLogEntry(svc)))
 	mux.HandleFunc("POST /divelog/{id}/photo", withAuth(authIssuer, handleUploadDiveLogPhoto(svc, uploadSvc)))
 	mux.HandleFunc("DELETE /divelog/{id}/photo", withAuth(authIssuer, handleDeleteDiveLogPhoto(svc)))
+	mux.HandleFunc("PUT /divelog/{id}/original", withAuth(authIssuer, handlePutDiveOriginal(svc)))
 }
 
 func writeDiveLogError(w http.ResponseWriter, err error) {
@@ -386,6 +388,32 @@ func handleDeleteDiveLogPhoto(svc *divelog.Service) func(http.ResponseWriter, *h
 			return
 		}
 		writeJSON(w, http.StatusOK, entryReply(r.Context(), svc, userID, e))
+	}
+}
+
+// handlePutDiveOriginal takes the bytes a computer gave for this dive, as ?format=shearwater&model=N.
+func handlePutDiveOriginal(svc *divelog.Service) func(http.ResponseWriter, *http.Request, uuid.UUID) {
+	return func(w http.ResponseWriter, r *http.Request, userID uuid.UUID) {
+		id, err := uuid.Parse(r.PathValue("id"))
+		model, modelErr := strconv.Atoi(r.URL.Query().Get("model"))
+		if err != nil || modelErr != nil {
+			writeError(w, http.StatusBadRequest, ErrCodeGeneric)
+			return
+		}
+		data, err := io.ReadAll(io.LimitReader(r.Body, divelog.MaxComputerOriginalSize+1))
+		if err != nil {
+			writeError(w, http.StatusBadRequest, ErrCodeGeneric)
+			return
+		}
+		err = svc.SetComputerOriginal(r.Context(), id, userID, r.URL.Query().Get("format"), model, data)
+		switch {
+		case err == nil:
+			w.WriteHeader(http.StatusNoContent)
+		case errors.Is(err, divelog.ErrInvalidArgument):
+			writeError(w, http.StatusBadRequest, ErrCodeGeneric)
+		default:
+			writeDiveLogError(w, err)
+		}
 	}
 }
 

@@ -18,12 +18,12 @@ func parseImportFile(data []byte) ([]Entry, error) {
 	if inner, ok := unzipDiveFile(data); ok {
 		data = inner
 	}
-	switch {
-	case looksLikeFIT(data):
+	switch sniffFormat(data) {
+	case "fit":
 		return parseFIT(data)
-	case bytes.HasPrefix(data, sqliteMagic):
+	case "sqlite":
 		return parseSQLite(data)
-	case looksLikeXML(data):
+	case "uddf":
 		dives, err := ParseUDDF(data)
 		if err != nil {
 			return nil, err
@@ -33,10 +33,33 @@ func parseImportFile(data []byte) ([]Entry, error) {
 			entries[i] = d.ToEntry()
 		}
 		return entries, nil
-	case looksLikeCSV(data):
+	case "csv":
 		return ParseCSV(data)
 	default:
 		return nil, ErrUnrecognizedFormat
+	}
+}
+
+// fileFormat names what an imported file holds, looking inside a ZIP.
+func fileFormat(data []byte) string {
+	if inner, ok := unzipDiveFile(data); ok {
+		return sniffFormat(inner)
+	}
+	return sniffFormat(data)
+}
+
+func sniffFormat(data []byte) string {
+	switch {
+	case looksLikeFIT(data):
+		return "fit"
+	case bytes.HasPrefix(data, sqliteMagic):
+		return "sqlite"
+	case looksLikeXML(data):
+		return "uddf"
+	case looksLikeCSV(data):
+		return "csv"
+	default:
+		return ""
 	}
 }
 

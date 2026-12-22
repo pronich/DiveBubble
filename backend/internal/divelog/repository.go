@@ -273,3 +273,68 @@ func (r *Repository) Delete(ctx context.Context, id uuid.UUID) error {
 	_, err := r.DB.ExecContext(ctx, `DELETE FROM dive_log_entries WHERE id = $1`, id)
 	return err
 }
+
+func (r *Repository) OriginalByHash(ctx context.Context, userID uuid.UUID, hash string) (uuid.UUID, error) {
+	var id uuid.UUID
+	err := r.DB.QueryRowContext(ctx, `SELECT id FROM dive_originals WHERE user_id = $1 AND sha256 = $2`, userID, hash).Scan(&id)
+	return id, err
+}
+
+func (r *Repository) CreateOriginal(ctx context.Context, id, userID uuid.UUID, kind, format string, model *int, key string, size int, hash string) error {
+	_, err := r.DB.ExecContext(ctx, `
+		INSERT INTO dive_originals (id, user_id, kind, format, model, object_key, size_bytes, sha256)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+	`, id, userID, kind, format, model, key, size, hash)
+	return err
+}
+
+// LinkOriginal points a dive at its original and returns the one it pointed at before; onlyIfEmpty keeps an existing link.
+func (r *Repository) LinkOriginal(ctx context.Context, entryID, originalID uuid.UUID, onlyIfEmpty bool) (uuid.NullUUID, error) {
+	var previous uuid.NullUUID
+	err := r.DB.QueryRowContext(ctx, `
+		UPDATE dive_log_entries e SET original_id = CASE WHEN $3::boolean AND old.original_id IS NOT NULL THEN old.original_id ELSE $2 END
+		FROM (SELECT original_id FROM dive_log_entries WHERE id = $1 FOR UPDATE) old
+		WHERE e.id = $1
+		RETURNING old.original_id
+	`, entryID, originalID, onlyIfEmpty).Scan(&previous)
+	if errors.Is(err, sql.ErrNoRows) {
+		return uuid.NullUUID{}, ErrNotFound
+	}
+	return previous, err
+}
+
+// OriginalOf is the original a dive points at, if any.
+func (r *Repository) OriginalOf(ctx context.Context, entryID uuid.UUID) (uuid.NullUUID, error) {
+	var id uuid.NullUUID
+	err := r.DB.QueryRowContext(ctx, `SELECT original_id FROM dive_log_entries WHERE id = $1`, entryID).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return uuid.NullUUID{}, nil
+	}
+	return id, err
+}
+
+// DeleteUnusedOriginals deletes those of ids no dive points to and returns their storage keys.
+func (r *Repository) DeleteUnusedOriginals(ctx context.Context, ids []uuid.UUID) ([]string, error) {
+	list := make([]string, len(ids))
+	for i, id := range ids {
+		list[i] = id.String()
+	}
+	rows, err := r.DB.QueryContext(ctx, `
+		DELETE FROM dive_originals o
+		WHERE o.id = ANY($1::uuid[]) AND NOT EXISTS (SELECT 1 FROM dive_log_entries e WHERE e.original_id = o.id)
+		RETURNING o.object_key
+	`, list)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var keys []string
+	for rows.Next() {
+		var key string
+		if err := rows.Scan(&key); err != nil {
+			return nil, err
+		}
+		keys = append(keys, key)
+	}
+	return keys, rows.Err()
+}
