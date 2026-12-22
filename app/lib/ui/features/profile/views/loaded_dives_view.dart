@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../domain/dive_suggestions.dart';
 import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/widgets/hide_keyboard_button.dart';
 import '../../../core/formatting/date_format.dart';
 import '../../../core/widgets/pick_image.dart';
 import '../view_models/profile_view_model.dart';
@@ -112,6 +113,7 @@ class _LoadedDivesViewState extends State<LoadedDivesView> {
             },
           ),
         ),
+        floatingActionButton: const HideKeyboardButton(),
         bottomNavigationBar: BottomButton(label: l10n.done, onPressed: _isSaving ? null : _done),
       ),
     );

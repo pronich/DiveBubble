@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../domain/dive_log_stats.dart';
+import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/widgets/empty_state_view.dart';
 import '../../../../domain/entities/dive_buddies.dart';
@@ -11,34 +12,64 @@ import '../view_models/profile_view_model.dart';
 import 'buddy_chip.dart';
 import 'certifications_page.dart';
 import 'dive_log_actions.dart';
-import 'dive_log_list_page.dart';
 import 'dive_log_row.dart';
 
-/// The app's first tab: totals, quick actions and the latest dives.
-class DiveLogHomePage extends StatelessWidget {
-  const DiveLogHomePage({
-    super.key,
-    required this.viewModel,
-  });
-
-  static const _recentCount = 5;
+/// The app's first tab: totals, quick actions and every dive by month; long-press picks several to delete.
+class DiveLogHomePage extends StatefulWidget {
+  const DiveLogHomePage({super.key, required this.viewModel});
 
   final ProfileViewModel viewModel;
+
+  @override
+  State<DiveLogHomePage> createState() => _DiveLogHomePageState();
+}
+
+class _DiveLogHomePageState extends State<DiveLogHomePage> {
+  bool _multiSelect = false;
+  final Set<String> _selectedIds = {};
+
+  ProfileViewModel get viewModel => widget.viewModel;
+
+  void _enterMultiSelect(String id) => setState(() {
+    _multiSelect = true;
+    _selectedIds.add(id);
+  });
+
+  void _toggleSelection(String id) => setState(() {
+    if (!_selectedIds.remove(id)) _selectedIds.add(id);
+    if (_selectedIds.isEmpty) _multiSelect = false;
+  });
+
+  void _exitMultiSelect() => setState(() {
+    _multiSelect = false;
+    _selectedIds.clear();
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        elevation: 0,
-        centerTitle: false,
-        toolbarHeight: 64,
-        title: Text(
-          l10n.diveLogTabTitle,
-          style: theme.textTheme.titleLarge?.copyWith(fontSize: 28, fontWeight: FontWeight.w700),
-        ),
-      ),
+      appBar: _multiSelect
+          ? AppBar(
+              leading: IconButton(icon: const Icon(Icons.close), onPressed: _exitMultiSelect),
+              title: Text(l10n.selectedCountLabel(_selectedIds.length)),
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: _selectedIds.isEmpty ? null : _confirmDeleteSelected,
+                ),
+              ],
+            )
+          : AppBar(
+              elevation: 0,
+              centerTitle: false,
+              toolbarHeight: 64,
+              title: Text(
+                l10n.diveLogTabTitle,
+                style: theme.textTheme.titleLarge?.copyWith(fontSize: 28, fontWeight: FontWeight.w700),
+              ),
+            ),
       body: ListenableBuilder(listenable: viewModel, builder: (context, _) => _body(context, l10n, theme)),
     );
   }
@@ -60,121 +91,207 @@ class DiveLogHomePage extends StatelessWidget {
       );
     }
 
-    final dives = signedIn || guest ? viewModel.diveLog : const [];
+    final dives = signedIn || guest ? viewModel.diveLog : const <DiveLogEntry>[];
     final total = signedIn || guest ? viewModel.totalDiveCount : 0;
     return RefreshIndicator(
       onRefresh: () async {
         if (signedIn) await viewModel.load();
       },
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          if (signedIn && viewModel.isOffline) _OfflineNotice(text: l10n.offlineNotice),
-          if (guest && dives.isNotEmpty)
-            _OfflineNotice(
-              icon: Icons.smartphone_outlined,
-              text: l10n.storedOnThisPhoneNotice,
-              actionLabel: l10n.signIn,
-              onAction: () => viewModel.ensureAccount(l10n.signInToKeepReason),
-            ),
-          if (total > 0)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _StatsCard(
-                total: total,
-                stats: DiveLogStats.from(viewModel.diveLog),
-                onCards: signedIn ? () => openCertifications(context, viewModel) : null,
-              ),
-            ),
+      child: _list(dives, [
+        if (signedIn && viewModel.isOffline) _OfflineNotice(text: l10n.offlineNotice),
+        if (guest && dives.isNotEmpty)
+          _OfflineNotice(
+            icon: Icons.smartphone_outlined,
+            text: l10n.storedOnThisPhoneNotice,
+            actionLabel: l10n.signIn,
+            onAction: () => viewModel.ensureAccount(l10n.signInToKeepReason),
+          ),
+        if (total > 0)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _QuickAction(
-                    icon: Icons.watch_outlined,
-                    label: l10n.loadDivesAction,
-                    primary: true,
-                    onTap: () => openLoadDives(context, viewModel),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _QuickAction(
-                    icon: Icons.edit_outlined,
-                    label: l10n.recordDiveAction,
-                    onTap: () => openAddDive(context, viewModel),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _QuickAction(
-                    icon: Icons.qr_code_2,
-                    label: l10n.qrAction,
-                    onTap: () => openDiveQr(context, viewModel),
-                  ),
-                ),
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _StatsCard(
+              total: total,
+              stats: DiveLogStats.from(viewModel.diveLog),
+              onCards: signedIn ? () => openCertifications(context, viewModel) : null,
             ),
           ),
-          if (signedIn) ...[
-            for (final p in viewModel.buddies?.proposals ?? const <DiveProposal>[]) _ProposalCard(viewModel: viewModel, proposal: p),
-            if (viewModel.buddies?.requests.isNotEmpty ?? false)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                child: Material(
-                  color: theme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  child: ListTile(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    leading: const Icon(Icons.person_add_alt_1_outlined),
-                    title: Text(l10n.buddyRequestsCount(viewModel.buddies!.requests.length)),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => openBuddies(context, viewModel),
-                  ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: _QuickAction(
+                  icon: Icons.watch_outlined,
+                  label: l10n.loadDivesAction,
+                  primary: true,
+                  onTap: () => openLoadDives(context, viewModel),
                 ),
               ),
-          ],
-          if (dives.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 32),
-              child: EmptyStateView(
-                icon: Icons.scuba_diving_outlined,
-                title: l10n.noDivesLoggedYet,
-                subtitle: l10n.addDiveOrImportBody,
+              const SizedBox(width: 10),
+              Expanded(
+                child: _QuickAction(
+                  icon: Icons.edit_outlined,
+                  label: l10n.recordDiveAction,
+                  onTap: () => openAddDive(context, viewModel),
+                ),
               ),
-            )
-          else ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: _QuickAction(
+                  icon: Icons.qr_code_2,
+                  label: l10n.qrAction,
+                  onTap: () => openDiveQr(context, viewModel),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (signedIn) ...[
+          for (final p in viewModel.buddies?.proposals ?? const <DiveProposal>[])
+            _ProposalCard(viewModel: viewModel, proposal: p),
+          if (viewModel.buddies?.requests.isNotEmpty ?? false)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 8, 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(l10n.recentDivesTitle, style: theme.textTheme.titleMedium?.copyWith(fontSize: 17)),
-                  ),
-                  TextButton(onPressed: () => _openAll(context), child: Text(l10n.seeAllAction)),
-                ],
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              child: Material(
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(14),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  leading: const Icon(Icons.person_add_alt_1_outlined),
+                  title: Text(l10n.buddyRequestsCount(viewModel.buddies!.requests.length)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => openBuddies(context, viewModel),
+                ),
               ),
             ),
-            for (var i = 0; i < dives.length && i < _recentCount; i++)
-              DiveLogRow(
-                key: ValueKey(dives[i].id),
-                entry: dives[i],
-                diveNumber: viewModel.diveNumberAt(i),
-                onTap: () => openDive(context, viewModel, dives[i]),
-              ),
-          ],
         ],
-      ),
+        if (dives.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 32),
+            child: EmptyStateView(
+              icon: Icons.scuba_diving_outlined,
+              title: l10n.noDivesLoggedYet,
+              subtitle: l10n.addDiveOrImportBody,
+            ),
+          ),
+      ]),
     );
   }
 
-  void _openAll(BuildContext context) => Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) =>
-          DiveLogListPage(viewModel: viewModel),
-    ),
+  /// Rows are built lazily below [top], since a log can run to hundreds of dives.
+  Widget _list(List<DiveLogEntry> dives, List<Widget> top) => ListView.builder(
+    physics: const AlwaysScrollableScrollPhysics(),
+    padding: const EdgeInsets.only(bottom: 24),
+    itemCount: top.length + dives.length,
+    itemBuilder: (context, i) => i < top.length ? top[i] : _item(context, dives, i - top.length),
   );
+
+  Widget _item(BuildContext context, List<DiveLogEntry> entries, int index) {
+    final entry = entries[index];
+    final date = entry.localTime;
+    final previous = index == 0 ? null : entries[index - 1].localTime;
+    final startsMonth = previous == null || previous.year != date.year || previous.month != date.month;
+    final theme = Theme.of(context);
+
+    Widget row = DiveLogRow(
+      entry: entry,
+      diveNumber: viewModel.diveNumberAt(index),
+      selected: _multiSelect ? _selectedIds.contains(entry.id) : null,
+      onTap: () => _multiSelect ? _toggleSelection(entry.id) : openDive(context, viewModel, entry),
+      onLongPress: _multiSelect ? null : () => _enterMultiSelect(entry.id),
+    );
+    if (!_multiSelect) {
+      row = Dismissible(
+        key: ValueKey(entry.id),
+        direction: DismissDirection.endToStart,
+        confirmDismiss: (_) => _confirmDeleteOne(context, entry),
+        background: Container(
+          color: theme.colorScheme.errorContainer,
+          alignment: Alignment.centerRight,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Icon(Icons.delete_outline, color: theme.colorScheme.onErrorContainer),
+        ),
+        child: row,
+      );
+    }
+
+    return Column(
+      key: ValueKey(entry.id),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (startsMonth)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text(
+              formatDiveMonth(date, AppLocalizations.of(context).localeName),
+              style: theme.textTheme.labelLarge?.copyWith(fontSize: 13, color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ),
+        row,
+      ],
+    );
+  }
+
+  Future<void> _confirmDeleteSelected() async {
+    final l10n = AppLocalizations.of(context);
+    final count = _selectedIds.length;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteDivesConfirmTitle(count)),
+        content: Text(l10n.cantBeUndone),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.delete, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final ids = _selectedIds.toList();
+    final deleted = await viewModel.deleteDiveLogEntries(ids);
+    if (!mounted) return;
+    _exitMultiSelect();
+    if (deleted.length < ids.length) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.couldNotDeleteDivesError(ids.length - deleted.length, viewModel.error ?? l10n.unknownError),
+          ),
+        ),
+      );
+    }
+  }
+
+  /// Confirms before deleting since a swipe is easy to trigger by accident.
+  Future<bool> _confirmDeleteOne(BuildContext context, DiveLogEntry entry) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteThisDiveTitle),
+        content: Text(l10n.cantBeUndone),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.delete, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return false;
+    final ok = await viewModel.deleteDiveLogEntry(entry.id);
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.couldNotDeleteWithError(viewModel.error ?? l10n.unknownError))));
+    }
+    return ok;
+  }
 }
 
 class _OfflineNotice extends StatelessWidget {
@@ -195,10 +312,15 @@ class _OfflineNotice extends StatelessWidget {
         spacing: 8,
         children: [
           Icon(icon, size: 18, color: color),
-          Expanded(child: Text(text, style: theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: color))),
+          Expanded(
+            child: Text(text, style: theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: color)),
+          ),
           if (actionLabel != null)
             TextButton(
-              style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8)),
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
               onPressed: onAction,
               child: Text(actionLabel!),
             ),
@@ -246,7 +368,10 @@ class _StatsCard extends StatelessWidget {
                   children: [
                     Text('$total', style: theme.textTheme.displayLarge?.copyWith(fontSize: 58, height: 1, color: ink)),
                     const SizedBox(width: 10),
-                    Text(l10n.diveWordPlural(total), style: theme.textTheme.bodyLarge?.copyWith(fontSize: 17, color: ink)),
+                    Text(
+                      l10n.diveWordPlural(total),
+                      style: theme.textTheme.bodyLarge?.copyWith(fontSize: 17, color: ink),
+                    ),
                   ],
                 ),
               ),
@@ -364,7 +489,10 @@ class _ProposalCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.buddyTaggedYou(dive.name), style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    l10n.buddyTaggedYou(dive.name),
+                    style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  ),
                   Text(
                     where,
                     style: theme.textTheme.bodySmall?.copyWith(fontSize: 13, color: theme.colorScheme.onSurfaceVariant),

@@ -1,5 +1,8 @@
 import 'entities/dive_log_entry.dart';
 
+/// Faster than this on the way up is too fast: the usual 10 m/min that computers warn at.
+const fastAscentMetersPerMinute = 10;
+
 /// Averaged over 30 s because neighbouring samples jump too much to read.
 const _windowSeconds = 30;
 

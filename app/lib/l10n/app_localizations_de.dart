@@ -1019,6 +1019,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dragToInspectHint => 'Über das Profil ziehen';
 
   @override
+  String get analyzeChartAction => 'Analyse';
+
+  @override
+  String get depthAxisLegend => 'Tiefe, m';
+
+  @override
+  String get decoStopLegend => 'Dekostopp';
+
+  @override
+  String get chartGridToggle => 'Raster';
+
+  @override
+  String get chartZoomHint =>
+      'Mit zwei Fingern zoomen und verschieben, Doppeltippen setzt zurück';
+
+  @override
   String get done => 'Fertig';
 
   @override
@@ -2425,4 +2441,35 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get whatsNewTitle => 'Neuigkeiten';
+
+  @override
+  String get whatsNewBody =>
+      'Ein neues Tauchprofil mit mehr Daten von deinem Computer. So bekommst du es für früher geladene Tauchgänge:';
+
+  @override
+  String get whatsNewLoadAgain => 'Lade die Tauchgänge von deinem Computer';
+
+  @override
+  String get whatsNewImportAgain => 'Importiere die Datei erneut';
+
+  @override
+  String get whatsNewNoDuplicates =>
+      'Deine Tauchgänge werden nicht doppelt angelegt, nur ihre Daten werden aktualisiert.';
+
+  @override
+  String diveImportUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge aktualisiert',
+      one: '$count Tauchgang aktualisiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hideKeyboard => 'Tastatur ausblenden';
 }

@@ -17,6 +17,7 @@ class LocalStore {
   Future<Directory> _directory() => _dir ??= () async {
     final dir = Directory('${(await _root()).path}/dive_log');
     await Directory('${dir.path}/photos').create(recursive: true);
+    await Directory('${dir.path}/originals').create(recursive: true);
     return dir;
   }();
 
@@ -67,6 +68,25 @@ class LocalStore {
 
   Future<void> deletePhoto(String name) async {
     final file = File('${await photosPath()}/$name');
+    if (await file.exists()) await file.delete();
+  }
+
+  /// A computer's bytes for one dive, kept until the server has them.
+  Future<void> addOriginal(String name, List<int> bytes) async {
+    if (kIsWeb) return;
+    await File('${(await _directory()).path}/originals/$name').writeAsBytes(bytes, flush: true);
+  }
+
+  /// Null when it is gone.
+  Future<List<int>?> readOriginal(String name) async {
+    if (kIsWeb) return null;
+    final file = File('${(await _directory()).path}/originals/$name');
+    return await file.exists() ? file.readAsBytes() : null;
+  }
+
+  Future<void> deleteOriginal(String name) async {
+    if (kIsWeb) return;
+    final file = File('${(await _directory()).path}/originals/$name');
     if (await file.exists()) await file.delete();
   }
 }

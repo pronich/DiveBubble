@@ -291,6 +291,11 @@
   "depthLabel": "Profondeur",
   "temperatureLabel": "Température",
   "dragToInspectHint": "Fais glisser sur le profil",
+  "analyzeChartAction": "Analyser",
+  "depthAxisLegend": "Profondeur, m",
+  "decoStopLegend": "Palier de déco",
+  "chartGridToggle": "Grille",
+  "chartZoomHint": "Pincez pour zoomer, déplacez à deux doigts, touchez deux fois pour revenir",
   "done": "Terminé",
   "searchLanguages": "Rechercher des langues",
   "languageSettingsTitle": "Langue",
@@ -654,5 +659,12 @@
   "trimixRule": "Oxygène dès 5%, hélium dès 1%, ensemble jusqu'à 100%",
   "chartsAddedCount": "{count, plural, one{{count} plongée du carnet a reçu un profil} other{{count} plongées du carnet ont reçu un profil}}",
   "blockBuddyBody": "{name} quitte tes buddies et ne peut plus t'envoyer de demandes ni te suggérer de plongées. Tu peux annuler cela dans Utilisateurs bloqués.",
-  "specialtiesCount": "{count, plural, one{{count} spécialité} other{{count} spécialités}}"
+  "specialtiesCount": "{count, plural, one{{count} spécialité} other{{count} spécialités}}",
+  "whatsNewTitle": "Nouveautés",
+  "whatsNewBody": "Un nouveau profil de plongée avec plus de données de ton ordinateur. Pour l'avoir sur les plongées chargées avant :",
+  "whatsNewLoadAgain": "Charge les plongées depuis ton ordinateur",
+  "whatsNewImportAgain": "Importe à nouveau le fichier",
+  "whatsNewNoDuplicates": "Tes plongées ne seront pas dupliquées, seules leurs données seront mises à jour.",
+  "diveImportUpdated": "{count, plural, one{{count} plongée mise à jour} other{{count} plongées mises à jour}}",
+  "hideKeyboard": "Masquer le clavier"
 }

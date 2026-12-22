@@ -1025,6 +1025,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dragToInspectHint => 'Ведите по графику';
 
   @override
+  String get analyzeChartAction => 'Анализ';
+
+  @override
+  String get depthAxisLegend => 'Глубина, м';
+
+  @override
+  String get decoStopLegend => 'Деко-стоп';
+
+  @override
+  String get chartGridToggle => 'Сетка';
+
+  @override
+  String get chartZoomHint =>
+      'Масштаб и сдвиг двумя пальцами, двойной тап сбрасывает';
+
+  @override
   String get done => 'Готово';
 
   @override
@@ -2461,4 +2477,37 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get whatsNewTitle => 'Что нового';
+
+  @override
+  String get whatsNewBody =>
+      'Новый график дайва, на нём больше данных с компьютера. Чтобы он появился у загруженных раньше дайвов:';
+
+  @override
+  String get whatsNewLoadAgain => 'Загрузите дайвы с компьютера';
+
+  @override
+  String get whatsNewImportAgain => 'Импортируйте файл ещё раз';
+
+  @override
+  String get whatsNewNoDuplicates =>
+      'Дайвы не продублируются, у них обновятся данные.';
+
+  @override
+  String diveImportUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Обновлено $count дайва',
+      many: 'Обновлено $count дайвов',
+      few: 'Обновлено $count дайва',
+      one: 'Обновлён $count дайв',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hideKeyboard => 'Скрыть клавиатуру';
 }

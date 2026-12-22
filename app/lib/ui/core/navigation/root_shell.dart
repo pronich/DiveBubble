@@ -13,6 +13,8 @@ import '../../../data/repositories/push_repository.dart';
 import '../../../data/repositories/specialty_repository.dart';
 import '../../../data/services/locale_controller.dart';
 import '../../../data/services/realtime_service.dart';
+import '../../../data/services/whats_new_store.dart';
+import '../../../domain/whats_new.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../features/buddies/dive_inbox.dart';
 import '../../features/buddies/views/shared_dive_page.dart';
@@ -22,6 +24,7 @@ import '../../features/profile/view_models/profile_view_model.dart';
 import '../auth/ensure_signed_in.dart';
 import '../../features/profile/views/dive_log_home_page.dart';
 import '../../features/profile/views/profile_view.dart';
+import '../../features/profile/views/whats_new_sheet.dart';
 
 // Explore and Bubbles are deliberately not wired in here since the dive log pivot; their code stays, and invite links, pushes and shares still open a trip directly.
 class RootShell extends StatefulWidget {
@@ -81,6 +84,7 @@ class _RootShellState extends State<RootShell> {
     widget.diveLogRepository.open();
     widget.diveInbox.addListener(_openInbox);
     _profileViewModel.addListener(_watchDiver);
+    widget.diveLogRepository.addListener(_offerWhatsNew);
     // A link that opened the app arrived before this screen existed.
     WidgetsBinding.instance.addPostFrameCallback((_) => _openInbox());
   }
@@ -89,6 +93,7 @@ class _RootShellState extends State<RootShell> {
   void dispose() {
     widget.diveInbox.removeListener(_openInbox);
     _profileViewModel.removeListener(_watchDiver);
+    widget.diveLogRepository.removeListener(_offerWhatsNew);
     unawaited(_unwatchDiver());
     super.dispose();
   }
@@ -125,6 +130,35 @@ class _RootShellState extends State<RootShell> {
     final channel = _diverChannel;
     _diverChannel = null;
     if (channel != null) await widget.realtimeService.unsubscribe(channel);
+  }
+
+  bool _offeringWhatsNew = false;
+
+  /// Once per release, and only to divers with dives the update can improve: new installs never see it.
+  Future<void> _offerWhatsNew() async {
+    final news = whatsNewFor(widget.diveLogRepository.entries);
+    if (news == null || _offeringWhatsNew || !mounted) return;
+    _offeringWhatsNew = true;
+    try {
+      if (await WhatsNewStore.isSeen() || !mounted) return;
+      // Not over another screen, such as the computer being read.
+      if (ModalRoute.of(context)?.isCurrent != true) return;
+      await WhatsNewStore.markSeen();
+      if (!mounted) return;
+      final action = await showWhatsNew(context, news);
+      if (!mounted) return;
+      setState(() => _index = 0);
+      switch (action) {
+        case WhatsNewAction.load:
+          await openLoadDives(context, _profileViewModel);
+        case WhatsNewAction.import:
+          await openImport(context, _profileViewModel);
+        case null:
+          break;
+      }
+    } finally {
+      _offeringWhatsNew = false;
+    }
   }
 
   Future<bool> _signIn(String reason) async {

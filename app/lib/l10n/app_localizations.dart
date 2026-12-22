@@ -1854,6 +1854,36 @@ abstract class AppLocalizations {
   /// **'Drag over the chart'**
   String get dragToInspectHint;
 
+  /// No description provided for @analyzeChartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze'**
+  String get analyzeChartAction;
+
+  /// No description provided for @depthAxisLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth, m'**
+  String get depthAxisLegend;
+
+  /// No description provided for @decoStopLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco stop'**
+  String get decoStopLegend;
+
+  /// No description provided for @chartGridToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get chartGridToggle;
+
+  /// No description provided for @chartZoomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch to zoom, move with two fingers, double-tap to reset'**
+  String get chartZoomHint;
+
   /// Confirm button on the language picker page.
   ///
   /// In en, this message translates to:
@@ -4037,6 +4067,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} specialty} other{{count} specialties}}'**
   String specialtiesCount(int count);
+
+  /// Title of the sheet shown once after an app update.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNewTitle;
+
+  /// Line on the what's-new sheet before the steps that bring the new chart to earlier dives.
+  ///
+  /// In en, this message translates to:
+  /// **'A new dive chart with more data from your computer. To get it for dives loaded earlier:'**
+  String get whatsNewBody;
+
+  /// What's-new step for dives loaded from a computer over Bluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Load dives from your computer'**
+  String get whatsNewLoadAgain;
+
+  /// What's-new step for dives imported from a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Import the file again'**
+  String get whatsNewImportAgain;
+
+  /// Note under the what's-new steps: loading again updates dives rather than adding copies.
+  ///
+  /// In en, this message translates to:
+  /// **'Your dives won\'t be duplicated, their data will be updated.'**
+  String get whatsNewNoDuplicates;
+
+  /// Snackbar after importing a file whose dives were all in the log and got their data updated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive updated} other{{count} dives updated}}'**
+  String diveImportUpdated(int count);
+
+  /// Tooltip of the small button above the keyboard that hides it.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide keyboard'**
+  String get hideKeyboard;
 }
 
 class _AppLocalizationsDelegate

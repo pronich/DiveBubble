@@ -1022,6 +1022,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dragToInspectHint => 'Fais glisser sur le profil';
 
   @override
+  String get analyzeChartAction => 'Analyser';
+
+  @override
+  String get depthAxisLegend => 'Profondeur, m';
+
+  @override
+  String get decoStopLegend => 'Palier de déco';
+
+  @override
+  String get chartGridToggle => 'Grille';
+
+  @override
+  String get chartZoomHint =>
+      'Pincez pour zoomer, déplacez à deux doigts, touchez deux fois pour revenir';
+
+  @override
   String get done => 'Terminé';
 
   @override
@@ -2432,4 +2448,35 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get whatsNewTitle => 'Nouveautés';
+
+  @override
+  String get whatsNewBody =>
+      'Un nouveau profil de plongée avec plus de données de ton ordinateur. Pour l\'avoir sur les plongées chargées avant :';
+
+  @override
+  String get whatsNewLoadAgain => 'Charge les plongées depuis ton ordinateur';
+
+  @override
+  String get whatsNewImportAgain => 'Importe à nouveau le fichier';
+
+  @override
+  String get whatsNewNoDuplicates =>
+      'Tes plongées ne seront pas dupliquées, seules leurs données seront mises à jour.';
+
+  @override
+  String diveImportUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées mises à jour',
+      one: '$count plongée mise à jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hideKeyboard => 'Masquer le clavier';
 }

@@ -161,6 +161,13 @@ phone's setting; dark tokens (`AppColorsDark`) come from the dive log mockups. U
   the app, `CurrentChartVersion` on the server) says what a chart keeps: a Bluetooth chart below it can be read again
   from the dive list ("Update chart"), and a file import replaces a stored chart of the same recording that has fewer
   values. Bump both when a chart keeps more.
+- **Dive originals**: what a dive was read from is kept privately in Spaces (`dive_originals`, `dive_log_entries.original_id`,
+  `upload.Vault`; locally `backend/originals/`): an imported file once per diver (by SHA-256), shared by its dives, and a
+  computer's bytes per dive (`PUT /divelog/{id}/original?format=shearwater&model=N`, queued on the phone like photos).
+  An original goes with its last dive and with the account. Files can be parsed again on the server, computer bytes on
+  the phone (`parseDive`), when the app learns to keep more.
+- **What's new**: a sheet once per release (`WhatsNewStore.release`) for divers with outdated charts only, with the steps
+  they need (load from the computer again, import the file again).
 - **Dived together (QR and buddies)**: a dive's QR is `divebubble.io/d/{entryId}#{data}` with the dive in
   the fragment, so scanning works offline; entries of one dive share a `group_id` the app makes up.
   Linking a dive (first time only) and a profile QR (`/u/{userId}`) both send a buddy request (`dive_buddies`)

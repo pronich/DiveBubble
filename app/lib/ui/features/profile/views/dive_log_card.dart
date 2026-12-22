@@ -6,7 +6,7 @@ import '../../../core/formatting/date_format.dart';
 
 const double kDiveLogCardWidth = 220;
 
-/// The full DiveLogListPage uses a plain ListTile instead, since a fixed-width card reads oddly stretched across a full vertical list.
+/// The full list on the home page uses a plain ListTile instead, since a fixed-width card reads oddly stretched across a full vertical list.
 class DiveLogCard extends StatelessWidget {
   const DiveLogCard({super.key, required this.entry, this.onTap});
 

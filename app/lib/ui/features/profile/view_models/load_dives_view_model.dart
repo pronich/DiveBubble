@@ -46,7 +46,7 @@ class LoadDivesViewModel extends ChangeNotifier {
   List<ListedDive> listed = const [];
   Set<String> inLog = const {};
 
-  /// In the log with a chart read before 2.1: not ticked, but can be read again to update it.
+  /// In the log with a chart read before 2.1: ticked, to read it again and update it.
   Set<String> outdated = const {};
   final picked = <String>{};
   Completer<List<String>?>? _choice;
@@ -173,7 +173,7 @@ class LoadDivesViewModel extends ChangeNotifier {
 
   void stopReading() => _reading?.stop();
 
-  /// Ticks the dives that are new since the last load; on the first load, all those not in the log.
+  /// Ticks the dives that are new since the last load (on the first load, all those not in the log) and those with a chart to update.
   Future<List<String>?> _choose(List<ListedDive> all, String? newestBefore) {
     listed = all;
     outdated = {
@@ -189,7 +189,8 @@ class LoadDivesViewModel extends ChangeNotifier {
       ..clear()
       ..addAll([
         for (final d in all)
-          if (!inLog.contains(d.id) && !outdated.contains(d.id) && (after == null || int.parse(d.id, radix: 16) > after))
+          if (outdated.contains(d.id) ||
+              (!inLog.contains(d.id) && (after == null || int.parse(d.id, radix: 16) > after)))
             d.id,
       ]);
     final choice = _choice = Completer();
