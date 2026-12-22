@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:dive_computer/dive_computer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
@@ -17,7 +18,16 @@ enum _Photo { unchanged, set, removed }
 
 /// What the server doesn't know yet about one dive.
 class _Pending {
-  _Pending({this.isNew = false, this.fields = false, this.profile = false, this.deleted = false, this.photo = _Photo.unchanged, this.photoFile, this.error});
+  _Pending({
+    this.isNew = false,
+    this.fields = false,
+    this.profile = false,
+    this.deleted = false,
+    this.photo = _Photo.unchanged,
+    this.photoFile,
+    this.original,
+    this.error,
+  });
 
   /// Grows with every edit, so a reply to an older version can't mark a newer one as sent.
   int revision = 0;
@@ -29,9 +39,12 @@ class _Pending {
   bool deleted;
   _Photo photo;
   String? photoFile;
+
+  /// The computer's bytes for this dive, waiting on the phone to be sent.
+  ({String file, String format, int model})? original;
   String? error;
 
-  bool get isDone => !deleted && !fields && photo == _Photo.unchanged;
+  bool get isDone => !deleted && !fields && photo == _Photo.unchanged && original == null;
 
   factory _Pending.fromJson(Map<String, dynamic> json) => _Pending(
     isNew: json['isNew'] == true,
@@ -40,6 +53,14 @@ class _Pending {
     deleted: json['deleted'] == true,
     photo: _Photo.values.asNameMap()[json['photo']] ?? _Photo.unchanged,
     photoFile: json['photoFile'] as String?,
+    original: switch (json['original']) {
+      {'file': final String file, 'format': final String format, 'model': final int model} => (
+        file: file,
+        format: format,
+        model: model,
+      ),
+      _ => null,
+    },
     error: json['error'] as String?,
   );
 
@@ -50,6 +71,7 @@ class _Pending {
     'deleted': deleted,
     'photo': photo.name,
     if (photoFile != null) 'photoFile': photoFile,
+    if (original case final o?) 'original': {'file': o.file, 'format': o.format, 'model': o.model},
     if (error != null) 'error': error,
   };
 }
@@ -139,8 +161,9 @@ class DiveLogRepository extends ChangeNotifier {
   Future<void> erase(String userId) async {
     final json = await _store.read(_file(userId));
     for (final item in (json?['dives'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>()) {
-      final file = (item['pending'] as Map<String, dynamic>?)?['photoFile'] as String?;
-      if (file != null) await _store.deletePhoto(file);
+      final pending = item['pending'] as Map<String, dynamic>?;
+      if (pending == null) continue;
+      await _dropFiles(_Pending.fromJson(pending));
     }
     if (_userId == userId) {
       _records = [];
@@ -167,22 +190,37 @@ class DiveLogRepository extends ChangeNotifier {
         existing.entry = d.refresh
             ? existing.entry.withRefreshedChart(d.dive)
             : existing.entry.withComputerDive(d.dive, d.computerDiveId);
-        _touch(existing)
+        final pending = _touch(existing)
           ..fields = true
           ..profile = true;
+        await _keepOriginal(existing.entry.id, pending, d.dive.original);
       } else {
         final id = const Uuid().v4();
-        _records.add(
-          _Record(
-            DiveLogEntry.fromComputer(d.dive, id: id, computerDiveId: d.computerDiveId),
-            _Pending(isNew: true, fields: true, profile: true),
-          ),
-        );
+        final pending = _Pending(isNew: true, fields: true, profile: true);
+        await _keepOriginal(id, pending, d.dive.original);
+        _records.add(_Record(DiveLogEntry.fromComputer(d.dive, id: id, computerDiveId: d.computerDiveId), pending));
         added.add(id);
       }
     }
     await _changed();
     return added;
+  }
+
+  Future<void> _keepOriginal(String id, _Pending pending, ComputerOriginal? original) async {
+    if (original == null || kIsWeb) return;
+    final previous = pending.original?.file;
+    final name = '$id-${DateTime.now().millisecondsSinceEpoch}';
+    await _store.addOriginal(name, original.bytes);
+    pending.original = (file: name, format: original.format, model: original.model);
+    if (previous != null) await _store.deleteOriginal(previous);
+  }
+
+  /// Removes what a dive kept on the phone while waiting to be sent.
+  Future<void> _dropFiles(_Pending? pending) async {
+    final photo = pending?.photoFile;
+    if (photo != null) await _store.deletePhoto(photo);
+    final original = pending?.original?.file;
+    if (original != null) await _store.deleteOriginal(original);
   }
 
   /// [photoPath] replaces the photo and [removePhoto] clears it; with neither the photo stays.
@@ -263,8 +301,7 @@ class DiveLogRepository extends ChangeNotifier {
     if (isGuest) {
       final record = _record(id);
       _records.remove(record);
-      final file = record.pending?.photoFile;
-      if (file != null) await _store.deletePhoto(file);
+      await _dropFiles(record.pending);
       return _changed();
     }
     // Sent even for a dive the server may never have seen: its "created" reply could have been lost.
@@ -403,8 +440,7 @@ class DiveLogRepository extends ChangeNotifier {
               e.divedAt.isAtSameMomentAs(g.entry.divedAt),
         );
         if (duplicate) {
-          final file = g.pending?.photoFile;
-          if (file != null) await _store.deletePhoto(file);
+          await _dropFiles(g.pending);
           continue;
         }
         _records.add(g..pending = (g.pending ?? _Pending(isNew: true, fields: true)));
@@ -486,8 +522,7 @@ class DiveLogRepository extends ChangeNotifier {
         if (!e.isNotFound) rethrow;
       }
       _records.remove(record);
-      final file = pending.photoFile;
-      if (file != null) await _store.deletePhoto(file);
+      await _dropFiles(pending);
       return;
     }
 
@@ -501,6 +536,21 @@ class DiveLogRepository extends ChangeNotifier {
       pending
         ..fields = false
         ..profile = false;
+      return;
+    }
+
+    if (pending.original case final original?) {
+      final bytes = await _store.readOriginal(original.file);
+      try {
+        if (bytes != null) {
+          await _service.putOriginal(id, format: original.format, model: original.model, bytes: bytes);
+        }
+      } on DiveLogRejectedException catch (e) {
+        // Only a convenience for later: a refusal must not hold the dive back.
+        debugPrint('dive log: original refused: $e');
+      }
+      if (pending.original?.file == original.file) pending.original = null;
+      await _store.deleteOriginal(original.file);
       return;
     }
 

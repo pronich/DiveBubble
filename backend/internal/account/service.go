@@ -21,6 +21,8 @@ type Service struct {
 	Repo            *Repository
 	AppleIdentities AppleIdentityStore
 	AppleTokens     AppleRevoker
+	// Originals holds the files dives were read from; nil keeps them.
+	Originals interface{ Remove(key string) error }
 }
 
 func NewService(repo *Repository, appleIdentities AppleIdentityStore, appleTokens AppleRevoker) *Service {
@@ -40,5 +42,17 @@ func (s *Service) DeleteAccount(ctx context.Context, userID uuid.UUID) error {
 			log.Printf("account: apple token revoke failed for %s: %v", userID, err)
 		}
 	}
-	return s.Repo.DeleteAccount(ctx, userID)
+	keys, err := s.Repo.DeleteAccount(ctx, userID)
+	if err != nil {
+		return err
+	}
+	for _, key := range keys {
+		if s.Originals == nil {
+			break
+		}
+		if err := s.Originals.Remove(key); err != nil {
+			log.Printf("account: could not remove original %s: %v", key, err)
+		}
+	}
+	return nil
 }

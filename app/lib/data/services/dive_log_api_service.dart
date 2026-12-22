@@ -115,6 +115,15 @@ class DiveLogApiService {
     return _entry('deletePhoto', res, 200);
   }
 
+  /// The computer's own bytes for this dive, kept on the server so it can be parsed again.
+  Future<void> putOriginal(String id, {required String format, required int model, required List<int> bytes}) async {
+    final uri = Uri.parse('$baseUrl/divelog/$id/original').replace(queryParameters: {'format': format, 'model': '$model'});
+    final res = await _client
+        .put(uri, headers: {...await _authHeaders(), 'Content-Type': 'application/octet-stream'}, body: bytes)
+        .timeout(_uploadTimeout);
+    if (res.statusCode != 204) throw _failure('putOriginal', res.statusCode, _extractError(res.body));
+  }
+
   /// The backend sniffs the file's bytes to tell UDDF/CSV/Diving-Log-6 apart, so this just uploads whatever the diver picked without inspecting it.
   Future<DiveLogImportResult> importFile(String filePath) async {
     final body = await uploadFile(

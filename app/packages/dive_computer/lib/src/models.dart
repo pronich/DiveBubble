@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 /// A computer found nearby. [deviceId] is this phone's own name for it and means nothing on another phone.
 class FoundComputer {
   const FoundComputer({required this.deviceId, required this.name});
@@ -47,6 +49,7 @@ class ComputerDive {
     required this.maxDepth,
     required this.gases,
     required this.samples,
+    this.original,
   });
 
   /// The computer's own mark for this dive, unique on that computer.
@@ -65,12 +68,27 @@ class ComputerDive {
   /// Only the dive itself, without the minutes recorded back on the surface.
   final List<ComputerSample> samples;
 
+  /// The bytes it was parsed from, so it can be parsed again when the app learns more.
+  final ComputerOriginal? original;
+
   double? get averageDepth => samples.isEmpty ? null : samples.fold(0.0, (sum, s) => sum + s.depth) / samples.length;
 
   double? get minTemperature {
     final values = samples.map((s) => s.temperature).nonNulls;
     return values.isEmpty ? null : values.reduce((a, b) => a < b ? a : b);
   }
+}
+
+/// A dive exactly as the computer gave it.
+class ComputerOriginal {
+  const ComputerOriginal({required this.format, required this.model, required this.bytes});
+
+  /// Which parser reads it, such as "shearwater".
+  final String format;
+
+  /// The model number the parser needs.
+  final int model;
+  final Uint8List bytes;
 }
 
 /// A dive in the computer's list, before it is read.

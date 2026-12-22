@@ -27,6 +27,8 @@ void main() {
   late ProfileViewModel profile;
   late FakeDiveComputerReader reader;
   late List<Map<String, dynamic>> sent;
+  // Dive id and bytes of every original sent.
+  late List<(String, int)> originals;
   // Answers as the server did for dives an app before 2.1 had sent.
   var beforeChartVersions = false;
 
@@ -34,12 +36,19 @@ void main() {
     dir = await Directory.systemTemp.createTemp('load_dives_test');
     store = LocalStore(root: () async => dir);
     sent = [];
+    originals = [];
     beforeChartVersions = false;
     log = DiveLogRepository(
       service: DiveLogApiService(
         baseUrl: 'http://server',
         getAccessToken: () async => 'token',
         client: MockClient((r) async {
+          if (r.url.path.endsWith('/original')) {
+            expect(r.url.queryParameters['format'], 'shearwater');
+            expect(int.tryParse(r.url.queryParameters['model'] ?? ''), isNotNull);
+            originals.add((r.url.pathSegments[1], r.bodyBytes.length));
+            return http.Response('', 204);
+          }
           final body = jsonDecode(r.body) as Map<String, dynamic>;
           sent.add(body);
           if (beforeChartVersions) {
@@ -114,6 +123,9 @@ void main() {
     final withChart = sent.where((b) => b['profileSamples'] != null);
     expect({for (final b in withChart) b['computerDiveId']}, hasLength(3));
     expect(log.entries.every((e) => !e.isPending), isTrue);
+    expect({for (final (id, _) in originals) id}, {for (final e in log.entries) e.id});
+    expect(originals.every((o) => o.$2 > 0), isTrue);
+    expect(Directory('${dir.path}/dive_log/originals').listSync(), isEmpty);
 
     final again = await load();
     expect((again.inLog.length, again.picked.length, again.readCount), (3, 0, 0));
@@ -136,6 +148,7 @@ void main() {
 
     await log.sync();
     expect((sent.single['id'], sent.single['chartVersion'], (sent.single['profileSamples'] as List).isNotEmpty), (oldest, 2, true));
+    expect(originals.last.$1, oldest);
 
     final last = await load();
     expect((last.inLog.length, last.outdated.length, last.picked.length), (1, 2, 0));

@@ -24,6 +24,8 @@ type Service struct {
 	OnBuddyRequested func(ctx context.Context, from, to uuid.UUID)
 	// OnChanged is told whose dive log or buddies just changed because of someone else, so their open app can refresh.
 	OnChanged func(ctx context.Context, userIDs ...uuid.UUID)
+	// Originals stores what dives were read from; nil keeps nothing.
+	Originals Vault
 }
 
 func NewService(repo *Repository) *Service {
@@ -205,9 +207,19 @@ type ImportResult struct {
 }
 
 // addChart completes a dive the log has without a chart. The time moves to the computer's, in the zone the log knew.
-func (s *Service) addChart(ctx context.Context, existing DiveShape, e Entry) (bool, error) {
+type chartOutcome int
+
+const (
+	// chartOther: the file's dive has no chart, or it came from another computer.
+	chartOther chartOutcome = iota
+	// chartSame: the stored chart is this very recording, already as full.
+	chartSame
+	chartAdded
+)
+
+func (s *Service) addChart(ctx context.Context, existing DiveShape, e Entry) (chartOutcome, error) {
 	if len(e.ProfileSamples) == 0 {
-		return false, nil
+		return chartOther, nil
 	}
 	if existing.HasChart {
 		return s.refreshChart(ctx, existing.ID, e.ProfileSamples)
@@ -217,19 +229,26 @@ func (s *Service) addChart(ctx context.Context, existing DiveShape, e Entry) (bo
 		e.UTCOffsetMinutes = existing.UTCOffsetMinutes
 		e.DivedAt = start.Add(-time.Duration(*existing.UTCOffsetMinutes) * time.Minute)
 	}
-	return s.Repo.AddChart(ctx, existing.ID, e)
+	added, err := s.Repo.AddChart(ctx, existing.ID, e)
+	if !added {
+		return chartOther, err
+	}
+	return chartAdded, err
 }
 
 // refreshChart takes a newer read of the very same chart when it carries computer values the stored one lacks (a dive imported before CNS and GF99 were kept).
-func (s *Service) refreshChart(ctx context.Context, id uuid.UUID, samples []ProfileSample) (bool, error) {
+func (s *Service) refreshChart(ctx context.Context, id uuid.UUID, samples []ProfileSample) (chartOutcome, error) {
 	old, err := s.Repo.GetByID(ctx, id)
 	if err != nil {
-		return false, err
+		return chartOther, err
 	}
-	if !sameRecording(old.ProfileSamples, samples) || computerValues(samples) <= computerValues(old.ProfileSamples) {
-		return false, nil
+	if !sameRecording(old.ProfileSamples, samples) {
+		return chartOther, nil
 	}
-	return true, s.Repo.ReplaceSamples(ctx, id, samples)
+	if computerValues(samples) <= computerValues(old.ProfileSamples) {
+		return chartSame, nil
+	}
+	return chartAdded, s.Repo.ReplaceSamples(ctx, id, samples)
 }
 
 // sameRecording: one computer's chart read twice, not a second computer on the same dive.
@@ -312,6 +331,32 @@ func (s *Service) Import(ctx context.Context, userID uuid.UUID, data []byte) (Im
 		return ImportResult{}, err
 	}
 
+	var original uuid.NullUUID
+	if s.Originals != nil && len(entries) > 0 {
+		// The import goes on without it: the dives matter more than their file.
+		if id, err := s.keepOriginal(ctx, userID, OriginalFile, fileFormat(data), nil, data); err != nil {
+			log.Printf("divelog: could not keep imported file: %v", err)
+		} else {
+			original = uuid.NullUUID{UUID: id, Valid: true}
+		}
+	}
+	// Originals that may have lost their last dive here, this file's included.
+	var replaced []uuid.UUID
+	if original.Valid {
+		replaced = append(replaced, original.UUID)
+	}
+	link := func(id uuid.UUID, onlyIfEmpty bool) error {
+		if !original.Valid {
+			return nil
+		}
+		previous, err := s.Repo.LinkOriginal(ctx, id, original.UUID, onlyIfEmpty)
+		if previous.Valid {
+			replaced = append(replaced, previous.UUID)
+		}
+		return err
+	}
+	defer func() { s.dropUnused(ctx, replaced...) }()
+
 	var result ImportResult
 	for _, e := range entries {
 		e.UserID = userID
@@ -331,26 +376,37 @@ func (s *Service) Import(ctx context.Context, userID uuid.UUID, data []byte) (Im
 			return result, err
 		}
 		if i := slices.IndexFunc(nearby, func(d DiveShape) bool { return SameDive(mine, d) }); i >= 0 {
-			added, err := s.addChart(ctx, nearby[i], e)
+			outcome, err := s.addChart(ctx, nearby[i], e)
 			if err != nil {
 				return result, err
 			}
-			if added {
+			switch outcome {
+			case chartAdded:
 				result.Completed++
-			} else {
+				err = link(nearby[i].ID, false)
+			case chartSame:
 				result.Skipped++
+				err = link(nearby[i].ID, true)
+			default:
+				result.Skipped++
+			}
+			if err != nil {
+				return result, err
 			}
 			continue
 		}
 
-		_, inserted, err := s.Repo.Create(ctx, e, true)
+		created, inserted, err := s.Repo.Create(ctx, e, true)
 		if err != nil {
 			return result, err
 		}
-		if inserted {
-			result.Imported++
-		} else {
+		if !inserted {
 			result.Skipped++
+			continue
+		}
+		result.Imported++
+		if err := link(created.ID, false); err != nil {
+			return result, err
 		}
 	}
 	return result, nil
@@ -423,7 +479,17 @@ func (s *Service) Delete(ctx context.Context, id, callerUserID uuid.UUID) error 
 	if _, err := s.ownEntry(ctx, id, callerUserID); err != nil {
 		return err
 	}
-	return s.Repo.Delete(ctx, id)
+	original, err := s.Repo.OriginalOf(ctx, id)
+	if err != nil {
+		return err
+	}
+	if err := s.Repo.Delete(ctx, id); err != nil {
+		return err
+	}
+	if original.Valid {
+		s.dropUnused(ctx, original.UUID)
+	}
+	return nil
 }
 
 // CheckOwner lets a handler refuse before it stores an uploaded file.

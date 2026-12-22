@@ -307,6 +307,7 @@ ComputerDive parseDive(String id, int model, Uint8List raw) {
             gf99: s.gf99 >= 0 ? s.gf99 : null,
           ),
       ],
+      original: ComputerOriginal(format: 'shearwater', model: model, bytes: Uint8List.fromList(raw)),
     );
   } finally {
     _diveFree(pointer);

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"log"
 	"net/http"
+	"path/filepath"
 
 	"divebubble_be/internal/account"
 	"divebubble_be/internal/auth"
@@ -41,11 +42,16 @@ func New(cfg config.Config, db *sql.DB) http.Handler {
 	certificationSvc := certification.NewService(certification.NewRepository(db))
 	gearSvc := gear.NewService(gear.NewRepository(db))
 	var uploadBackend upload.Backend
+	var vault upload.Vault
 	if cfg.SpacesBucket != "" {
-		uploadBackend = upload.NewSpacesBackend(cfg.SpacesEndpoint, cfg.SpacesRegion, cfg.SpacesBucket, cfg.SpacesAccessKey, cfg.SpacesSecretKey, cfg.SpacesPublicURL)
+		spaces := upload.NewSpacesBackend(cfg.SpacesEndpoint, cfg.SpacesRegion, cfg.SpacesBucket, cfg.SpacesAccessKey, cfg.SpacesSecretKey, cfg.SpacesPublicURL)
+		uploadBackend, vault = spaces, spaces
 	} else {
 		uploadBackend = upload.NewLocalBackend(cfg.UploadDir, cfg.PublicBaseURL)
+		// Next to the uploads folder, never inside it: that one is served publicly.
+		vault = upload.LocalVault{Dir: filepath.Join(filepath.Dir(cfg.UploadDir), "originals")}
 	}
+	diveLogSvc.Originals = vault
 	uploadSvc := upload.NewService(uploadBackend)
 	waitlistSvc := waitlist.NewService(waitlist.NewRepository(db))
 	pushSvc, err := push.New(context.Background(), push.NewRepository(db), cfg.FirebaseCredentialsJSON)
@@ -67,6 +73,7 @@ func New(cfg config.Config, db *sql.DB) http.Handler {
 		log.Fatalf("server: %v", err)
 	}
 	accountSvc := account.NewService(account.NewRepository(db), identityRepo, appleTokens)
+	accountSvc.Originals = vault
 	emailCodeRepo := auth.NewEmailCodeRepository(db)
 	emailSvc := email.New(cfg.ResendAPIKey, cfg.EmailFromAddress)
 
