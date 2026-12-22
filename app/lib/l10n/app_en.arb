@@ -2976,5 +2976,34 @@
         "type": "int"
       }
     }
+  },
+  "whatsNewTitle": "What's new",
+  "@whatsNewTitle": {
+    "description": "Title of the sheet shown once after an app update."
+  },
+  "whatsNewBody": "A new dive chart with more data from your computer. To get it for dives loaded earlier:",
+  "@whatsNewBody": {
+    "description": "Line on the what's-new sheet before the steps that bring the new chart to earlier dives."
+  },
+  "whatsNewLoadAgain": "Load dives from your computer",
+  "@whatsNewLoadAgain": {
+    "description": "What's-new step for dives loaded from a computer over Bluetooth."
+  },
+  "whatsNewImportAgain": "Import the file again",
+  "@whatsNewImportAgain": {
+    "description": "What's-new step for dives imported from a file."
+  },
+  "whatsNewNoDuplicates": "Your dives won't be duplicated, their data will be updated.",
+  "@whatsNewNoDuplicates": {
+    "description": "Note under the what's-new steps: loading again updates dives rather than adding copies."
+  },
+  "diveImportUpdated": "{count, plural, one{{count} dive updated} other{{count} dives updated}}",
+  "@diveImportUpdated": {
+    "description": "Snackbar after importing a file whose dives were all in the log and got their data updated.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -659,5 +659,11 @@
   "trimixRule": "Oxígeno desde 5%, helio desde 1%, juntos hasta 100%",
   "chartsAddedCount": "{count, plural, one{Se añadió el gráfico a {count} inmersión de tu registro} other{Se añadieron gráficos a {count} inmersiones de tu registro}}",
   "blockBuddyBody": "{name} sale de tus buddies y no podrá enviarte solicitudes ni sugerirte inmersiones. Puedes deshacerlo en Usuarios bloqueados.",
-  "specialtiesCount": "{count, plural, one{{count} especialidad} other{{count} especialidades}}"
+  "specialtiesCount": "{count, plural, one{{count} especialidad} other{{count} especialidades}}",
+  "whatsNewTitle": "Novedades",
+  "whatsNewBody": "Un nuevo perfil de inmersión con más datos de tu ordenador. Para tenerlo en las inmersiones cargadas antes:",
+  "whatsNewLoadAgain": "Carga las inmersiones desde tu ordenador",
+  "whatsNewImportAgain": "Importa el archivo de nuevo",
+  "whatsNewNoDuplicates": "Tus inmersiones no se duplicarán, solo se actualizarán sus datos.",
+  "diveImportUpdated": "{count, plural, one{{count} inmersión actualizada} other{{count} inmersiones actualizadas}}"
 }

@@ -2427,4 +2427,32 @@ class AppLocalizationsSv extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get whatsNewTitle => 'Nyheter';
+
+  @override
+  String get whatsNewBody =>
+      'En ny dykprofil med mer data från din dykdator. Så här får du den för dyk som hämtats tidigare:';
+
+  @override
+  String get whatsNewLoadAgain => 'Hämta dyk från din dykdator';
+
+  @override
+  String get whatsNewImportAgain => 'Importera filen igen';
+
+  @override
+  String get whatsNewNoDuplicates =>
+      'Dina dyk dubbleras inte, bara deras data uppdateras.';
+
+  @override
+  String diveImportUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dyk uppdaterade',
+      one: '$count dyk uppdaterat',
+    );
+    return '$_temp0';
+  }
 }

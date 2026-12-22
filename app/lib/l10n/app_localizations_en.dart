@@ -2426,4 +2426,32 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get whatsNewTitle => 'What\'s new';
+
+  @override
+  String get whatsNewBody =>
+      'A new dive chart with more data from your computer. To get it for dives loaded earlier:';
+
+  @override
+  String get whatsNewLoadAgain => 'Load dives from your computer';
+
+  @override
+  String get whatsNewImportAgain => 'Import the file again';
+
+  @override
+  String get whatsNewNoDuplicates =>
+      'Your dives won\'t be duplicated, their data will be updated.';
+
+  @override
+  String diveImportUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives updated',
+      one: '$count dive updated',
+    );
+    return '$_temp0';
+  }
 }

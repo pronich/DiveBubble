@@ -659,5 +659,11 @@
   "trimixRule": "Кислород от 5%, гелий от 1%, вместе не больше 100%",
   "chartsAddedCount": "{count, plural, one{К {count} дайву в логбуке добавлен график} few{К {count} дайвам в логбуке добавлены графики} many{К {count} дайвам в логбуке добавлены графики} other{К {count} дайвам в логбуке добавлены графики}}",
   "blockBuddyBody": "{name} пропадёт из ваших бадди и не сможет присылать запросы и предлагать дайвы. Отменить можно в разделе «Заблокированные».",
-  "specialtiesCount": "{count, plural, one{{count} специализация} few{{count} специализации} many{{count} специализаций} other{{count} специализации}}"
+  "specialtiesCount": "{count, plural, one{{count} специализация} few{{count} специализации} many{{count} специализаций} other{{count} специализации}}",
+  "whatsNewTitle": "Что нового",
+  "whatsNewBody": "Новый график дайва, на нём больше данных с компьютера. Чтобы он появился у загруженных раньше дайвов:",
+  "whatsNewLoadAgain": "Загрузите дайвы с компьютера",
+  "whatsNewImportAgain": "Импортируйте файл ещё раз",
+  "whatsNewNoDuplicates": "Дайвы не продублируются, у них обновятся данные.",
+  "diveImportUpdated": "{count, plural, one{Обновлён {count} дайв} few{Обновлено {count} дайва} many{Обновлено {count} дайвов} other{Обновлено {count} дайва}}"
 }

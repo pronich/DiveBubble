@@ -155,7 +155,12 @@ Future<void> importDiveFile(BuildContext context, ProfileViewModel viewModel, St
   final imported = result.skipped > 0
       ? l10n.diveImportedWithSkipped(result.imported, result.skipped)
       : l10n.diveImportedSimple(result.imported);
-  final message = result.completed > 0 ? '$imported. ${l10n.chartsAddedCount(result.completed)}' : imported;
+  // A file imported again only updates dives already in the log.
+  final message = result.imported == 0 && result.completed > 0
+      ? l10n.diveImportUpdated(result.completed)
+      : result.completed > 0
+      ? '$imported. ${l10n.chartsAddedCount(result.completed)}'
+      : imported;
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 
   if (viewModel.consumeJustLoggedFirstEntry()) {

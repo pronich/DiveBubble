@@ -659,5 +659,11 @@
   "trimixRule": "Syrgas från 5%, helium från 1%, tillsammans högst 100%",
   "chartsAddedCount": "{count, plural, one{{count} dyk i loggboken fick en graf} other{{count} dyk i loggboken fick en graf}}",
   "blockBuddyBody": "{name} försvinner från dina buddies och kan inte skicka förfrågningar eller föreslå dyk. Du kan ångra det under Blockerade användare.",
-  "specialtiesCount": "{count, plural, one{{count} specialkurs} other{{count} specialkurser}}"
+  "specialtiesCount": "{count, plural, one{{count} specialkurs} other{{count} specialkurser}}",
+  "whatsNewTitle": "Nyheter",
+  "whatsNewBody": "En ny dykprofil med mer data från din dykdator. Så här får du den för dyk som hämtats tidigare:",
+  "whatsNewLoadAgain": "Hämta dyk från din dykdator",
+  "whatsNewImportAgain": "Importera filen igen",
+  "whatsNewNoDuplicates": "Dina dyk dubbleras inte, bara deras data uppdateras.",
+  "diveImportUpdated": "{count, plural, one{{count} dyk uppdaterat} other{{count} dyk uppdaterade}}"
 }

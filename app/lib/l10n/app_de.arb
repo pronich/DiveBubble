@@ -659,5 +659,11 @@
   "trimixRule": "Sauerstoff ab 5%, Helium ab 1%, zusammen bis 100%",
   "chartsAddedCount": "{count, plural, one{{count} Tauchgang im Logbuch hat ein Profil bekommen} other{{count} Tauchgänge im Logbuch haben ein Profil bekommen}}",
   "blockBuddyBody": "{name} ist dann nicht mehr dein Buddy und kann dir keine Anfragen oder Tauchgänge mehr schicken. Rückgängig machen kannst du das unter Blockierte Nutzer.",
-  "specialtiesCount": "{count, plural, one{{count} Spezialkurs} other{{count} Spezialkurse}}"
+  "specialtiesCount": "{count, plural, one{{count} Spezialkurs} other{{count} Spezialkurse}}",
+  "whatsNewTitle": "Neuigkeiten",
+  "whatsNewBody": "Ein neues Tauchprofil mit mehr Daten von deinem Computer. So bekommst du es für früher geladene Tauchgänge:",
+  "whatsNewLoadAgain": "Lade die Tauchgänge von deinem Computer",
+  "whatsNewImportAgain": "Importiere die Datei erneut",
+  "whatsNewNoDuplicates": "Deine Tauchgänge werden nicht doppelt angelegt, nur ihre Daten werden aktualisiert.",
+  "diveImportUpdated": "{count, plural, one{{count} Tauchgang aktualisiert} other{{count} Tauchgänge aktualisiert}}"
 }
