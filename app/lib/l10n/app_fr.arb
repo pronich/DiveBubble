@@ -665,5 +665,6 @@
   "whatsNewLoadAgain": "Charge les plongées depuis ton ordinateur",
   "whatsNewImportAgain": "Importe à nouveau le fichier",
   "whatsNewNoDuplicates": "Tes plongées ne seront pas dupliquées, seules leurs données seront mises à jour.",
-  "diveImportUpdated": "{count, plural, one{{count} plongée mise à jour} other{{count} plongées mises à jour}}"
+  "diveImportUpdated": "{count, plural, one{{count} plongée mise à jour} other{{count} plongées mises à jour}}",
+  "hideKeyboard": "Masquer le clavier"
 }

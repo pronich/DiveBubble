@@ -2476,4 +2476,7 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get hideKeyboard => 'Masquer le clavier';
 }

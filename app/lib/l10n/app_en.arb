@@ -3005,5 +3005,9 @@
         "type": "int"
       }
     }
+  },
+  "hideKeyboard": "Hide keyboard",
+  "@hideKeyboard": {
+    "description": "Tooltip of the small button above the keyboard that hides it."
   }
 }

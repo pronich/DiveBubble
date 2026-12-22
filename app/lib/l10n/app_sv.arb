@@ -665,5 +665,6 @@
   "whatsNewLoadAgain": "Hämta dyk från din dykdator",
   "whatsNewImportAgain": "Importera filen igen",
   "whatsNewNoDuplicates": "Dina dyk dubbleras inte, bara deras data uppdateras.",
-  "diveImportUpdated": "{count, plural, one{{count} dyk uppdaterat} other{{count} dyk uppdaterade}}"
+  "diveImportUpdated": "{count, plural, one{{count} dyk uppdaterat} other{{count} dyk uppdaterade}}",
+  "hideKeyboard": "Dölj tangentbord"
 }

@@ -2469,4 +2469,7 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get hideKeyboard => 'Tastatur ausblenden';
 }

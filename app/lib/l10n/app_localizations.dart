@@ -4103,6 +4103,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} dive updated} other{{count} dives updated}}'**
   String diveImportUpdated(int count);
+
+  /// Tooltip of the small button above the keyboard that hides it.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide keyboard'**
+  String get hideKeyboard;
 }
 
 class _AppLocalizationsDelegate

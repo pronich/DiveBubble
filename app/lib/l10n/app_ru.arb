@@ -665,5 +665,6 @@
   "whatsNewLoadAgain": "Загрузите дайвы с компьютера",
   "whatsNewImportAgain": "Импортируйте файл ещё раз",
   "whatsNewNoDuplicates": "Дайвы не продублируются, у них обновятся данные.",
-  "diveImportUpdated": "{count, plural, one{Обновлён {count} дайв} few{Обновлено {count} дайва} many{Обновлено {count} дайвов} other{Обновлено {count} дайва}}"
+  "diveImportUpdated": "{count, plural, one{Обновлён {count} дайв} few{Обновлено {count} дайва} many{Обновлено {count} дайвов} other{Обновлено {count} дайва}}",
+  "hideKeyboard": "Скрыть клавиатуру"
 }

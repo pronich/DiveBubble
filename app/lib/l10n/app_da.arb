@@ -665,5 +665,6 @@
   "whatsNewLoadAgain": "Hent dyk fra din computer",
   "whatsNewImportAgain": "Importér filen igen",
   "whatsNewNoDuplicates": "Dine dyk bliver ikke dobbelte, kun deres data opdateres.",
-  "diveImportUpdated": "{count, plural, one{{count} dyk opdateret} other{{count} dyk opdateret}}"
+  "diveImportUpdated": "{count, plural, one{{count} dyk opdateret} other{{count} dyk opdateret}}",
+  "hideKeyboard": "Skjul tastatur"
 }

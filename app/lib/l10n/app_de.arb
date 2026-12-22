@@ -665,5 +665,6 @@
   "whatsNewLoadAgain": "Lade die Tauchgänge von deinem Computer",
   "whatsNewImportAgain": "Importiere die Datei erneut",
   "whatsNewNoDuplicates": "Deine Tauchgänge werden nicht doppelt angelegt, nur ihre Daten werden aktualisiert.",
-  "diveImportUpdated": "{count, plural, one{{count} Tauchgang aktualisiert} other{{count} Tauchgänge aktualisiert}}"
+  "diveImportUpdated": "{count, plural, one{{count} Tauchgang aktualisiert} other{{count} Tauchgänge aktualisiert}}",
+  "hideKeyboard": "Tastatur ausblenden"
 }

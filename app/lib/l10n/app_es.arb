@@ -665,5 +665,6 @@
   "whatsNewLoadAgain": "Carga las inmersiones desde tu ordenador",
   "whatsNewImportAgain": "Importa el archivo de nuevo",
   "whatsNewNoDuplicates": "Tus inmersiones no se duplicarán, solo se actualizarán sus datos.",
-  "diveImportUpdated": "{count, plural, one{{count} inmersión actualizada} other{{count} inmersiones actualizadas}}"
+  "diveImportUpdated": "{count, plural, one{{count} inmersión actualizada} other{{count} inmersiones actualizadas}}",
+  "hideKeyboard": "Ocultar teclado"
 }

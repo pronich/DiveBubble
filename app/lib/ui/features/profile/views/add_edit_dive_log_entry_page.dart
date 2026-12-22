@@ -8,6 +8,7 @@ import '../../../../domain/dive_suggestions.dart';
 import '../../../../domain/entities/dive_buddies.dart';
 import '../../../../domain/entities/dive_log_entry.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/widgets/hide_keyboard_button.dart';
 import '../../../core/formatting/date_format.dart';
 import '../../../core/formatting/dive_gas_format.dart';
 import '../../../core/widgets/calendar_picker_sheet.dart';
@@ -206,6 +207,7 @@ class _AddEditDiveLogEntryPageState extends State<AddEditDiveLogEntryPage> {
             ),
           ],
         ),
+        floatingActionButton: const HideKeyboardButton(),
         bottomNavigationBar: SafeArea(
           minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: Column(
